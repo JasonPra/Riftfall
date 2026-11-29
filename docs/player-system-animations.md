@@ -44,6 +44,19 @@ anchored at the impact position. It is cosmetic and never applies damage.
 Wind-up playback continues to scale to the native duration. Tracking packets carry
 remaining time; the renderer does not swap during the cast.
 
+Orcs also have **6 innate Epic Fight stun armor**. This uses the native stun-duration
+and post-hit resistance rules, with an at-rest reduction factor of `6 / (6 + 7.5)`
+(about 44%). Higher-impact attacks remain more effective at staggering them.
+There is no added stun shield or permanent immunity. Early damaging hits still
+cancel a winding-up stomp independently of whether its short hit reaction is
+reduced; the final two red frames keep their existing commitment rule.
+
+The innate armor is a keyed transient attribute modifier applied by the orc patch
+on world join. It supports existing saves, survives reload by reapplication, and
+does not accumulate or replace equipment/mod-provided stun armor. The native
+baseline is initialized on join so a newly spawned or reloaded orc has its armor
+immediately. Other species retain their existing stun armor.
+
 Death uses a finite, non-looping collapse clip. Death takes priority over cast
 presentation, and late cast starts/releases or cancellations cannot restart an idle
 loop on a dead orc. The normal entity death/removal path runs; no deathTime reset or

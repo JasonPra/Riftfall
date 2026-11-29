@@ -13,9 +13,37 @@ import yesman.epicfight.world.entity.ai.goal.CombatBehaviors;
 final class PlayerSystemAnimatedPatches {
     static final class OrcWarrior extends VindicatorPatch<PathfinderMob> {
         private boolean deathStarted;
+        private static final net.minecraft.resources.ResourceLocation POISE =
+                net.minecraft.resources.ResourceLocation.parse("riftfall:orc_poise");
+        private static final double INNATE_STUN_ARMOR = 6;
 
         OrcWarrior(PathfinderMob mob) {
             super(mob);
+        }
+
+        @Override
+        public void onJoinWorld(
+                PathfinderMob entity, net.minecraft.world.level.Level level, boolean worldgen) {
+            super.onJoinWorld(entity, level, worldgen);
+            if (!level.isClientSide) {
+                var armor =
+                        entity.getAttribute(
+                                yesman.epicfight.registry.entries.EpicFightAttributes.STUN_ARMOR);
+                if (armor != null && !armor.hasModifier(POISE)) {
+                    // Transient and keyed: restored for existing saves, never stacked on reload.
+                    armor.addTransientModifier(
+                            new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                    POISE,
+                                    INNATE_STUN_ARMOR,
+                                    net.minecraft.world.entity.ai.attributes.AttributeModifier
+                                            .Operation.ADD_VALUE));
+                }
+                setDefaultStunReduction(
+                        net.minecraft.world.entity.EquipmentSlot.CHEST,
+                        net.minecraft.world.item.ItemStack.EMPTY,
+                        net.minecraft.world.item.ItemStack.EMPTY);
+                stunTimeReduction = Math.max(stunTimeReduction, stunTimeReductionDefault);
+            }
         }
 
         @Override

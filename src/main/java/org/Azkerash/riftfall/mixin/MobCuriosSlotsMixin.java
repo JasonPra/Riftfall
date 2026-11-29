@@ -27,6 +27,8 @@ public abstract class MobCuriosSlotsMixin {
             return;
         }
         var slots = new LinkedHashMap<>(CuriosApi.getPlayerSlots(client));
+        slots.keySet()
+                .removeIf(org.Azkerash.riftfall.equipment.player.WeaponEquipment::loadoutSlot);
         slots.putAll(cir.getReturnValue());
         cir.setReturnValue(Collections.unmodifiableMap(slots));
     }

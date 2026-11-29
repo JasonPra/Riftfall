@@ -5,6 +5,8 @@ import net.neoforged.bus.api.IEventBus;
 /** Single registration point for the mod network payloads. */
 final class RiftfallNetworking {
     static void register(IEventBus bus) {
+        bus.addListener(org.Azkerash.riftfall.equipment.player.EquipmentStatePayload::register);
+        bus.addListener(org.Azkerash.riftfall.equipment.player.NextLoadoutPayload::register);
         bus.addListener(org.Azkerash.riftfall.compat.ShopIconPayload::register);
         bus.addListener(org.Azkerash.riftfall.compat.HiddenStatsPayload::register);
         bus.addListener(GrappleEscapePayload::register);

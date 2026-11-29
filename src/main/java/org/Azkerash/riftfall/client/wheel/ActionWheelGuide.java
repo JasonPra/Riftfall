@@ -18,6 +18,16 @@ public final class ActionWheelGuide {
                                 : Component.translatable(
                                         "guide.riftfall.controls.wheel",
                                         ActionWheels.OPEN.getTranslatedKeyMessage()));
+        text.append("\n\n")
+                .append(
+                        Component.translatable(
+                                "guide.riftfall.controls.equipment",
+                                net.minecraft.client.Minecraft.getInstance()
+                                        .options
+                                        .keySwapOffhand
+                                        .getTranslatedKeyMessage(),
+                                yesman.epicfight.client.input.EpicFightKeyMappings.SWITCH_MODE
+                                        .getTranslatedKeyMessage()));
         return text.append("\n\n").append(Component.translatable("guide.riftfall.controls.edit"));
     }
 

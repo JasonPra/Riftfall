@@ -5,6 +5,11 @@ import net.neoforged.bus.api.IEventBus;
 /** Deferred content and attribute registrations, in dependency order. */
 final class RiftfallContent {
     static void register(IEventBus bus) {
+        bus.addListener(
+                (net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                        event.enqueueWork(
+                                org.Azkerash.riftfall.equipment.player.WeaponEquipment
+                                        ::registerValidator));
         bus.addListener(org.Azkerash.riftfall.equipment.MobEquipment::attributes);
         org.Azkerash.riftfall.compat.ShopStockEffect.TYPES.register(bus);
         GoblinEntities.TYPES.register(bus);

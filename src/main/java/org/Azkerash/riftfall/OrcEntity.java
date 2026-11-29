@@ -40,6 +40,7 @@ public final class OrcEntity extends Monster {
 
     public static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes()
+                .add(yesman.epicfight.registry.entries.EpicFightAttributes.STUN_ARMOR, 0)
                 .add(Attributes.MAX_HEALTH, 101)
                 .add(Attributes.ATTACK_DAMAGE, 6.3)
                 .add(Attributes.ARMOR, 4)
