@@ -12,6 +12,7 @@ public final class ShopStock {
     }
 
     public static int capacity(ServerPlayer player, int base) {
+        ExpandedStock.migrate(player);
         var skills = SkillApi.get(player);
         int extra = 0;
         for (var id : skills.owned().keySet()) {
@@ -22,7 +23,7 @@ public final class ShopStock {
             if (definition.isPresent()) {
                 for (var effect : definition.get().effects()) {
                     if (effect.data() instanceof ShopStockEffect.Data stock) {
-                        extra = Math.max(extra, stock.slots());
+                        extra = Math.max(extra, stock.slots() * skills.level(id));
                     }
                 }
             }

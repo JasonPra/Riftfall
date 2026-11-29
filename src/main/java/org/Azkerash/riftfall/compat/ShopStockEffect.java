@@ -35,6 +35,7 @@ public final class ShopStockEffect implements SkillEffectType {
 
     @Override
     public Component describe(SkillEffectData data, double value, int level) {
-        return Component.translatable("effect.riftfall.shop_stock", ((Data) data).slots());
+        return Component.translatable(
+                "effect.riftfall.shop_stock", ((Data) data).slots() * Math.max(1, level));
     }
 }

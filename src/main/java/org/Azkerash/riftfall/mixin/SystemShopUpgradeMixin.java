@@ -15,13 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class SystemShopUpgradeMixin {
     @ModifyReturnValue(method = "sold", at = @At("RETURN"))
     private static boolean riftfall$systemUpgrade(boolean original, SkillDefinition definition) {
-        return original
-                || java.util.stream.IntStream.rangeClosed(1, 3)
-                        .anyMatch(
-                                tier ->
-                                        definition
-                                                .id()
-                                                .toString()
-                                                .equals("riftfall:expanded_shop_" + tier));
+        return original || org.Azkerash.riftfall.compat.ExpandedStock.ID.equals(definition.id());
     }
 }

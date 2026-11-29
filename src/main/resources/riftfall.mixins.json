@@ -38,7 +38,9 @@
     "ShopStockMixin",
     "ShopViewCapacityMixin",
     "SystemShopUpgradeMixin",
-    "ShopUpgradeCatalogMixin"
+    "ShopUpgradeCatalogMixin",
+    "ExpandedStockShopMixin",
+    "ExpandedStockTrainingMixin"
   ],
   "client": [
     "CameraAccess",

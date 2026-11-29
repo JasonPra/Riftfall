@@ -11,11 +11,8 @@ import java.util.*;
  * Catalogue visibility for coin-only stock upgrades; the native learning gate remains unchanged.
  */
 public final class ShopUpgradeCatalog {
-    private static final Set<String> IDS =
-            Set.of("expanded_shop_1", "expanded_shop_2", "expanded_shop_3");
-
     public static boolean isUpgrade(ResourceLocation id) {
-        return id != null && id.getNamespace().equals("riftfall") && IDS.contains(id.getPath());
+        return ExpandedStock.ID.equals(id);
     }
 
     public static List<SkillView.Learnable> learnable(

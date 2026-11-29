@@ -17,26 +17,34 @@ existing page buttons and also supports scrolling. Scrolling over the left menu
 still uses Player System's original tab navigation. Purchase buttons belong to the
 currently visible offers, including after a refresh or stock upgrade.
 
-## Expanded Stock skills
+## Expanded Stock skill
 
-Open **Skills → Learnable**, select the **System** category (or All), then select
-Expanded Stock I, II or III and use its **Buy** button. Buy them in order.
-The upgrades appear in this catalogue to expose the native coin-purchase button;
-they have no skill-point Learn button. This works with existing saves.
-They expand daily stock from 4 to 8, 12 and 16 offers. Their native rarities are
-G, F and E, so Player System controls prices, rank gates and discounts. These are
-single-level permanent system upgrades, with no attribute-point or skill-tree
-purchase path and no random skill rewards. The native class-only exclusion is used
-to keep them out of those pools, with a narrowly scoped skill-shop exception for
-these three IDs. Mob use is disabled.
+Open **Skills → Learnable**, select **System** (or All), select **Expanded Stock**
+and use **Buy**. After buying tier I, select the same skill in **Learned** and use
+**Upgrade to II**, then **Upgrade to III**. There is one skill with three levels.
 
-The `riftfall:shop_stock` passive effect supplies the extra offer count. Only the
-highest active owned tier applies, so the upgrades do not stack to 28 slots. An upgrade
-extends the existing seeded draw: the original four offers and their purchase
-limits are retained. It does not upgrade the rarity weights or grant a free reroll.
-Daily refreshes keep their original price and limits. The wire limit is 16 offers;
-item preview packets are bounded to the 16 daily offers plus 18 Basics entries.
-Both caches clear when the player disconnects.
+| Tier | Required grade | Coin cost | Daily offers |
+| --- | --- | ---: | ---: |
+| I | G+ | 1,656 | 8 |
+| II | F+ | 3,312 | 12 |
+| III | E+ | 6,624 | 16 |
+
+These are grade requirements, not player-level requirements. Prices are fixed and
+are not reduced by shop discounts. The server enforces grade, coin balance,
+purchase location and the tier cap. Skill points, random rewards and ordinary
+skill training cannot buy these levels. The native coin currency is used.
+
+Existing purchases of Expanded Stock I/II/III migrate automatically to the highest
+purchased level of the combined skill. Old definitions remain only to read saved
+data; they are hidden from the catalogue and cannot be bought. Migration does not
+charge coins, remove other skills or downgrade an already-owned combined level.
+No new world is required.
+
+The `riftfall:shop_stock` passive supplies four extra offers per level, capped at
+16 total offers. Upgrades extend the existing seeded draw, preserving its existing
+offers and purchase limits rather than rerolling it. Rarity weights and refresh
+rules are unchanged. The wire limit is 16 offers; preview packets are bounded to
+16 daily offers plus 18 Basics entries. Client caches clear on disconnect.
 
 ## Spell scroll stock
 
@@ -74,8 +82,9 @@ is a separate balancing decision, not part of the slot upgrades.
 
 ## Verification
 
-Native checks buy all three upgrades through SkillShopService, verify 4/8/12/16
-stock and wire round trips, preserve the original offers, reject tree learning,
+Native checks buy all three levels through SkillShopService, verify exact plus-grade
+requirements, insufficient-coin refusals, fixed charges, legacy migration, 4/8/12/16
+stock and wire round trips, preserve the original offers, reject tree learning and ordinary training,
 validate every scroll's spell component and purchase an offered scroll with coins.
 Client checks cover item icons, scrolling to the last offer, matching purchase
 buttons and read-only Luck updates. Temporary QA fixtures are excluded from the
