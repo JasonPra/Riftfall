@@ -15,14 +15,17 @@ import java.util.*;
 
 @EventBusSubscriber(modid = "riftfall", value = Dist.CLIENT)
 public final class AssociationNpcRenderer
-        extends HumanoidMobRenderer<AssociationNpc, AssociationNpcModel> {
-    private final Map<String, AssociationNpcModel> outfits = new HashMap<>();
+        extends HumanoidMobRenderer<AssociationNpc, AssociationNpcModel<AssociationNpc>> {
+    private final Map<String, AssociationNpcModel<AssociationNpc>> outfits = new HashMap<>();
 
     public AssociationNpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new AssociationNpcModel(AssociationNpc.Role.RECEPTIONIST, false), .45f);
+        super(context, new AssociationNpcModel<>(AssociationNpc.Role.RECEPTIONIST, false), .45f);
         for (var role : AssociationNpc.Role.values())
             { for (boolean female : new boolean[] {false, true})
-                { outfits.put(role + "/" + female, new AssociationNpcModel(role, female)); } }
+                { for (boolean helmet : new boolean[] {false, true})
+                    { outfits.put(
+                            role + "/" + female + "/" + helmet,
+                            new AssociationNpcModel<>(role, female, helmet)); } } }
         addLayer(
                 new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(
                         this,
@@ -39,8 +42,13 @@ public final class AssociationNpcRenderer
             com.mojang.blaze3d.vertex.PoseStack stack,
             net.minecraft.client.renderer.MultiBufferSource buffers,
             int light) {
-        model = outfits.get(npc.role() + "/" + npc.appearance().female());
+        model = outfits.get(npc.role() + "/" + npc.appearance().female() + "/" + helmeted(npc));
         super.render(npc, yaw, partial, stack, buffers, light);
+    }
+
+    public static boolean helmeted(net.minecraft.world.entity.LivingEntity npc) {
+        return npc.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem()
+                instanceof net.minecraft.world.item.ArmorItem;
     }
 
     @Override
@@ -51,6 +59,10 @@ public final class AssociationNpcRenderer
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(AssociationEntities.STAFF.get(), AssociationNpcRenderer::new);
+        event.registerEntityRenderer(
+                AssociationEntities.RESIDENT.get(), VillageResidentRenderer::new);
+        event.registerEntityRenderer(
+                AssociationEntities.MERCHANT.get(), VillageResidentRenderer::new);
     }
 
     @SubscribeEvent

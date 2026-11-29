@@ -6,7 +6,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
-/** Migrate only tagged Association placeholders; unrelated village inhabitants are untouched. */
+/** Replace Association placeholders and ordinary villagers with their own humanoid NPC entities. */
 @EventBusSubscriber(modid = "riftfall")
 public final class AssociationResidents {
     @SubscribeEvent
@@ -15,12 +15,38 @@ public final class AssociationResidents {
         if (event.isCanceled()
                 || !(event.getLevel() instanceof ServerLevel level)
                 || !(old instanceof Mob mob)
-                || old.getType() != EntityType.VILLAGER && old.getType() != EntityType.IRON_GOLEM)
-            { return; }
+                || old.getType() != EntityType.VILLAGER
+                        && old.getType() != EntityType.IRON_GOLEM
+                        && old.getType() != EntityType.WANDERING_TRADER) {
+            return;
+        }
+        if (old.getType() == EntityType.WANDERING_TRADER) {
+            var merchant = AssociationEntities.MERCHANT.get().create(level);
+            if (merchant != null) {
+                var saved = new net.minecraft.nbt.CompoundTag();
+                old.saveWithoutId(saved);
+                merchant.load(saved);
+                if (level.addFreshEntity(merchant)) { event.setCanceled(true); }
+            }
+            return;
+        }
         if (!old.getTags().contains("riftfall.association_resident")
-                && !old.getTags().contains("player_system.outpost")) { return; }
+                && !old.getTags().contains("player_system.outpost")) {
+            if (old.getType() == EntityType.VILLAGER) {
+                var resident = AssociationEntities.RESIDENT.get().create(level);
+                if (resident != null) {
+                    var saved = new net.minecraft.nbt.CompoundTag();
+                    old.saveWithoutId(saved);
+                    resident.load(saved);
+                    if (level.addFreshEntity(resident)) { event.setCanceled(true); }
+                }
+            }
+            return;
+        }
         var npc = AssociationEntities.STAFF.get().create(level);
-        if (npc == null) { return; }
+        if (npc == null) {
+            return;
+        }
         npc.setUUID(old.getUUID());
         npc.setAppearance(AssociationAppearance.seeded(old.getUUID().hashCode()));
         npc.moveTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), old.getXRot());
@@ -31,9 +57,13 @@ public final class AssociationResidents {
                         ? AssociationNpc.Role.GUARD
                         : AssociationNpc.Role.QUARTERMASTER);
         npc.setHome(old.blockPosition());
-        if (old.hasCustomName()) { npc.setCustomName(old.getCustomName()); }
+        if (old.hasCustomName()) {
+            npc.setCustomName(old.getCustomName());
+        }
         npc.setHealth(npc.getMaxHealth() * mob.getHealth() / mob.getMaxHealth());
-        if (level.addFreshEntity(npc)) { event.setCanceled(true); }
+        if (level.addFreshEntity(npc)) {
+            event.setCanceled(true);
+        }
     }
 
     private AssociationResidents() {}

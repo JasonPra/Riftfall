@@ -73,7 +73,9 @@
     "VillageFoundationMixin",
     "LandStructureStartMixin",
     "VillageAssociationCenterMixin",
-    "AssociationBoardAccessMixin"
+    "AssociationBoardAccessMixin",
+    "VillageResidentBrainMixin",
+    "WanderingMerchantSpawnerMixin"
   ],
   "client": [
     "CameraAccess",

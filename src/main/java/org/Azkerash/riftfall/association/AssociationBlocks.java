@@ -17,8 +17,21 @@ public final class AssociationBlocks {
                                             .sound(SoundType.WOOD)
                                             .noOcclusion()));
 
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> LIME_PLASTER =
+            BLOCKS.register(
+                    "lime_plaster",
+                    () ->
+                            new net.minecraft.world.level.block.Block(
+                                    BlockBehaviour.Properties.of()
+                                            .mapColor(
+                                                    net.minecraft.world.level.material.MapColor
+                                                            .TERRACOTTA_WHITE)
+                                            .strength(1.5f)
+                                            .sound(SoundType.STONE)));
+
     static {
         ITEMS.registerSimpleBlockItem(NOTICEBOARD);
+        ITEMS.registerSimpleBlockItem(LIME_PLASTER);
     }
 
     private AssociationBlocks() {}

@@ -18,9 +18,18 @@ public abstract class EquipmentBlockInteractionMixin {
             at = @At("HEAD"),
             cancellable = true)
     private void riftfall$useBlocks(InteractionKeyMappingTriggered event, CallbackInfo callback) {
-        if (event.isUseItem()
-                && Minecraft.getInstance().hitResult instanceof BlockHitResult hit
-                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+        var hit = Minecraft.getInstance().hitResult;
+        boolean block =
+                hit instanceof BlockHitResult
+                        && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
+        boolean npc =
+                hit instanceof net.minecraft.world.phys.EntityHitResult entityHit
+                        && (entityHit.getEntity()
+                                        instanceof org.Azkerash.riftfall.association.AssociationNpc
+                                || entityHit.getEntity()
+                                        instanceof
+                                        org.Azkerash.riftfall.association.ResidentAppearance);
+        if (event.isUseItem() && (block || npc)) {
             // Leave the input event intact so vanilla sends the real use-on-block packet.
             // Guard input itself and attack/mining input continue through their normal handlers.
             callback.cancel();

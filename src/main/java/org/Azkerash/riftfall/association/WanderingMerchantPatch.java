@@ -1,0 +1,27 @@
+package org.Azkerash.riftfall.association;
+
+import yesman.epicfight.api.animation.Animator;
+import yesman.epicfight.world.capabilities.entitypatch.*;
+
+public final class WanderingMerchantPatch extends HumanoidMobPatch<WanderingMerchant> {
+    public WanderingMerchantPatch(WanderingMerchant merchant) {
+        super(merchant, Factions.VILLAGER);
+    }
+
+    @Override
+    protected void initAI() {}
+
+    @Override
+    public void setAIAsInfantry(boolean ranged) {}
+
+    @Override
+    public void initAnimator(Animator animator) {
+        super.initAnimator(animator);
+        commonAggresiveMobAnimatorInit(animator);
+    }
+
+    @Override
+    public void updateMotion(boolean inaction) {
+        commonMobUpdateMotion(inaction);
+    }
+}

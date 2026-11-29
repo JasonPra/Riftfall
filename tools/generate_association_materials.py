@@ -15,7 +15,12 @@ PALETTES={
 'mage':((46,63,96),(93,77,119)),
 'blacksmith':((89,84,73),(60,51,41)),
 'alchemist':((60,84,72),(115,95,57)),
-'tailor':((84,62,78),(151,132,99))}
+'tailor':((84,62,78),(151,132,99)),
+'farmer':((113,103,70),(139,114,66)), 'fisherman':((65,83,85),(102,91,67)),
+'shepherd':((103,91,72),(155,147,121)), 'mason':((96,100,100),(120,113,97)),
+'fletcher':((84,94,66),(125,94,60)), 'leatherworker':((109,82,56),(144,109,66)),
+'cartographer':((58,83,89),(130,109,70)), 'cleric':((101,66,88),(162,137,83)),
+'butcher':((116,82,69),(171,157,126))}
 mask=Image.new('RGBA',(128,128),(0,0,0,255));md=ImageDraw.Draw(mask)
 # R = skin, G = hair; blue/black regions keep the authored material color.
 md.rectangle((0,0,31,15),fill=(255,0,0,255))
@@ -44,12 +49,16 @@ for role,(cloth,trim) in PALETTES.items():
  material(im,(40,16,56,32),(255,255,255),'skin')
  material(im,(64,0,96,32),cloth,'cloth')
  material(im,(96,0,128,32),trim,'cloth')
- material(im,(64,32,96,64),(123,84,49) if role!='blacksmith' else (83,61,43),'leather')
+ material(im,(64,32,96,64),(110,108,100) if role=='mason' else (123,84,49) if role!='blacksmith' else (83,61,43),'leather')
  material(im,(96,32,128,64),(214,181,102),'metal')
  material(im,(64,64,100,96),(255,255,255),'hair')
  material(im,(100,64,128,96),(217,205,161),'cloth')
  material(im,(64,96,96,128),(206,194,157),'cloth')
  material(im,(96,96,128,128),(70,133,120),'metal')
+ if role=='farmer':
+  material(im,(64,96,128,128),(190,161,88),'cloth')
+ if role=='butcher':
+  for x,y in [(70,105),(78,114),(83,108),(75,119)]:d.rectangle((x,y,x+1,y+2),fill=(115,72,58))
  # Hand-drawn face depth around the eyes, cheeks, nose and mouth.
  for x,y,c in [(9,12,211),(14,12,211),(11,12,237),(12,12,245),(11,13,198),(12,13,208),(10,15,216),(13,15,216)]:d.point((x,y),fill=(c,c,c,255))
  # Stitched vertical borders, worn hems and tiny gold fasteners add material detail.
@@ -65,6 +74,6 @@ for role,(cloth,trim) in PALETTES.items():
   for y in range(65,95,3):d.line((104,y,108 if y%2 else 111,y),fill=(96,79,58))
  im.save(OUT/(role+'.png'))
 lang=ROOT/'lang/en_us.json';data=json.loads(lang.read_text())
-for role in PALETTES:data['entity.riftfall.association_npc.'+role]={'receptionist':'Association Clerk','quartermaster':'Association Quartermaster','appraiser':'Association Appraiser','guard':'Association Guard','peasant':'Peasant','mage':'Association Mage','blacksmith':'Blacksmith','alchemist':'Alchemist','tailor':'Tailor'}[role]
+for role in PALETTES:data['entity.riftfall.association_npc.'+role]={'receptionist':'Association Clerk','quartermaster':'Association Quartermaster','appraiser':'Association Appraiser','guard':'Association Guard','peasant':'Peasant','mage':'Association Mage','blacksmith':'Blacksmith','alchemist':'Alchemist','tailor':'Tailor'}.get(role,role.replace('_',' ').title())
 lang.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
-print('Authored nine shaded outfits and one skin/hair material mask.')
+print('Authored profession-specific shaded outfits and one skin/hair material mask.')

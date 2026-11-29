@@ -13,20 +13,25 @@ import java.util.*;
 /** Shaded material atlases retain their highlights while skin, hair and eyes vary independently. */
 public final class AssociationNpcTextures {
     private static final Map<String, ResourceLocation> CACHE = new LinkedHashMap<>(32, .75f, true);
-    private static final int[] SKIN = {0xf0d1b0, 0xdab08c, 0xc18d65, 0x9e694b, 0x774a35, 0x503326};
+
     private static final int[] EYES = {0x506d7b, 0x5c7550, 0x614332, 0x96825d, 0x717575, 0x382e29};
-    private static final int[] HAIR = {0x38281f, 0x72513a, 0xb49a62, 0x813f29, 0x92918a};
 
     public static ResourceLocation texture(AssociationNpc npc) {
-        var appearance = npc.appearance();
-        var name = npc.role().name().toLowerCase(Locale.ROOT) + "/" + appearance.packed();
+        return texture(npc.role(), npc.appearance());
+    }
+
+    public static ResourceLocation texture(
+            AssociationNpc.Role role, AssociationAppearance appearance) {
+        var name = role.name().toLowerCase(Locale.ROOT) + "/" + appearance.packed();
         var existing = CACHE.get(name);
-        if (existing != null) { return existing; }
+        if (existing != null) {
+            return existing;
+        }
         var resource =
                 ResourceLocation.fromNamespaceAndPath(
                         "riftfall",
                         "textures/entity/association/"
-                                + npc.role().name().toLowerCase(Locale.ROOT)
+                                + role.name().toLowerCase(Locale.ROOT)
                                 + ".png");
         var manager = Minecraft.getInstance().getTextureManager();
         try (var stream = Minecraft.getInstance().getResourceManager().open(resource);
@@ -38,25 +43,29 @@ public final class AssociationNpcTextures {
                                                 "riftfall:textures/entity/association/material_mask.png"));
                 var mask = NativeImage.read(maskStream)) {
             var image = NativeImage.read(stream);
-            for (int y = 0; y < 128; y++)
-                { for (int x = 0; x < 128; x++) {
+            for (int y = 0; y < 128; y++) {
+                for (int x = 0; x < 128; x++) {
                     int m = mask.getPixelRGBA(x, y);
                     int color =
                             (m & 255) > 0
-                                    ? SKIN[appearance.skin()]
-                                    : ((m >> 8) & 255) > 0 ? HAIR[appearance.hair()] : -1;
-                    if (color != -1)
-                        { image.setPixelRGBA(x, y, shade(color, image.getPixelRGBA(x, y) & 255)); }
-                } }
+                                    ? AssociationPalette.skin(appearance)
+                                    : ((m >> 8) & 255) > 0
+                                            ? AssociationPalette.hair(appearance)
+                                            : -1;
+                    if (color != -1) {
+                        image.setPixelRGBA(x, y, shade(color, image.getPixelRGBA(x, y) & 255));
+                    }
+                }
+            }
             for (int x : new int[] {10, 13}) {
                 image.setPixelRGBA(x, 11, shade(EYES[appearance.eyes()], 255));
-                image.setPixelRGBA(x, 10, shade(HAIR[appearance.hair()], 190));
+                image.setPixelRGBA(x, 10, shade(AssociationPalette.hair(appearance), 190));
             }
-            image.setPixelRGBA(11, 14, shade(SKIN[appearance.skin()], 160));
-            image.setPixelRGBA(12, 14, shade(SKIN[appearance.skin()], 160));
+            image.setPixelRGBA(11, 14, shade(AssociationPalette.skin(appearance), 160));
+            image.setPixelRGBA(12, 14, shade(AssociationPalette.skin(appearance), 160));
             if (appearance.female()) {
-                image.setPixelRGBA(9, 11, shade(HAIR[appearance.hair()], 160));
-                image.setPixelRGBA(14, 11, shade(HAIR[appearance.hair()], 160));
+                image.setPixelRGBA(9, 11, shade(AssociationPalette.hair(appearance), 160));
+                image.setPixelRGBA(14, 11, shade(AssociationPalette.hair(appearance), 160));
             }
             var id =
                     ResourceLocation.fromNamespaceAndPath(

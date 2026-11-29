@@ -28,7 +28,9 @@ public final class AssociationNpcMeshes {
         }
 
         public HumanoidMesh get() {
-            if (value == null) { value = bake.get(); }
+            if (value == null) {
+                value = bake.get();
+            }
             return value;
         }
 
@@ -70,56 +72,120 @@ public final class AssociationNpcMeshes {
         MESHES.values().forEach(GeneratedOutfit::clear);
     }
 
-    private static String key(AssociationNpc.Role role, boolean female) {
-        return role.name().toLowerCase(Locale.ROOT) + (female ? "_female" : "_male");
+    private static String key(AssociationNpc.Role role, boolean female, boolean helmeted) {
+        return role.name().toLowerCase(Locale.ROOT)
+                + (female ? "_female" : "_male")
+                + (helmeted ? "_helmet" : "");
     }
 
     public static void setup() {
-        for (var role : AssociationNpc.Role.values())
-            { for (boolean female : new boolean[] {false, true}) {
-                String key = key(role, female);
-                MESHES.put(
-                        key,
-                        new GeneratedOutfit(
-                                key,
-                                () -> {
-                                    var converted =
-                                            new VanillaModelTransformer()
-                                                    .transformArmorModel(
-                                                            new AssociationNpcModel(role, female));
-                                    return new LayeredHumanoidMesh(converted);
-                                }));
-            } }
+        for (var role : AssociationNpc.Role.values()) {
+            for (boolean female : new boolean[] {false, true}) {
+                for (boolean helmeted : new boolean[] {false, true}) {
+                    String key = key(role, female, helmeted);
+                    MESHES.put(
+                            key,
+                            new GeneratedOutfit(
+                                    key,
+                                    () -> {
+                                        var converted =
+                                                new VanillaModelTransformer()
+                                                        .transformArmorModel(
+                                                                new AssociationNpcModel<>(
+                                                                        role, female, helmeted));
+                                        return new LayeredHumanoidMesh(converted);
+                                    }));
+                }
+            }
+        }
         yesman.epicfight.api.client.event.EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY
                 .registerEvent(
-                        event ->
-                                event.addPatchedEntityRenderer(
-                                        AssociationEntities.STAFF.get(),
-                                        type ->
-                                                new PHumanoidRenderer<
-                                                        AssociationNpc,
-                                                        AssociationCombatPatch,
-                                                        AssociationNpcModel,
-                                                        AssociationNpcRenderer,
-                                                        HumanoidMesh>(
-                                                        MESHES.get(
-                                                                key(
-                                                                        AssociationNpc.Role
-                                                                                .RECEPTIONIST,
-                                                                        false)),
-                                                        event.getContext(),
-                                                        type) {
-                                                    @Override
-                                                    public AssetAccessor<HumanoidMesh>
-                                                            getMeshProvider(
-                                                                    AssociationCombatPatch patch) {
-                                                        var npc = patch.getOriginal();
-                                                        return MESHES.get(
-                                                                key(
-                                                                        npc.role(),
-                                                                        npc.appearance().female()));
-                                                    }
-                                                }));
+                        event -> {
+                            event.addPatchedEntityRenderer(
+                                    AssociationEntities.STAFF.get(),
+                                    type ->
+                                            new PHumanoidRenderer<
+                                                    AssociationNpc,
+                                                    AssociationCombatPatch,
+                                                    AssociationNpcModel<AssociationNpc>,
+                                                    AssociationNpcRenderer,
+                                                    HumanoidMesh>(
+                                                    MESHES.get(
+                                                            key(
+                                                                    AssociationNpc.Role
+                                                                            .RECEPTIONIST,
+                                                                    false,
+                                                                    false)),
+                                                    event.getContext(),
+                                                    type) {
+                                                @Override
+                                                public AssetAccessor<HumanoidMesh> getMeshProvider(
+                                                        AssociationCombatPatch patch) {
+                                                    var npc = patch.getOriginal();
+                                                    return MESHES.get(
+                                                            key(
+                                                                    npc.role(),
+                                                                    npc.appearance().female(),
+                                                                    AssociationNpcRenderer.helmeted(
+                                                                            npc)));
+                                                }
+                                            });
+                            event.addPatchedEntityRenderer(
+                                    AssociationEntities.RESIDENT.get(),
+                                    type ->
+                                            new PHumanoidRenderer<
+                                                    VillageResident,
+                                                    VillageResidentPatch,
+                                                    AssociationNpcModel<VillageResident>,
+                                                    VillageResidentRenderer<VillageResident>,
+                                                    HumanoidMesh>(
+                                                    outfit(
+                                                            AssociationNpc.Role.PEASANT,
+                                                            false,
+                                                            false),
+                                                    event.getContext(),
+                                                    type) {
+                                                @Override
+                                                public AssetAccessor<HumanoidMesh> getMeshProvider(
+                                                        VillageResidentPatch patch) {
+                                                    var npc = patch.getOriginal();
+                                                    return outfit(
+                                                            npc.role(),
+                                                            npc.appearance().female(),
+                                                            AssociationNpcRenderer.helmeted(npc));
+                                                }
+                                            });
+                            event.addPatchedEntityRenderer(
+                                    AssociationEntities.MERCHANT.get(),
+                                    type ->
+                                            new PHumanoidRenderer<
+                                                    WanderingMerchant,
+                                                    WanderingMerchantPatch,
+                                                    AssociationNpcModel<WanderingMerchant>,
+                                                    VillageResidentRenderer<WanderingMerchant>,
+                                                    HumanoidMesh>(
+                                                    outfit(
+                                                            AssociationNpc.Role.QUARTERMASTER,
+                                                            false,
+                                                            false),
+                                                    event.getContext(),
+                                                    type) {
+                                                @Override
+                                                public AssetAccessor<HumanoidMesh> getMeshProvider(
+                                                        WanderingMerchantPatch patch) {
+                                                    var npc = patch.getOriginal();
+                                                    return outfit(
+                                                            npc.role(),
+                                                            npc.appearance().female(),
+                                                            AssociationNpcRenderer.helmeted(npc));
+                                                }
+                                            });
+                        });
+    }
+
+    public static AssetAccessor<HumanoidMesh> outfit(
+            AssociationNpc.Role role, boolean female, boolean helmeted) {
+        return MESHES.get(key(role, female, helmeted));
     }
 
     private AssociationNpcMeshes() {}

@@ -22,14 +22,69 @@ final class RiftfallContent {
                                         .AssociationNpc
                                         .attributes()
                                         .build()));
+        bus.addListener(
+                (net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                        event.put(
+                                org.Azkerash.riftfall.association.AssociationEntities.RESIDENT
+                                        .get(),
+                                net.minecraft.world.entity.npc.Villager.createAttributes()
+                                        .add(
+                                                net.minecraft.world.entity.ai.attributes.Attributes
+                                                        .ATTACK_DAMAGE,
+                                                1)
+                                        .add(
+                                                net.minecraft.world.entity.ai.attributes.Attributes
+                                                        .ATTACK_SPEED,
+                                                4)
+                                        .add(
+                                                yesman.epicfight.registry.entries
+                                                        .EpicFightAttributes.IMPACT,
+                                                .5)
+                                        .add(
+                                                yesman.epicfight.registry.entries
+                                                        .EpicFightAttributes.STUN_ARMOR,
+                                                0)
+                                        .build()));
+        bus.addListener(
+                (net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                        event.put(
+                                org.Azkerash.riftfall.association.AssociationEntities.MERCHANT
+                                        .get(),
+                                net.minecraft.world.entity.npc.Villager.createAttributes()
+                                        .add(
+                                                net.minecraft.world.entity.ai.attributes.Attributes
+                                                        .ATTACK_DAMAGE,
+                                                1)
+                                        .add(
+                                                net.minecraft.world.entity.ai.attributes.Attributes
+                                                        .ATTACK_SPEED,
+                                                4)
+                                        .add(
+                                                yesman.epicfight.registry.entries
+                                                        .EpicFightAttributes.IMPACT,
+                                                .5)
+                                        .add(
+                                                yesman.epicfight.registry.entries
+                                                        .EpicFightAttributes.STUN_ARMOR,
+                                                0)
+                                        .build()));
         org.Azkerash.riftfall.association.AssociationBlocks.BLOCKS.register(bus);
         org.Azkerash.riftfall.association.AssociationBlocks.ITEMS.register(bus);
         bus.addListener(
                 (net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
                     if (event.getTabKey()
-                            == net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
-                        { event.accept(
+                            == net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+                        event.accept(
                                 org.Azkerash.riftfall.association.AssociationBlocks.NOTICEBOARD
+                                        .get());
+                    }
+                });
+        bus.addListener(
+                (net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
+                    if (event.getTabKey()
+                            == net.minecraft.world.item.CreativeModeTabs.BUILDING_BLOCKS)
+                        { event.accept(
+                                org.Azkerash.riftfall.association.AssociationBlocks.LIME_PLASTER
                                         .get()); }
                 });
         GoblinEntities.TYPES.register(bus);

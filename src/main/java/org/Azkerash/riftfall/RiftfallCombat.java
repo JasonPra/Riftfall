@@ -22,6 +22,22 @@ final class RiftfallCombat {
                     event.registerEntityPatchUnsafe(
                             type, org.Azkerash.riftfall.association.AssociationCombatPatch::new);
                 });
+        yesman.epicfight.api.event.EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(
+                event -> {
+                    var type = org.Azkerash.riftfall.association.AssociationEntities.RESIDENT.get();
+                    yesman.epicfight.gameasset.Armatures.registerEntityTypeArmature(
+                            type, yesman.epicfight.gameasset.Armatures.BIPED);
+                    event.registerEntityPatchUnsafe(
+                            type, org.Azkerash.riftfall.association.VillageResidentPatch::new);
+                });
+        yesman.epicfight.api.event.EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(
+                event -> {
+                    var type = org.Azkerash.riftfall.association.AssociationEntities.MERCHANT.get();
+                    yesman.epicfight.gameasset.Armatures.registerEntityTypeArmature(
+                            type, yesman.epicfight.gameasset.Armatures.BIPED);
+                    event.registerEntityPatchUnsafe(
+                            type, org.Azkerash.riftfall.association.WanderingMerchantPatch::new);
+                });
         NeoForge.EVENT_BUS.register(MobSpellcasting.class);
         NeoForge.EVENT_BUS.register(GoblinTactics.class);
         NeoForge.EVENT_BUS.register(GoblinWeaponAttacks.class);

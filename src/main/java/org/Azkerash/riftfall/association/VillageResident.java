@@ -1,0 +1,127 @@
+package org.Azkerash.riftfall.association;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.npc.*;
+import net.minecraft.world.level.Level;
+
+/** Human village residents retain the village job, reputation, trading and household systems. */
+public final class VillageResident extends Villager implements ResidentAppearance {
+    private static final EntityDataAccessor<Integer> APPEARANCE =
+            SynchedEntityData.defineId(VillageResident.class, EntityDataSerializers.INT);
+
+    public VillageResident(EntityType<? extends VillageResident> type, Level level) {
+        super(type, level);
+        entityData.set(APPEARANCE, AssociationAppearance.seeded(getUUID().hashCode()).packed());
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(APPEARANCE, 0);
+    }
+
+    public AssociationAppearance appearance() {
+        return AssociationAppearance.unpack(entityData.get(APPEARANCE));
+    }
+
+    public AssociationNpc.Role role() {
+        var id =
+                net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
+                        .getKey(getVillagerData().getProfession())
+                        .getPath();
+        return switch (id) {
+            case "alchemist", "apothecary" -> AssociationNpc.Role.ALCHEMIST;
+            case "mage", "wizard", "sorcerer" -> AssociationNpc.Role.MAGE;
+            case "librarian" -> AssociationNpc.Role.RECEPTIONIST;
+            case "armorer", "toolsmith", "weaponsmith" -> AssociationNpc.Role.BLACKSMITH;
+            case "leatherworker" -> AssociationNpc.Role.LEATHERWORKER;
+            case "mason" -> AssociationNpc.Role.MASON;
+            case "cleric" -> AssociationNpc.Role.CLERIC;
+            case "cartographer" -> AssociationNpc.Role.CARTOGRAPHER;
+            case "fletcher" -> AssociationNpc.Role.FLETCHER;
+            case "butcher" -> AssociationNpc.Role.BUTCHER;
+            case "fisherman" -> AssociationNpc.Role.FISHERMAN;
+            case "farmer" -> AssociationNpc.Role.FARMER;
+            case "shepherd" -> AssociationNpc.Role.SHEPHERD;
+            default -> AssociationNpc.Role.PEASANT;
+        };
+    }
+
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() {
+        var job =
+                net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(
+                        getVillagerData().getProfession());
+        if (job.getNamespace().equals("minecraft")
+                && (job.getPath().equals("none") || job.getPath().equals("nitwit")))
+            { return net.minecraft.network.chat.Component.translatable(
+                    "entity.riftfall.village_resident"); }
+        return net.minecraft.network.chat.Component.translatable(
+                "entity.minecraft.villager."
+                        + (job.getNamespace().equals("minecraft") ? "" : job.getNamespace() + ".")
+                        + job.getPath());
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("VillageAppearance", appearance().packed());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(
+                APPEARANCE,
+                (tag.contains("VillageAppearance")
+                                ? AssociationAppearance.unpack(tag.getInt("VillageAppearance"))
+                                : AssociationAppearance.seeded(getUUID().hashCode()))
+                        .packed());
+    }
+
+    @Override
+    public Villager getBreedOffspring(ServerLevel level, AgeableMob other) {
+        var child = AssociationEntities.RESIDENT.get().create(level);
+        if (child == null) { return null; }
+        double roll = getRandom().nextDouble();
+        var type =
+                roll < .5
+                        ? VillagerType.byBiome(level.getBiome(blockPosition()))
+                        : roll < .75
+                                ? getVillagerData().getType()
+                                : ((Villager) other).getVillagerData().getType();
+        child.setVillagerData(child.getVillagerData().setType(type));
+        child.finalizeSpawn(
+                level, level.getCurrentDifficultyAt(blockPosition()), MobSpawnType.BREEDING, null);
+        return child;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return null;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(
+            net.minecraft.world.damagesource.DamageSource source) {
+        return net.minecraft.sounds.SoundEvents.PLAYER_HURT;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return net.minecraft.sounds.SoundEvents.PLAYER_DEATH;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent getNotifyTradeSound() {
+        return net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getTradeUpdatedSound(boolean accepted) {
+        return net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN;
+    }
+}

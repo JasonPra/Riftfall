@@ -25,7 +25,16 @@ public final class AssociationNpc extends PathfinderMob {
         MAGE,
         BLACKSMITH,
         ALCHEMIST,
-        TAILOR
+        TAILOR,
+        FARMER,
+        FISHERMAN,
+        SHEPHERD,
+        MASON,
+        FLETCHER,
+        LEATHERWORKER,
+        CARTOGRAPHER,
+        CLERIC,
+        BUTCHER
     }
 
     private static final EntityDataAccessor<Integer> ROLE =
@@ -38,7 +47,9 @@ public final class AssociationNpc extends PathfinderMob {
         super(type, level);
         setPersistenceRequired();
         setAppearance(AssociationAppearance.seeded(getUUID().hashCode()));
-        for (var slot : EquipmentSlot.values()) { setDropChance(slot, 0); }
+        for (var slot : EquipmentSlot.values()) {
+            setDropChance(slot, 0);
+        }
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -81,9 +92,13 @@ public final class AssociationNpc extends PathfinderMob {
         if (!level().isClientSide) {
             boolean full = getHealth() >= getMaxHealth();
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(role == Role.GUARD ? 40 : 24);
-            if (full) { setHealth(getMaxHealth()); }
+            if (full) {
+                setHealth(getMaxHealth());
+            }
             // Saved equipment (including wear or empty slots) must survive a reload.
-            if (!equipDefaults) { return; }
+            if (!equipDefaults) {
+                return;
+            }
             setItemSlot(
                     EquipmentSlot.MAINHAND,
                     role == Role.GUARD ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY);
@@ -108,12 +123,15 @@ public final class AssociationNpc extends PathfinderMob {
             setItemSlot(
                     EquipmentSlot.FEET,
                     role == Role.GUARD ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
-            if (role == Role.BLACKSMITH)
-                { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE)); }
-            if (role == Role.TAILOR)
-                { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SHEARS)); }
-            if (role == Role.ALCHEMIST)
-                { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GLASS_BOTTLE)); }
+            if (role == Role.BLACKSMITH) {
+                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+            }
+            if (role == Role.TAILOR) {
+                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SHEARS));
+            }
+            if (role == Role.ALCHEMIST) {
+                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GLASS_BOTTLE));
+            }
         }
     }
 
@@ -150,7 +168,9 @@ public final class AssociationNpc extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && home == null) { setHome(blockPosition()); }
+        if (!level().isClientSide && home == null) {
+            setHome(blockPosition());
+        }
     }
 
     @Override
@@ -174,9 +194,10 @@ public final class AssociationNpc extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!level().isClientSide && hand == InteractionHand.MAIN_HAND)
-            { player.displayClientMessage(
-                    Component.translatable("message.riftfall.association.noticeboard"), false); }
+        if (!level().isClientSide && hand == InteractionHand.MAIN_HAND) {
+            player.displayClientMessage(
+                    Component.translatable("message.riftfall.association.noticeboard"), false);
+        }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
@@ -185,7 +206,9 @@ public final class AssociationNpc extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         tag.putString("AssociationRole", role().name());
         tag.putInt("AssociationAppearance", appearance().packed());
-        if (home != null) { tag.putLong("AssociationHome", home.asLong()); }
+        if (home != null) {
+            tag.putLong("AssociationHome", home.asLong());
+        }
     }
 
     @Override
@@ -202,6 +225,8 @@ public final class AssociationNpc extends PathfinderMob {
         } catch (IllegalArgumentException ignored) {
             setRole(Role.RECEPTIONIST, !tag.contains("HandItems") && !tag.contains("ArmorItems"));
         }
-        if (tag.contains("AssociationHome")) { setHome(BlockPos.of(tag.getLong("AssociationHome"))); }
+        if (tag.contains("AssociationHome")) {
+            setHome(BlockPos.of(tag.getLong("AssociationHome")));
+        }
     }
 }

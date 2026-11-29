@@ -16,5 +16,22 @@ public final class AssociationEntities {
                                     .clientTrackingRange(8)
                                     .build("riftfall:association_npc"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<VillageResident>> RESIDENT =
+            TYPES.register(
+                    "village_resident",
+                    () ->
+                            EntityType.Builder.of(VillageResident::new, MobCategory.MISC)
+                                    .sized(.6f, 1.95f)
+                                    .clientTrackingRange(10)
+                                    .build("riftfall:village_resident"));
+    public static final DeferredHolder<EntityType<?>, EntityType<WanderingMerchant>> MERCHANT =
+            TYPES.register(
+                    "wandering_merchant",
+                    () ->
+                            EntityType.Builder.of(WanderingMerchant::new, MobCategory.CREATURE)
+                                    .sized(.6f, 1.95f)
+                                    .clientTrackingRange(10)
+                                    .build("riftfall:wandering_merchant"));
+
     private AssociationEntities() {}
 }
