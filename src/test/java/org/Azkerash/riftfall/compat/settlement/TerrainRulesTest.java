@@ -59,7 +59,7 @@ class TerrainRulesTest {
     }
 
     @Test
-    void associationsRequireFlatterGroundThanRiftPlatforms() {
+    void foundationDepthControlsAllowedSlope() {
         TerrainRules.Sampler slope = (x, y, z) -> ground(y, x == 3 ? 62 : 64);
         assertTrue(TerrainRules.fits(footprint(), 64, 10, 3, slope));
         assertFalse(TerrainRules.fits(footprint(), 64, 10, 1, slope));

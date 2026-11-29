@@ -23,7 +23,9 @@ public final class VillageFoundations {
 
     public static boolean building(StructurePoolElement element) {
         if (!(element instanceof SinglePoolElement single)
-                || element.getProjection() != StructureTemplatePool.Projection.RIGID) { return false; }
+                || element.getProjection() != StructureTemplatePool.Projection.RIGID) {
+            return false;
+        }
         return ((VillagePoolElementAccess) single)
                 .riftfall$template()
                 .left()
@@ -32,9 +34,11 @@ public final class VillageFoundations {
     }
 
     private static boolean building(ResourceLocation id) {
-        return id.getNamespace().equals("minecraft")
-                && id.getPath().startsWith("village/")
-                && (id.getPath().contains("/houses/") || id.getPath().contains("/town_centers/"));
+        return org.Azkerash.riftfall.compat.settlement.VillageAssociations.isHall(id)
+                || id.getNamespace().equals("minecraft")
+                        && id.getPath().startsWith("village/")
+                        && (id.getPath().contains("/houses/")
+                                || id.getPath().contains("/town_centers/"));
     }
 
     private static StructureTemplate template(
@@ -49,7 +53,9 @@ public final class VillageFoundations {
                 template,
                 t -> {
                     var palettes = ((VillageTemplateAccess) t).riftfall$palettes();
-                    if (palettes.isEmpty()) { return List.of(); }
+                    if (palettes.isEmpty()) {
+                        return List.of();
+                    }
                     var columns = new LinkedHashMap<Long, StructureTemplate.StructureBlockInfo>();
                     for (var block : palettes.getFirst().blocks()) {
                         var state = block.state();
@@ -61,11 +67,14 @@ public final class VillageFoundations {
                                 || state.hasBlockEntity()
                                 || state.is(BlockTags.LEAVES)
                                 || !state.getFluidState().isEmpty()
-                                || !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, p))
-                            { continue; }
+                                || !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, p)) {
+                            continue;
+                        }
                         long key = ChunkPos.asLong(p.getX(), p.getZ());
                         var old = columns.get(key);
-                        if (old == null || old.pos().getY() > p.getY()) { columns.put(key, block); }
+                        if (old == null || old.pos().getY() > p.getY()) {
+                            columns.put(key, block);
+                        }
                     }
                     return List.copyOf(columns.values());
                 });
@@ -77,15 +86,21 @@ public final class VillageFoundations {
             BlockPos origin,
             Rotation rotation,
             ToIntFunction<BlockPos> ground) {
-        if (!building(element)) { return true; }
+        if (!building(element)) {
+            return true;
+        }
         for (var block : floor(template(element, manager))) {
             var p =
                     StructureTemplate.transform(block.pos(), Mirror.NONE, rotation, BlockPos.ZERO)
                             .offset(origin);
             int surface = ground.applyAsInt(p);
-            if (surface == Integer.MIN_VALUE) { return false; }
+            if (surface == Integer.MIN_VALUE) {
+                return false;
+            }
             int depth = p.getY() - 1 - surface;
-            if (depth > MAX_DEPTH || depth < -2) { return false; }
+            if (depth > MAX_DEPTH || depth < -2) {
+                return false;
+            }
         }
         return true;
     }
@@ -97,31 +112,42 @@ public final class VillageFoundations {
             BlockPos origin,
             Rotation rotation,
             BoundingBox chunk) {
-        if (!building(element)) { return; }
+        if (!building(element)) {
+            return;
+        }
         for (var block : floor(template(element, manager))) {
             var base =
                     StructureTemplate.transform(block.pos(), Mirror.NONE, rotation, BlockPos.ZERO)
                             .offset(origin);
-            if (!chunk.isInside(base)) { continue; }
+            if (!chunk.isInside(base)) {
+                continue;
+            }
             var actual = level.getBlockState(base);
-            if (actual.hasBlockEntity() || !actual.isCollisionShapeFullBlock(level, base)) { continue; }
+            if (actual.hasBlockEntity() || !actual.isCollisionShapeFullBlock(level, base)) {
+                continue;
+            }
             var fill = material(actual);
             var below = base.mutable();
             int depth = 0;
             while (depth <= MAX_DEPTH && below.getY() > level.getMinBuildHeight() + 1) {
                 below.move(Direction.DOWN);
                 var state = level.getBlockState(below);
-                if (!replaceable(state)) { break; }
+                if (!replaceable(state)) {
+                    break;
+                }
                 depth++;
             }
-            if (depth == 0 || depth > MAX_DEPTH || replaceable(level.getBlockState(below)))
-                { continue; }
+            if (depth == 0 || depth > MAX_DEPTH || replaceable(level.getBlockState(below))) {
+                continue;
+            }
             // Only fill after finding real support. Never leave an eight-block pillar hanging in
             // air.
             below.set(base);
             for (int i = 0; i < depth; i++) {
                 below.move(Direction.DOWN);
-                if (chunk.isInside(below)) { level.setBlock(below, fill, 2); }
+                if (chunk.isInside(below)) {
+                    level.setBlock(below, fill, 2);
+                }
             }
         }
     }
@@ -134,8 +160,9 @@ public final class VillageFoundations {
     }
 
     private static BlockState material(BlockState floor) {
-        if (floor.is(Blocks.GRASS_BLOCK) || floor.is(Blocks.PODZOL) || floor.is(Blocks.MYCELIUM))
-            { return Blocks.DIRT.defaultBlockState(); }
+        if (floor.is(Blocks.GRASS_BLOCK) || floor.is(Blocks.PODZOL) || floor.is(Blocks.MYCELIUM)) {
+            return Blocks.DIRT.defaultBlockState();
+        }
         return floor.is(BlockTags.PLANKS) || floor.is(BlockTags.LOGS)
                 ? Blocks.COBBLESTONE.defaultBlockState()
                 : floor;

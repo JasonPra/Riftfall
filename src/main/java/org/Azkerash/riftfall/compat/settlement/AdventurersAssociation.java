@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.function.BiConsumer;
 
-/** One furnished association hall inside the native outpost footprint. */
+/** Furnished village Association hall used by the generated village templates. */
 public final class AdventurersAssociation {
     public static final int HALF = 8;
 
@@ -172,8 +172,25 @@ public final class AdventurersAssociation {
         for (int x : new int[] {-6, -5}) {
             b.bed(x, 0, 2, Direction.NORTH);
         }
-        b.set(-6, 0, -4, Blocks.BARREL);
-        b.set(-5, 0, -4, Blocks.BARREL);
+        // Receiving/appraisal counter reserved for the planned corpse and material services.
+        for (int x : new int[] {-6, -5}) {
+            for (int z : new int[] {-5, -4}) {
+                b.set(
+                        x,
+                        0,
+                        z,
+                        Blocks.POLISHED_ANDESITE_SLAB
+                                .defaultBlockState()
+                                .setValue(SlabBlock.TYPE, SlabType.TOP));
+            }
+        }
+        b.set(
+                -6,
+                2,
+                -6,
+                Blocks.SPRUCE_WALL_SIGN
+                        .defaultBlockState()
+                        .setValue(WallSignBlock.FACING, Direction.SOUTH));
         b.set(-6, 0, -2, Blocks.BOOKSHELF);
         b.set(-6, 1, -2, Blocks.LANTERN);
         b.set(6, 0, -4, Blocks.SMITHING_TABLE);

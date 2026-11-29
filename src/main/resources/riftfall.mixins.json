@@ -71,7 +71,8 @@
     "VillageTemplateAccess",
     "VillageBuildingSiteMixin",
     "VillageFoundationMixin",
-    "LandStructureStartMixin"
+    "LandStructureStartMixin",
+    "VillageAssociationCenterMixin"
   ],
   "client": [
     "CameraAccess",

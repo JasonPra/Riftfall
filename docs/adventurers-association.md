@@ -1,57 +1,35 @@
-# Adventurers Association and stable-rift terrain checks
+# Adventurers Association and rift camps
 
-Player System's inhabited Overworld outposts now generate as one timber-and-stone
-Adventurers Association building. This is a single building, not a town or a new
-race-based settlement system. The native 17×17 footprint gains a gabled roof,
-windows, a broad entrance for iron golems, reception, a carpeted central hall,
-lanterns, sleeping alcoves with two real beds, storage, benches and a workshop
-with reachable villager workstations. The front sign names the association.
+There are two settlement structures:
 
-The original two-block Hunter Board remains at `OutpostBuilder.boardPos(base)`
-with its native block types, facing and variants. Its original Contracts screen
-and progression rules remain intact. Native inhabitants and persistence tags are
-retained: the walled variant has two villagers and two golems; the thin variant
-keeps its original lower population. Spawn points stay in the unobstructed main
-hall and the chunk being generated. Ruined, hostile outposts keep their original
-appearance and patrol population.
+- Small fortified camps beside some permanent Overworld rifts, retaining Player System's native rank-dependent chance and population. Camps have a palisade, sleeping shelter with two real beds, supplies, a campfire and the existing Hunter Board/shop terminal.
+- Larger timber-and-stone Adventurers Association halls integrated into inhabited vanilla villages. Plains, desert, savanna, taiga and snowy styles use local materials. Halls include reception, sleeping quarters, a workshop and a back-room appraisal/receiving counter reserved for future services.
+
+Village halls are alternative native village centers, selected for roughly one third of eligible starts when their complete footprint passes terrain checks. A bell in the public plaza provides the meeting point, and three outward street connectors let the native road and house generator grow the rest of the village around it. Unsupported sites retain the original village center. This creates at most one Association per village while preserving village variety.
+
+The original two-block Hunter Board keeps its native block types, facing and variants. Existing Contracts and shop behavior remain available. Registration, badges, expanded NPC contracts, material trading and corpse appraisal are planned in [the roadmap](roadmap.md); their physical spaces do not imply those gameplay services are implemented.
 
 ## Placement
 
-The native planners previously chose locations from a center height. The patch
-samples generator noise columns across the full association envelope, or the
-stable gate's actual style/rank/rotation-dependent platform plus its approach.
-It checks solid support, fluids, obstructed headroom and world-height limits.
-Trees cannot serve as foundations. Candidates can rise at most two blocks to
-accommodate gentle terrain; invalid candidates are skipped rather than embedded
-into a cliff or extended over a deep drop.
+Rift camps search several nearby positions in all four directions after the native settlement chance succeeds. Their full footprint must have dry solid support within three blocks and enough clear headroom. The planner accommodates shallow slopes without accepting deep holes, water or cliffs. This replaces the previous single-position, one-block foundation check that rejected every settlement in the reported seed scan.
 
-The association requires support within one block beneath every sampled column,
-including its entrance/eaves. Stable rifts permit at most three blocks of shallow
-foundation. Every column must have clear space through the required structure
-height. This is stricter than sampling just corners or the center: holes and
-cliffs anywhere in the footprint reject the site. Noise columns are cached and
-sampled lazily per candidate; planning does not request neighboring live chunks.
+Stable rift platforms retain their rank/style/rotation-dependent terrain checks and shallow supports. Noise-column checks do not force neighboring chunks to load. Pieces retain their planned elevation while individual chunks generate, preventing later height checks from treating an already-built roof as ground.
 
-Each piece retains its planned elevation across all generated chunks. It no
-longer samples a surface height that can include the roof or platform it just
-built. Association bounds include the entire roof and clearing envelope.
+Village halls use the existing village building terrain and foundation checks. Foundations and construction respect chunk clipping. They are native template pieces and retain their references across saving and loading.
 
-Stable gate platforms receive shallow solid supports below their actual ground
-columns, clipped to the current chunk. Replaceable vegetation in the checked
-volume is cleared. Intentionally floating rift shards are not converted into
-pillars. These changes apply to world-generated stable gates, not temporary rifts
-or player/admin-placed gates with an unrestricted build clip.
+## Existing worlds
 
-## Existing worlds and validation
+These changes affect new generation. Existing buildings are not reconstructed, and a new world is not required. Explore new chunks to find the new structures.
 
-Explore new chunks to find the new hall and improved placements. Already built
-settlements and rifts are not automatically reconstructed; there is no destructive
-retrofit pass and no new-world requirement.
+## Delivery and future work
 
-Tests cover shallow slopes, cliffs, interior holes, overhangs, water, obstructed
-supports and the stricter association slope limit. Platform coverage is checked
-against native layout ground cells for every rank, style and horizontal facing.
-Native server verification exercises the actual generation planner, clipped hall
-construction, preserved terminal states and resident counts, and supported stable
-platform columns. Live client checks cover the exterior, interior and the native
-terminal interaction. Temporary QA fixtures are excluded from the release jar.
+See [the ordered batches](roadmap.md#delivery-order-and-small-implementation-batches) for registration, grade-linked adventurer badges, hunting jobs, curated ingredient purchases and the corpse system. Rotten flesh is excluded from the proposed material buyer; useful monster bones remain eligible for future crafting.
+
+## Verification for this batch
+
+- The reported seed `6700418029111869324`: 64 candidate locations produced 26 valid rifts and 15 camps, compared with zero camps under the previous checks.
+- Native flat-world generation across five village styles: ten Association centers with connecting streets, with no duplicate halls per village.
+- Native clipped camp construction: expected blocks, preserved Hunter Board, two villagers/two guards in the walled variant, and supported stable-rift platform columns.
+- All five templates contain a bell, three matching street connectors, two beds and the two-block Hunter Board.
+
+The existing residents and native board are temporary placeholders. The next batches introduce custom player-shaped Association/camp staff and a custom wall-mounted noticeboard retaining the current board/shop functions, before registration or trading services.

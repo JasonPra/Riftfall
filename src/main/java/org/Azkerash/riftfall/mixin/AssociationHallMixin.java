@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-import org.Azkerash.riftfall.compat.settlement.AdventurersAssociation;
+import org.Azkerash.riftfall.compat.settlement.RiftCamp;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,17 +19,29 @@ import java.util.Random;
 @Pseudo
 @Mixin(targets = "dev.kubas.playersystem.gate.OutpostBuilder", remap = false)
 public abstract class AssociationHallMixin {
-    @Inject(method = "build", at = @At("TAIL"))
-    private static void riftfall$hall(
+    @Shadow
+    private static void populate(
+            WorldGenLevel level,
+            BlockPos base,
+            DungeonRank rank,
+            OutpostRules.Kind kind,
+            long seed) {
+        throw new AssertionError();
+    }
+
+    @Inject(method = "build", at = @At("HEAD"), cancellable = true)
+    private static void riftfall$camp(
             WorldGenLevel level,
             BlockPos base,
             DungeonRank rank,
             long seed,
             BoundingBox clip,
             CallbackInfo callback) {
-        if (OutpostRules.kindFor(rank) != OutpostRules.Kind.RUINED) {
-            AdventurersAssociation.build(level, base, clip);
+        RiftCamp.build(level, base, rank, seed, clip);
+        if (clip.isInside(base)) {
+            populate(level, base, rank, OutpostRules.kindFor(rank), seed);
         }
+        callback.cancel();
     }
 
     @WrapOperation(
@@ -48,18 +60,15 @@ public abstract class AssociationHallMixin {
             DungeonRank rank,
             OutpostRules.Kind kind,
             long seed) {
-        if (kind == OutpostRules.Kind.RUINED) {
-            return original.call(base, random);
-        }
         var chunk = new net.minecraft.world.level.ChunkPos(base);
         int x =
                 Math.clamp(
-                        base.getX() + random.nextInt(5) - 2,
+                        base.getX() + random.nextInt(3) - 1,
                         chunk.getMinBlockX() + 1,
                         chunk.getMaxBlockX() - 1);
         int z =
                 Math.clamp(
-                        base.getZ() + random.nextInt(8) - 3,
+                        base.getZ() + random.nextInt(5) - 2,
                         chunk.getMinBlockZ() + 1,
                         chunk.getMaxBlockZ() - 1);
         return new BlockPos(x, base.getY(), z);
