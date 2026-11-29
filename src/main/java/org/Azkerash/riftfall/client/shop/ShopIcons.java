@@ -80,10 +80,10 @@ public final class ShopIcons {
         boolean rendered = false;
         for (var widget : widgets) {
             if (marker(widget) && widget instanceof PanelWidget.Icon icon) {
-                var stack =
-                        SkillCategoryIcons.marker(icon)
-                                ? SkillCategoryIcons.stack(icon.index())
-                                : STACKS.get(icon.index());
+                if (SkillCategoryIcons.marker(icon)) {
+                    continue;
+                }
+                var stack = STACKS.get(icon.index());
                 if (stack == null || stack.isEmpty()) {
                     continue;
                 }

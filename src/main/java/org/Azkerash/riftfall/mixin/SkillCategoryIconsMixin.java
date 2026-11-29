@@ -23,36 +23,24 @@ public abstract class SkillCategoryIconsMixin {
             boolean selected,
             CallbackInfo callback) {
         var scale = (ShopScaleAccess) rawScale;
-        double textX = scale.riftfall$x(.58),
-                nameY = scale.riftfall$y(y + .03),
-                lineY = scale.riftfall$y(y + .135);
-        for (int i = 0; i < out.size(); i++) {
-            if (out.get(i) instanceof PanelWidget.Label label
-                    && Math.abs(label.x() - textX) < .0001
-                    && (Math.abs(label.y() - nameY) < .0001
-                            || Math.abs(label.y() - lineY) < .0001)) {
-                out.set(
-                        i,
-                        new PanelWidget.Label(
-                                label.x() + scale.riftfall$x(.18),
-                                label.y(),
-                                label.textKey(),
-                                label.arg(),
-                                label.style(),
-                                label.maxChars() > 18 ? label.maxChars() - 4 : label.maxChars(),
-                                label.align(),
-                                label.compactNumbers(),
-                                label.moreArgs(),
-                                label.translated(),
-                                label.size()));
+        // Replace only this row's framed rarity badge; the header and other rows retain theirs.
+        int color = 0xFFE6EEF5;
+        for (int i = out.size() - 1; i >= 0; i--) {
+            if (out.get(i) instanceof PanelWidget.Badge badge
+                    && Math.abs(badge.x() - scale.riftfall$x(.32)) < .0001
+                    && Math.abs(badge.y() - scale.riftfall$y(y + .045)) < .0001) {
+                color = badge.argb();
+                out.remove(i);
+                break;
             }
         }
         var category = SkillCategoryIcons.category(row.id(), row.category());
-        double x = scale.riftfall$x(.535),
-                iy = scale.riftfall$y(y + .045),
-                w = scale.riftfall$x(.16),
-                h = scale.riftfall$y(.16);
-        out.add(new PanelWidget.Icon(x, iy, w, h, category.token(), 0xFFFFFFFF));
+        int token = SkillCategoryIcons.token(category, row.rarity(), row.exalted());
+        double x = scale.riftfall$x(.32),
+                iy = scale.riftfall$y(y + .0125),
+                w = scale.riftfall$x(.23),
+                h = scale.riftfall$y(.23);
+        out.add(new PanelWidget.Icon(x, iy, w, h, token, color));
         out.add(
                 new PanelWidget.Tip(
                         x,
@@ -61,6 +49,10 @@ public abstract class SkillCategoryIconsMixin {
                         h,
                         List.of(
                                 new PanelWidget.TipLine(
-                                        category.key(), List.of(), PanelWidget.Style.NORMAL))));
+                                        category.key(), List.of(), PanelWidget.Style.NORMAL),
+                                new PanelWidget.TipLine(
+                                        "skill.riftfall.category.grade",
+                                        List.of(SkillCategoryIcons.grade(token)),
+                                        PanelWidget.Style.REWARD))));
     }
 }

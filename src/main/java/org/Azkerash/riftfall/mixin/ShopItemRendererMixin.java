@@ -19,5 +19,6 @@ public abstract class ShopItemRendererMixin {
             Matrix4f pose, List<PanelWidget> widgets, Operation<Void> original) {
         original.call(pose, widgets.stream().filter(widget -> !ShopIcons.marker(widget)).toList());
         ShopIcons.render(pose, widgets);
+        org.Azkerash.riftfall.client.shop.SkillCategoryRenderer.render(pose, widgets);
     }
 }

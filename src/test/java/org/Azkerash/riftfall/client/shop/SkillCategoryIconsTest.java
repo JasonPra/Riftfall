@@ -41,4 +41,25 @@ class SkillCategoryIconsTest {
                         ResourceLocation.parse("player_system:master_craftsman"),
                         SkillCategory.GATHERING));
     }
+
+    @Test
+    void combinedIconsRetainEveryGradeAndExaltedStatus() {
+        var tokens = new HashSet<Integer>();
+        for (var category : SkillCategoryIcons.Category.values()) {
+            for (var grade : dev.kubas.playersystem.rank.RankTier.values()) {
+                int token = SkillCategoryIcons.token(category, grade, false);
+                assertTrue(tokens.add(token));
+                assertEquals(category, SkillCategoryIcons.category(token));
+                assertEquals(grade.name(), SkillCategoryIcons.grade(token));
+                assertTrue(SkillCategoryIcons.marker(new PanelWidget.Icon(0, 0, 1, 1, token, -1)));
+            }
+            int exalted =
+                    SkillCategoryIcons.token(
+                            category, dev.kubas.playersystem.rank.RankTier.SSS, true);
+            assertTrue(tokens.add(exalted));
+            assertEquals("EX", SkillCategoryIcons.grade(exalted));
+            assertEquals(category, SkillCategoryIcons.category(exalted));
+        }
+        assertEquals(120, tokens.size());
+    }
 }

@@ -1,10 +1,10 @@
 package org.Azkerash.riftfall.client.shop;
 
 import dev.kubas.playersystem.panel.PanelWidget;
+import dev.kubas.playersystem.rank.RankTier;
 import dev.kubas.playersystem.skill.SkillCategory;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.*;
 
 /** Visual categories preserve the upstream classification; synthesis denotes skill crafting. */
 public final class SkillCategoryIcons {
@@ -25,7 +25,7 @@ public final class SkillCategoryIcons {
         }
 
         public int token() {
-            return -100 - ordinal();
+            return SkillCategoryIcons.token(this, RankTier.H, false);
         }
     }
 
@@ -46,31 +46,25 @@ public final class SkillCategoryIcons {
         };
     }
 
+    private static final int GRADES = RankTier.values().length + 1;
+
+    public static int token(Category category, RankTier grade, boolean exalted) {
+        return -100 - category.ordinal() * GRADES - (exalted ? GRADES - 1 : grade.ordinal());
+    }
+
     public static boolean marker(PanelWidget widget) {
         return widget instanceof PanelWidget.Icon icon
                 && icon.index() <= -100
-                && icon.index() > -100 - Category.values().length;
+                && icon.index() > -100 - Category.values().length * GRADES;
     }
 
-    public static ItemStack stack(int token) {
-        int index = -100 - token;
-        if (index < 0 || index >= Category.values().length) {
-            return ItemStack.EMPTY;
-        }
-        Item item =
-                switch (Category.values()[index]) {
-                    case COMBAT -> Items.IRON_SWORD;
-                    case DEFENSE -> Items.SHIELD;
-                    case VITALITY -> Items.APPLE;
-                    case MOBILITY -> Items.FEATHER;
-                    case GATHERING -> Items.IRON_PICKAXE;
-                    case ENVIRONMENT -> Items.OAK_SAPLING;
-                    case MAGIC -> Items.LAPIS_LAZULI;
-                    case SYSTEM -> Items.COMPARATOR;
-                    case SPECIAL -> Items.ENDER_EYE;
-                    case CRAFTING -> Items.CRAFTING_TABLE;
-                };
-        return new ItemStack(item);
+    public static Category category(int token) {
+        return Category.values()[(-100 - token) / GRADES];
+    }
+
+    public static String grade(int token) {
+        int grade = (-100 - token) % GRADES;
+        return grade == GRADES - 1 ? "EX" : RankTier.values()[grade].name();
     }
 
     private SkillCategoryIcons() {}
