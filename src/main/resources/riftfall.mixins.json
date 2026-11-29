@@ -37,7 +37,8 @@
     "TowerGoblinPopulationMixin",
     "ShopStockMixin",
     "ShopViewCapacityMixin",
-    "SystemShopUpgradeMixin"
+    "SystemShopUpgradeMixin",
+    "ShopUpgradeCatalogMixin"
   ],
   "client": [
     "CameraAccess",
@@ -57,7 +58,9 @@
     "ShopScrollInputMixin",
     "ShopScrollbarInputMixin",
     "ShopScaleAccess",
-    "StatusLuckMixin"
+    "StatusLuckMixin",
+    "ShopUpgradeStatusMixin",
+    "ShopUpgradeButtonsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

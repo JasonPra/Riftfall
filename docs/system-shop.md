@@ -19,7 +19,10 @@ currently visible offers, including after a refresh or stock upgrade.
 
 ## Expanded Stock skills
 
-Buy Expanded Stock I, II and III from the existing System skill shop, in order.
+Open **Skills → Learnable**, select the **System** category (or All), then select
+Expanded Stock I, II or III and use its **Buy** button. Buy them in order.
+The upgrades appear in this catalogue to expose the native coin-purchase button;
+they have no skill-point Learn button. This works with existing saves.
 They expand daily stock from 4 to 8, 12 and 16 offers. Their native rarities are
 G, F and E, so Player System controls prices, rank gates and discounts. These are
 single-level permanent system upgrades, with no attribute-point or skill-tree
