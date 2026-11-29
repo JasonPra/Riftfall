@@ -50,6 +50,37 @@ public abstract class AssociationHallMixin {
                     @At(
                             value = "INVOKE",
                             target =
+                                    "Ldev/kubas/playersystem/gate/OutpostBuilder;make(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/entity/Mob;"))
+    private static net.minecraft.world.entity.Mob riftfall$staff(
+            WorldGenLevel level,
+            net.minecraft.world.entity.EntityType<?> type,
+            BlockPos pos,
+            Operation<net.minecraft.world.entity.Mob> original) {
+        if (type != net.minecraft.world.entity.EntityType.VILLAGER
+                && type != net.minecraft.world.entity.EntityType.IRON_GOLEM)
+            { return original.call(level, type, pos); }
+        var npc =
+                (org.Azkerash.riftfall.association.AssociationNpc)
+                        original.call(
+                                level,
+                                org.Azkerash.riftfall.association.AssociationEntities.STAFF.get(),
+                                pos);
+        if (npc != null) {
+            npc.setRole(
+                    type == net.minecraft.world.entity.EntityType.IRON_GOLEM
+                            ? org.Azkerash.riftfall.association.AssociationNpc.Role.GUARD
+                            : org.Azkerash.riftfall.association.AssociationNpc.Role.QUARTERMASTER);
+            npc.setHome(pos);
+        }
+        return npc;
+    }
+
+    @WrapOperation(
+            method = "populate",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
                                     "Ldev/kubas/playersystem/gate/OutpostBuilder;spot(Lnet/minecraft/core/BlockPos;Ljava/util/Random;)Lnet/minecraft/core/BlockPos;"))
     private static BlockPos riftfall$safeInterior(
             BlockPos base,

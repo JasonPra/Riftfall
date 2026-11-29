@@ -1,7 +1,5 @@
 package org.Azkerash.riftfall.compat.settlement;
 
-import dev.kubas.playersystem.block.HubFacingBlock;
-import dev.kubas.playersystem.block.PsBlocks;
 
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -199,30 +197,25 @@ public final class AdventurersAssociation {
         b.set(6, 0, 1, Blocks.CRAFTING_TABLE);
         b.set(6, 0, 2, Blocks.LECTERN);
         b.set(6, 1, -3, Blocks.LANTERN);
-        // Reception desk leaves the original two-block shop terminal in its original location.
+        // Reception desk and wall-mounted quest/shop noticeboard.
         for (int x = -3; x <= 3; x++) {
             b.set(x, 0, -6, Blocks.DARK_OAK_PLANKS);
         }
         b.set(-3, 1, -6, Blocks.LANTERN);
         b.set(3, 1, -6, Blocks.LANTERN);
-        b.set(
-                0,
-                0,
-                -5,
-                PsBlocks.HUNTER_BOARD
-                        .get()
-                        .defaultBlockState()
-                        .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
-                        .setValue(HubFacingBlock.VARIANT, 0));
+        b.set(0, 0, -5, Blocks.SPRUCE_PLANKS);
+        b.set(0, 1, -6, Blocks.SPRUCE_PLANKS);
         b.set(
                 0,
                 1,
                 -5,
-                PsBlocks.HUNTER_BOARD
+                org.Azkerash.riftfall
+                        .association
+                        .AssociationBlocks
+                        .NOTICEBOARD
                         .get()
                         .defaultBlockState()
-                        .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
-                        .setValue(HubFacingBlock.VARIANT, 1));
+                        .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
         // Benches beside the entrance and a sign integrated into the front beam.
         for (int x : new int[] {-5, 5}) {
             for (int z = 5; z <= 6; z++) {

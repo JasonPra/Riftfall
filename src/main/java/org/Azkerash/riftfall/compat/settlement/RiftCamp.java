@@ -1,7 +1,5 @@
 package org.Azkerash.riftfall.compat.settlement;
 
-import dev.kubas.playersystem.block.HubFacingBlock;
-import dev.kubas.playersystem.block.PsBlocks;
 import dev.kubas.playersystem.dungeon.DungeonRank;
 import dev.kubas.playersystem.gate.*;
 
@@ -126,19 +124,21 @@ public final class RiftCamp {
                 0,
                 -2,
                 Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, !ruined));
-        for (int y = 0; y < 2; y++) {
-            set(
-                    sink,
-                    base,
-                    0,
-                    y,
-                    -5,
-                    PsBlocks.HUNTER_BOARD
-                            .get()
-                            .defaultBlockState()
-                            .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
-                            .setValue(HubFacingBlock.VARIANT, y));
-        }
+        for (int y = 0; y < 2; y++)
+            { set(sink, base, 0, y, -5, Blocks.SPRUCE_PLANKS.defaultBlockState()); }
+        set(
+                sink,
+                base,
+                0,
+                1,
+                -4,
+                org.Azkerash.riftfall
+                        .association
+                        .AssociationBlocks
+                        .NOTICEBOARD
+                        .get()
+                        .defaultBlockState()
+                        .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
         // A small supply awning shelters the retained quest/shop terminal.
         for (int x = -1; x <= 1; x++) {
             for (int z = -5; z <= -4; z++) {

@@ -164,5 +164,17 @@
   "skill.riftfall.unarmed.progress": "Unarmed proficiency: %s%%",
   "skill.riftfall.unarmed.routes": "Next level: 1 skill point OR %s coins. Coin training requires access to the system shop.",
   "riftfall.skill.unarmed_proficiency.name": "Unarmed Proficiency",
-  "riftfall.skill.unarmed_proficiency.desc": "Train fists to mastery. Strength and Agility attack bonuses scale with proficiency. Weapons are unaffected."
+  "riftfall.skill.unarmed_proficiency.desc": "Train fists to mastery. Strength and Agility attack bonuses scale with proficiency. Weapons are unaffected.",
+  "entity.riftfall.association_npc": "Association Staff",
+  "message.riftfall.association.noticeboard": "Current contracts are on the noticeboard. System supplies are traded in the hub.",
+  "entity.riftfall.association_npc.receptionist": "Association Clerk",
+  "entity.riftfall.association_npc.quartermaster": "Association Quartermaster",
+  "entity.riftfall.association_npc.appraiser": "Association Appraiser",
+  "entity.riftfall.association_npc.guard": "Association Guard",
+  "block.riftfall.association_noticeboard": "Association Noticeboard",
+  "entity.riftfall.association_npc.peasant": "Peasant",
+  "entity.riftfall.association_npc.mage": "Association Mage",
+  "entity.riftfall.association_npc.blacksmith": "Blacksmith",
+  "entity.riftfall.association_npc.alchemist": "Alchemist",
+  "entity.riftfall.association_npc.tailor": "Tailor"
 }

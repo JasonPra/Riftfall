@@ -12,6 +12,26 @@ final class RiftfallContent {
                                         ::registerValidator));
         bus.addListener(org.Azkerash.riftfall.equipment.MobEquipment::attributes);
         org.Azkerash.riftfall.compat.ShopStockEffect.TYPES.register(bus);
+        org.Azkerash.riftfall.association.AssociationEntities.TYPES.register(bus);
+        bus.addListener(
+                (net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                        event.put(
+                                org.Azkerash.riftfall.association.AssociationEntities.STAFF.get(),
+                                org.Azkerash.riftfall
+                                        .association
+                                        .AssociationNpc
+                                        .attributes()
+                                        .build()));
+        org.Azkerash.riftfall.association.AssociationBlocks.BLOCKS.register(bus);
+        org.Azkerash.riftfall.association.AssociationBlocks.ITEMS.register(bus);
+        bus.addListener(
+                (net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
+                    if (event.getTabKey()
+                            == net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
+                        { event.accept(
+                                org.Azkerash.riftfall.association.AssociationBlocks.NOTICEBOARD
+                                        .get()); }
+                });
         GoblinEntities.TYPES.register(bus);
         OrcEntities.TYPES.register(bus);
         bus.addListener(

@@ -7,7 +7,7 @@ There are two settlement structures:
 
 Village halls are alternative native village centers, selected for roughly one third of eligible starts when their complete footprint passes terrain checks. A bell in the public plaza provides the meeting point, and three outward street connectors let the native road and house generator grow the rest of the village around it. Unsupported sites retain the original village center. This creates at most one Association per village while preserving village variety.
 
-The original two-block Hunter Board keeps its native block types, facing and variants. Existing Contracts and shop behavior remain available. Registration, badges, expanded NPC contracts, material trading and corpse appraisal are planned in [the roadmap](roadmap.md); their physical spaces do not imply those gameplay services are implemented.
+A custom wall-mounted Association noticeboard replaces the original two-block terminal in new structures. Existing Contracts and shop behavior, including the native proximity and grade checks, remain available. Registration, badges, expanded NPC contracts, material trading and corpse appraisal are planned in [the roadmap](roadmap.md); their physical spaces do not imply those gameplay services are implemented.
 
 ## Placement
 
@@ -29,7 +29,7 @@ See [the ordered batches](roadmap.md#delivery-order-and-small-implementation-bat
 
 - The reported seed `6700418029111869324`: 64 candidate locations produced 26 valid rifts and 15 camps, compared with zero camps under the previous checks.
 - Native flat-world generation across five village styles: ten Association centers with connecting streets, with no duplicate halls per village.
-- Native clipped camp construction: expected blocks, preserved Hunter Board, two villagers/two guards in the walled variant, and supported stable-rift platform columns.
-- All five templates contain a bell, three matching street connectors, two beds and the two-block Hunter Board.
+- Native clipped camp construction: expected blocks, preserved Hunter Board, two quartermasters/two humanoid guards in the walled variant, and supported stable-rift platform columns.
+- All five templates contain a bell, three matching street connectors, two beds, custom staff and the wall-mounted noticeboard.
 
-The existing residents and native board are temporary placeholders. The next batches introduce custom player-shaped Association/camp staff and a custom wall-mounted noticeboard retaining the current board/shop functions, before registration or trading services.
+Custom player-shaped staff and the wall-mounted noticeboard are implemented; details are in [Association NPCs](association-npcs.md). Registration, new contracts and trading remain separate planned gameplay batches.

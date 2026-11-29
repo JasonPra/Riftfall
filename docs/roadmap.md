@@ -31,6 +31,14 @@ These services are planned; the structure batch retains the existing board/shop 
 - Rare and hidden classes require the appropriate starting class, prerequisites and special rare quests.
 - Brainstorm the first class with the user before implementing it.
 
+## Completed foundation batches
+
+- Structure generation: supported rift camps and street-connected village Association centers.
+- Custom Association NPCs: persistent roles/home locations, migration of tagged placeholders, 18 male/female role models, shaded layered garments, independent skin/eye/hair palettes and full Epic Fight biped combat support.
+- Custom wall-mounted noticeboard: retained Player System Contracts/shop interface and proximity checks, with a matching craftable board and supporting walls in new structures.
+
+Registration and the later economy/corpse batches below remain planned; the NPCs do not yet provide those services.
+
 ## Delivery order and small implementation batches
 
 Estimates are focused implementation slices, not guarantees; integration failures may require another slice. Complete, verify and push each coherent batch on `prototyping`. Do not mark a feature complete until its integration checks pass.

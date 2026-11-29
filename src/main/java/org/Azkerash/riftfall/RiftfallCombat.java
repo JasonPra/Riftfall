@@ -14,6 +14,14 @@ final class RiftfallCombat {
                 GoblinEntities::patches);
         yesman.epicfight.api.event.EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(
                 org.Azkerash.riftfall.compat.PlayerSystemCombat::patches);
+        yesman.epicfight.api.event.EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(
+                event -> {
+                    var type = org.Azkerash.riftfall.association.AssociationEntities.STAFF.get();
+                    yesman.epicfight.gameasset.Armatures.registerEntityTypeArmature(
+                            type, yesman.epicfight.gameasset.Armatures.BIPED);
+                    event.registerEntityPatchUnsafe(
+                            type, org.Azkerash.riftfall.association.AssociationCombatPatch::new);
+                });
         NeoForge.EVENT_BUS.register(MobSpellcasting.class);
         NeoForge.EVENT_BUS.register(GoblinTactics.class);
         NeoForge.EVENT_BUS.register(GoblinWeaponAttacks.class);
