@@ -90,11 +90,16 @@ walk=[]
 for t,p in [(0,1),(.25,0),(.5,-1),(.75,0),(1,1)]:
     walk.append((t,{**idle,'Thigh_R':(22*p,0,0),'Thigh_L':(-22*p,0,0),'Leg_R':(-max(0,-p)*22,0,0),'Leg_L':(-max(0,p)*22,0,0),'Arm_R':(-8-12*p,0,-8),'Arm_L':(-8+12*p,0,8),'Torso':(0,0,p*2),'_bob':.015*(1-abs(p))}))
 export('walk',walk)
-ready={**idle,'_hands':{'Arm_R':(.43,1.28,.22),'Arm_L':(-.43,1.35,.20)}}
-overhead={**idle,'Chest':(-10,0,-12),'_hands':{'Arm_R':(.46,2.05,-.08),'Arm_L':(-.4,1.5,.2)}}
-strike={**idle,'Chest':(20,0,13),'_hands':{'Arm_R':(.15,1.12,.72),'Arm_L':(-.40,1.35,.2)}}
-export('spell_windup',[(0,ready),(.85,overhead),(2,overhead)])
-export('spell_slam',[(0,overhead),(.16,strike),(.35,{**strike,'Chest':(27,0,10)}),(.8,idle)])
+# A two-second weight shift, raised knee and final two-frame committed stomp.
+# Right foot strikes at exactly 2.0s; release begins at contact, not another windup.
+ready={**idle,'Chest':(5,0,-5),'Arm_R':(-15,0,-18),'Arm_L':(-12,0,22)}
+raised={**ready,'Torso':(-5,0,-8),'Chest':(-12,0,-4),'Thigh_R':(-70,0,-6),
+        'Leg_R':(-75,0,0),'Thigh_L':(5,0,0),'Leg_L':(-8,0,0),'_bob':0}
+committed={**raised,'Chest':(3,0,-4),'Thigh_R':(-55,0,-6),'Leg_R':(-65,0,0)}
+impact={**ready,'Chest':(23,0,6),'Head':(-12,0,0),'Thigh_R':(8,0,-5),
+        'Leg_R':(-10,0,0),'Thigh_L':(12,0,0),'Leg_L':(-18,0,0),'_bob':-.025}
+export('spell_windup',[(0,ready),(.85,raised),(1.85,raised),(1.9,committed),(2,impact)])
+export('spell_slam',[(0,impact),(.15,{**impact,'Chest':(27,0,6),'_bob':-.035}),(.4,ready),(.8,idle)])
 export('hurt',[(0,idle),(.12,{**idle,'Chest':(-20,0,4),'Head':(15,0,0)}),(.45,idle)])
 fallen={**idle,'Root':(88,0,5),'_bob':-.80,'Arm_R':(-30,0,-25),'Arm_L':(-35,0,30),'Thigh_R':(12,0,0),'Thigh_L':(-8,0,0)}
 export('death',[(0,idle),(.25,{**idle,'Chest':(-18,0,0),'_bob':-.10}),(.7,{**fallen,'Root':(60,0,5),'_bob':-.45}),(1.15,fallen),(1.4,fallen)])

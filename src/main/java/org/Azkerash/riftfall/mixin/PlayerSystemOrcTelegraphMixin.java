@@ -12,11 +12,12 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 public abstract class PlayerSystemOrcTelegraphMixin {
     @Shadow private Mob mob;
     @Shadow @Final private int windupTicks;
+    @Shadow @Final private dev.kubas.playersystem.dungeon.mob.behavior.TelegraphShape shape;
 
     @Inject(method = "start", at = @At("RETURN"))
     private void riftfall$nativeWindup(Mob caster, CallbackInfoReturnable<Boolean> callback) {
         if (callback.getReturnValueZ()) {
-            NativeOrcCast.begin(caster, windupTicks);
+            NativeOrcCast.begin(caster, windupTicks, shape.size());
         }
     }
 

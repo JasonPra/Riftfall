@@ -47,6 +47,25 @@ final class PlayerSystemAnimatedPatches {
         }
 
         @Override
+        public boolean applyStun(yesman.epicfight.world.damagesource.StunType type, float time) {
+            if (type != yesman.epicfight.world.damagesource.StunType.NONE) {
+                if (NativeOrcCast.committed(original)) {
+                    return false;
+                }
+                NativeOrcCast.interrupt(original);
+            }
+            return super.applyStun(type, time);
+        }
+
+        @Override
+        public void knockBackEntity(net.minecraft.world.phys.Vec3 source, float strength) {
+            // Epic Fight also has a direct knockback path outside LivingKnockBackEvent.
+            if (!NativeOrcCast.committed(original)) {
+                super.knockBackEntity(source, strength);
+            }
+        }
+
+        @Override
         public void onDeath(net.minecraft.world.damagesource.DamageSource source) {
             deathStarted = true;
             NativeOrcCast.clear(original);

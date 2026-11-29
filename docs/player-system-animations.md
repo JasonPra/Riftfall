@@ -22,12 +22,26 @@ The installed Player System skin is retained.
 Authored idle, walk/chase, airborne, hit, knockdown, spell wind-up/slam and death
 clips use that same biped rig. The other five humanoids retain their adapter.
 
-Player System still owns the spell's telegraph, target checks, damage multiplier,
-knockback, cooldown, cancellation and callback. Its native start/release/cancel
-hooks play Epic Fight presentation clips without adding an attack phase or another
-source of spell damage. Wind-up playback scales to the native wind-up duration.
-Tracking notifications carry remaining time so late clients can join the current
-pose. No renderer swap occurs during the cast.
+The orc's telegraphed special attack is a radial stomp. It retains Player System's
+40-tick (two-second) windup, damage multiplier, reach, knockback and six-second
+cooldown. The warning ring and native hit test both use the same circular footprint
+(the native strike radius is reach + 1). Other species retain their original cones.
+The new clip shifts weight, raises the right knee, then drives the foot down at
+exactly the native damage-release boundary. The release clip begins at contact;
+there is no extra windup or second damage source.
+
+Accepted attack damage or an Epic Fight stun cancels the pending native telegraph
+before its final two frames. Cancellation removes the scheduled damage callback,
+movement freeze and cast state; the normal cooldown is retained. The last two
+20-fps authored frames (two game ticks, 0.1 seconds) resist hitstun and knockback.
+Damage still applies during this commitment window, and lethal hits still prevent
+release. No invulnerability or longer-term stun resistance is added.
+
+Impact emits an eight-tick outward ripple of ground-block dust from the feet to
+the exact warning-ring radius. Dust samples nearby solid ground and remains
+anchored at the impact position. It is cosmetic and never applies damage.
+Wind-up playback continues to scale to the native duration. Tracking packets carry
+remaining time; the renderer does not swap during the cast.
 
 Death uses a finite, non-looping collapse clip. Death takes priority over cast
 presentation, and late cast starts/releases or cancellations cannot restart an idle

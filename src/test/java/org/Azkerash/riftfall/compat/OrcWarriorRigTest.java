@@ -22,6 +22,25 @@ class OrcWarriorRigTest {
     }
 
     @Test
+    void stompContactsTheGroundAtNativeReleaseWithoutASecondWindup() {
+        var windup = asset("animations/orc_warrior/spell_windup").getAsJsonArray("animation");
+        var release = asset("animations/orc_warrior/spell_slam").getAsJsonArray("animation");
+        for (int i = 0; i < windup.size(); i++) {
+            var channel = windup.get(i).getAsJsonObject();
+            var times = channel.getAsJsonArray("time");
+            var poses = channel.getAsJsonArray("transform");
+            assertEquals(2, times.get(times.size() - 1).getAsDouble(), .0001);
+            assertEquals(
+                    poses.get(poses.size() - 1),
+                    release.get(i).getAsJsonObject().getAsJsonArray("transform").get(0));
+            if (channel.get("name").getAsString().equals("Thigh_R")) {
+                assertNotEquals(poses.get(0), poses.get(1));
+                assertNotEquals(poses.get(1), poses.get(poses.size() - 1));
+            }
+        }
+    }
+
+    @Test
     void bindPoseExactlyMatchesEpicFightBipedForSharedAxeAnimations() throws Exception {
         try (var stream =
                 getClass()
