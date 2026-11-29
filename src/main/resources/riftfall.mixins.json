@@ -62,7 +62,10 @@
     "StructureSitePlanningMixin",
     "OutpostGroundAnchorMixin",
     "GateGroundAnchorMixin",
-    "StableGateGroundworkMixin"
+    "StableGateGroundworkMixin",
+    "UnarmedDefinitionMixin",
+    "UnarmedLearningMixin",
+    "UnarmedEpicFightMixin"
   ],
   "client": [
     "CameraAccess",
@@ -88,7 +91,8 @@
     "StatusLuckMixin",
     "ShopUpgradeStatusMixin",
     "ShopUpgradeButtonsMixin",
-    "SkillCategoryIconsMixin"
+    "SkillCategoryIconsMixin",
+    "UnarmedSkillButtonsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

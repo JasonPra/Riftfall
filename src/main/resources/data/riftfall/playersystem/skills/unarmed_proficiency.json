@@ -1,0 +1,17 @@
+{
+  "kind": "passive",
+  "rarity": "H",
+  "max_level": 10,
+  "tree_cost": 1,
+  "parents": [],
+  "effects": [
+    {
+      "type": "riftfall:unarmed_proficiency"
+    }
+  ],
+  "sold": true,
+  "category": "attack",
+  "mob": {
+    "enabled": false
+  }
+}

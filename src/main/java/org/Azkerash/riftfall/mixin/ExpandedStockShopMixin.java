@@ -20,13 +20,16 @@ public abstract class ExpandedStockShopMixin {
     @ModifyReturnValue(method = "offers", at = @At("RETURN"))
     private static List<ShopView.SkillOffer> riftfall$stockOffer(
             List<ShopView.SkillOffer> original, ServerPlayer player) {
-        return ExpandedStock.offers(player, original);
+        return org.Azkerash.riftfall.compat.UnarmedProficiency.offers(
+                player, ExpandedStock.offers(player, original));
     }
 
     @Inject(method = "buy", at = @At("HEAD"), cancellable = true)
     private static void riftfall$buyStock(
             ServerPlayer player, String id, CallbackInfoReturnable<SkillShopRules.Buy> callback) {
-        if (ExpandedStock.ID.toString().equals(id)) {
+        if (org.Azkerash.riftfall.compat.UnarmedProficiency.ID.toString().equals(id)) {
+            callback.setReturnValue(org.Azkerash.riftfall.compat.UnarmedProficiency.buy(player));
+        } else if (ExpandedStock.ID.toString().equals(id)) {
             callback.setReturnValue(ExpandedStock.buy(player));
         }
     }

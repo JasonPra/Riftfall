@@ -18,6 +18,9 @@ public final class ShopStockEffect implements SkillEffectType {
     public static final DeferredHolder<SkillEffectType, ShopStockEffect> TYPE =
             TYPES.register("shop_stock", ShopStockEffect::new);
 
+    public static final DeferredHolder<SkillEffectType, UnarmedProficiencyEffect> UNARMED =
+            TYPES.register("unarmed_proficiency", UnarmedProficiencyEffect::new);
+
     public record Data(int slots) implements SkillEffectData {
         public static final MapCodec<Data> CODEC =
                 Codec.intRange(1, 12).fieldOf("slots").xmap(Data::new, Data::slots);

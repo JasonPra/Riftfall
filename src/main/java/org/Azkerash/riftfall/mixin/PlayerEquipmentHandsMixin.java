@@ -17,14 +17,16 @@ public abstract class PlayerEquipmentHandsMixin {
     private void riftfall$hand(EquipmentSlot slot, CallbackInfoReturnable<ItemStack> ci) {
         var player = (Player) (Object) this;
         if (slot.getType() == EquipmentSlot.Type.HAND && EquipmentState.available(player)) {
-            if (EquipmentState.ready(player))
-                { ci.setReturnValue(
+            if (EquipmentState.ready(player)) {
+                ci.setReturnValue(
                         EquipmentState.hand(
                                 player,
                                 slot == EquipmentSlot.MAINHAND
                                         ? InteractionHand.MAIN_HAND
-                                        : InteractionHand.OFF_HAND)); }
-            else if (slot == EquipmentSlot.OFFHAND) { ci.setReturnValue(ItemStack.EMPTY); }
+                                        : InteractionHand.OFF_HAND));
+            } else if (slot == EquipmentSlot.OFFHAND) {
+                ci.setReturnValue(ItemStack.EMPTY);
+            }
         }
     }
 
@@ -47,6 +49,11 @@ public abstract class PlayerEquipmentHandsMixin {
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void riftfall$utilityAttack(Entity target, CallbackInfo ci) {
         var p = (Player) (Object) this;
-        if (!EquipmentState.ready(p)) { ci.cancel(); }
+        if (p instanceof net.minecraft.server.level.ServerPlayer server) {
+            org.Azkerash.riftfall.compat.UnarmedProficiency.update(server);
+        }
+        if (!EquipmentState.ready(p)) {
+            ci.cancel();
+        }
     }
 }

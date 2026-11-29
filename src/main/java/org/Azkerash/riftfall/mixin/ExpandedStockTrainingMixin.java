@@ -17,7 +17,8 @@ public abstract class ExpandedStockTrainingMixin {
             SkillState state,
             SkillDefinition def,
             CallbackInfoReturnable<Optional<SkillState>> callback) {
-        if (ExpandedStock.ID.equals(def.id())) {
+        if (ExpandedStock.ID.equals(def.id())
+                || org.Azkerash.riftfall.compat.UnarmedProficiency.ID.equals(def.id())) {
             callback.setReturnValue(Optional.empty());
         }
     }

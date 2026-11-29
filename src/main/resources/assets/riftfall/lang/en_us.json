@@ -155,5 +155,14 @@
   "stat.riftfall.equipment.sources": "Counts worn armor and accessories, plus all four hand-equipment slots.",
   "stat.riftfall.equipment.utility": "Items in your backpack and utility hotbar add no weight.",
   "stat.riftfall.equipment.roll": "Light: up to 20; medium: up to 40; heavy: over 40.",
-  "guide.riftfall.controls.equipment": "Equipment: %s draws or holsters your equipped hands. %s switches primary and secondary loadouts. Open Equipment from the action wheel to equip weapons or tools. Epic Fight stays enabled; utility tools can mine but cannot damage entities."
+  "guide.riftfall.controls.equipment": "Equipment: %s draws or holsters your equipped hands. %s switches primary and secondary loadouts. Open Equipment from the action wheel to equip weapons or tools. Epic Fight stays enabled; utility tools can mine but cannot damage entities.",
+  "effect.riftfall.unarmed_proficiency": "Proficiency: %1$s%%; unarmed speed: %2$s%%; unarmed damage: %3$s%%. Strength and Agility attack bonuses: %1$s%%.",
+  "skill.riftfall.unarmed.advanced": "Unarmed proficiency: %s / 100",
+  "skill.riftfall.unarmed.points": "1 SP",
+  "skill.riftfall.unarmed.coins": "%s coins",
+  "skill.riftfall.unarmed.mastered": "Mastered",
+  "skill.riftfall.unarmed.progress": "Unarmed proficiency: %s%%",
+  "skill.riftfall.unarmed.routes": "Next level: 1 skill point OR %s coins. Coin training requires access to the system shop.",
+  "riftfall.skill.unarmed_proficiency.name": "Unarmed Proficiency",
+  "riftfall.skill.unarmed_proficiency.desc": "Train fists to mastery. Strength and Agility attack bonuses scale with proficiency. Weapons are unaffected."
 }
