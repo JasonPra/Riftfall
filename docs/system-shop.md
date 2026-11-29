@@ -89,3 +89,10 @@ validate every scroll's spell component and purchase an offered scroll with coin
 Client checks cover item icons, scrolling to the last offer, matching purchase
 buttons and read-only Luck updates. Temporary QA fixtures are excluded from the
 release jar.
+
+## Titles
+
+Title rewards cannot be purchased. They are filtered from the authoritative shop
+catalogue, including both stock tabs and purchase validation. Existing titles remain
+owned. The [title inventory](player-system-titles.md) lists all 17 bundled Player
+System titles for a later acquisition-design discussion.
