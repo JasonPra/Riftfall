@@ -22,6 +22,65 @@ class OrcWarriorRigTest {
     }
 
     @Test
+    void stompingBootFacesForwardWithItsSoleDownThroughoutBothClips() {
+        var root =
+                asset("entity/orc_warrior")
+                        .getAsJsonObject("armature")
+                        .getAsJsonArray("hierarchy")
+                        .get(0)
+                        .getAsJsonObject();
+        for (String clip : List.of("spell_windup", "spell_slam")) {
+            var channels = new HashMap<String, JsonObject>();
+            for (var entry : asset("animations/orc_warrior/" + clip).getAsJsonArray("animation")) {
+                var channel = entry.getAsJsonObject();
+                channels.put(channel.get("name").getAsString(), channel);
+            }
+            int frames = channels.get("Leg_R").getAsJsonArray("time").size();
+            for (int frame = 0; frame < frames; frame++) {
+                var world = jointFrame(root, channels, frame, new org.joml.Matrix4f(), "Leg_R");
+                var up = world.transformDirection(new org.joml.Vector3f(0, -1, 0));
+                var forward = world.transformDirection(new org.joml.Vector3f(0, 0, 1));
+                assertTrue(up.z > .98F, clip + " sole tipped upward at frame " + frame);
+                assertTrue(forward.y > .98F, clip + " boot turned away at frame " + frame);
+            }
+            if (clip.equals("spell_windup")) {
+                // The authored face/toe direction is +Y. A stomp lifts in front,
+                // rather than folding the heel up behind the body.
+                var raised =
+                        jointFrame(root, channels, 17, new org.joml.Matrix4f(), "Leg_R")
+                                .transformPosition(new org.joml.Vector3f(0, .35F, 0));
+                assertTrue(raised.y > .15F && raised.z > .2F, "Stomp lifted behind the body");
+            }
+        }
+    }
+
+    private org.joml.Matrix4f jointFrame(
+            JsonObject joint,
+            Map<String, JsonObject> channels,
+            int frame,
+            org.joml.Matrix4f parent,
+            String target) {
+        String name = joint.get("name").getAsString();
+        var values = channels.get(name).getAsJsonArray("transform").get(frame).getAsJsonArray();
+        float[] matrix = new float[16];
+        for (int i = 0; i < 16; i++) {
+            matrix[i] = values.get(i).getAsFloat();
+        }
+        var world =
+                new org.joml.Matrix4f(parent).mul(new org.joml.Matrix4f().set(matrix).transpose());
+        if (name.equals(target)) {
+            return world;
+        }
+        for (var child : joint.getAsJsonArray("children")) {
+            var found = jointFrame(child.getAsJsonObject(), channels, frame, world, target);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    @Test
     void stompContactsTheGroundAtNativeReleaseWithoutASecondWindup() {
         var windup = asset("animations/orc_warrior/spell_windup").getAsJsonArray("animation");
         var release = asset("animations/orc_warrior/spell_slam").getAsJsonArray("animation");

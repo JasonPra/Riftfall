@@ -92,12 +92,14 @@ for t,p in [(0,1),(.25,0),(.5,-1),(.75,0),(1,1)]:
 export('walk',walk)
 # A two-second weight shift, raised knee and final two-frame committed stomp.
 # Right foot strikes at exactly 2.0s; release begins at contact, not another windup.
+# Counter-rotate the knee against the hip: the boot has no separate ankle joint,
+# so adding their pitches flips its sole upward instead of keeping it ground-facing.
 ready={**idle,'Chest':(5,0,-5),'Arm_R':(-15,0,-18),'Arm_L':(-12,0,22)}
-raised={**ready,'Torso':(-5,0,-8),'Chest':(-12,0,-4),'Thigh_R':(-70,0,-6),
-        'Leg_R':(-75,0,0),'Thigh_L':(5,0,0),'Leg_L':(-8,0,0),'_bob':0}
-committed={**raised,'Chest':(3,0,-4),'Thigh_R':(-55,0,-6),'Leg_R':(-65,0,0)}
-impact={**ready,'Chest':(23,0,6),'Head':(-12,0,0),'Thigh_R':(8,0,-5),
-        'Leg_R':(-10,0,0),'Thigh_L':(12,0,0),'Leg_L':(-18,0,0),'_bob':-.025}
+raised={**ready,'Torso':(-5,0,-8),'Chest':(-12,0,-4),'Thigh_R':(70,0,-6),
+        'Leg_R':(-70,0,0),'Thigh_L':(5,0,0),'Leg_L':(-5,0,0),'_bob':0}
+committed={**raised,'Chest':(3,0,-4),'Thigh_R':(55,0,-6),'Leg_R':(-55,0,0)}
+impact={**ready,'Chest':(23,0,6),'Head':(-12,0,0),'Thigh_R':(15,0,-5),
+        'Leg_R':(-15,0,0),'Thigh_L':(12,0,0),'Leg_L':(-18,0,0),'_bob':-.025}
 export('spell_windup',[(0,ready),(.85,raised),(1.85,raised),(1.9,committed),(2,impact)])
 export('spell_slam',[(0,impact),(.15,{**impact,'Chest':(27,0,6),'_bob':-.035}),(.4,ready),(.8,idle)])
 export('hurt',[(0,idle),(.12,{**idle,'Chest':(-20,0,4),'Head':(15,0,0)}),(.45,idle)])

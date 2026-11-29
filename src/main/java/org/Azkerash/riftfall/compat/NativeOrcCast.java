@@ -25,6 +25,7 @@ import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 public final class NativeOrcCast {
     public static final String UNTIL = "RiftfallOrcNativeCastUntil";
     public static final String WINDUP = "RiftfallOrcWindupTicks";
+    public static final String COMMITTED = "RiftfallOrcStompCommitted";
 
     private static final String RADIUS = "RiftfallOrcStompRadius";
     private static final String RIPPLE = "RiftfallOrcStompRipple";
@@ -138,7 +139,32 @@ public final class NativeOrcCast {
     public static void clear(Mob mob) {
         mob.getPersistentData().remove(UNTIL);
         mob.getPersistentData().remove(WINDUP);
+        mob.getPersistentData().remove(COMMITTED);
         mob.getPersistentData().remove(RIPPLE);
+    }
+
+    @SubscribeEvent
+    public static void commitment(EntityTickEvent.Pre event) {
+        if (event.getEntity() instanceof Mob mob
+                && committed(mob)
+                && !mob.getPersistentData().getBoolean(COMMITTED)) {
+            mob.getPersistentData().putBoolean(COMMITTED, true);
+            int remaining =
+                    (int)
+                            Math.clamp(
+                                    mob.getPersistentData().getLong(UNTIL)
+                                            - mob.level().getGameTime(),
+                                    1,
+                                    12000);
+            PacketDistributor.sendToPlayersTrackingEntity(
+                    mob,
+                    new NativeOrcCastPayload(
+                            mob.getId(),
+                            mob.getUUID(),
+                            remaining,
+                            mob.getPersistentData().getInt(WINDUP),
+                            true));
+        }
     }
 
     @SubscribeEvent
@@ -194,8 +220,9 @@ public final class NativeOrcCast {
     private static void set(Mob mob, int duration, int windup) {
         mob.getPersistentData().putLong(UNTIL, mob.level().getGameTime() + duration);
         mob.getPersistentData().putInt(WINDUP, windup);
+        mob.getPersistentData().putBoolean(COMMITTED, false);
         PacketDistributor.sendToPlayersTrackingEntity(
-                mob, new NativeOrcCastPayload(mob.getId(), mob.getUUID(), duration, windup));
+                mob, new NativeOrcCastPayload(mob.getId(), mob.getUUID(), duration, windup, false));
     }
 
     @SubscribeEvent
@@ -216,7 +243,8 @@ public final class NativeOrcCast {
                             mob.getId(),
                             mob.getUUID(),
                             remaining,
-                            mob.getPersistentData().getInt(WINDUP)));
+                            mob.getPersistentData().getInt(WINDUP),
+                            committed(mob)));
         }
     }
 

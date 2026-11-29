@@ -35,7 +35,8 @@ before its final two frames. Cancellation removes the scheduled damage callback,
 movement freeze and cast state; the normal cooldown is retained. The last two
 20-fps authored frames (two game ticks, 0.1 seconds) resist hitstun and knockback.
 Damage still applies during this commitment window, and lethal hits still prevent
-release. No invulnerability or longer-term stun resistance is added.
+release. The entity glows red only during these final two frames, using the reusable
+[colored emissive overlay](entity-glow.md). No invulnerability or longer-term stun resistance is added.
 
 Impact emits an eight-tick outward ripple of ground-block dust from the feet to
 the exact warning-ring radius. Dust samples nearby solid ground and remains

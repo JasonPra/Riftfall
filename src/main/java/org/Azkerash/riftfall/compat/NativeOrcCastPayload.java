@@ -9,7 +9,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import java.util.UUID;
 
-public record NativeOrcCastPayload(int entityId, UUID uuid, int duration, int windupTicks)
+public record NativeOrcCastPayload(
+        int entityId, UUID uuid, int duration, int windupTicks, boolean committed)
         implements CustomPacketPayload {
     public static final Type<NativeOrcCastPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath("riftfall", "native_orc_cast"));
@@ -27,7 +28,8 @@ public record NativeOrcCastPayload(int entityId, UUID uuid, int duration, int wi
                             buffer.readVarInt(),
                             buffer.readUUID(),
                             buffer.readVarInt(),
-                            buffer.readVarInt());
+                            buffer.readVarInt(),
+                            buffer.readBoolean());
                 }
 
                 public void encode(RegistryFriendlyByteBuf buffer, NativeOrcCastPayload payload) {
@@ -35,6 +37,7 @@ public record NativeOrcCastPayload(int entityId, UUID uuid, int duration, int wi
                     buffer.writeUUID(payload.uuid);
                     buffer.writeVarInt(payload.duration);
                     buffer.writeVarInt(payload.windupTicks);
+                    buffer.writeBoolean(payload.committed);
                 }
             };
 
@@ -44,7 +47,7 @@ public record NativeOrcCastPayload(int entityId, UUID uuid, int duration, int wi
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("2")
+        event.registrar("3")
                 .playToClient(
                         TYPE,
                         CODEC,
@@ -67,6 +70,17 @@ public record NativeOrcCastPayload(int entityId, UUID uuid, int duration, int wi
                                                         yesman.epicfight.world.capabilities
                                                                 .entitypatch.LivingEntityPatch
                                                                 .class);
+                                mob.getPersistentData()
+                                        .putBoolean(NativeOrcCast.COMMITTED, payload.committed);
+                                org.Azkerash.riftfall.client.EntityGlow.apply(
+                                        mob,
+                                        ResourceLocation.parse("riftfall:stomp_commit"),
+                                        () ->
+                                                mob.getPersistentData().getInt(NativeOrcCast.WINDUP)
+                                                                > 0
+                                                        && mob.getPersistentData()
+                                                                .getBoolean(
+                                                                        NativeOrcCast.COMMITTED));
                                 if (patch != null && payload.duration > 0) {
                                     var clip =
                                             payload.windupTicks > 0
