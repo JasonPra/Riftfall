@@ -65,7 +65,8 @@
     "StableGateGroundworkMixin",
     "UnarmedDefinitionMixin",
     "UnarmedLearningMixin",
-    "UnarmedEpicFightMixin"
+    "UnarmedEpicFightMixin",
+    "SpiderDescentMixin"
   ],
   "client": [
     "CameraAccess",
@@ -92,7 +93,9 @@
     "ShopUpgradeStatusMixin",
     "ShopUpgradeButtonsMixin",
     "SkillCategoryIconsMixin",
-    "UnarmedSkillButtonsMixin"
+    "UnarmedSkillButtonsMixin",
+    "EquipmentFirstPersonMixin",
+    "EquipmentBlockInteractionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
