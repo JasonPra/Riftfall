@@ -1,0 +1,18 @@
+{
+  "item": {
+    "id": "riftfall:backstab_skill_book",
+    "count": 1,
+    "components": {
+      "epicfight:skill": "riftfall:backstab"
+    }
+  },
+  "price": 500,
+  "stock": 1,
+  "weight": 2,
+  "min_rank": "C-",
+  "tags": [
+    "skill_book",
+    "epic_fight",
+    "riftfall"
+  ]
+}

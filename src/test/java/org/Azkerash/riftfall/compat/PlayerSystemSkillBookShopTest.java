@@ -33,7 +33,9 @@ class PlayerSystemSkillBookShopTest {
                 var data = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 String id = "riftfall:" + file.getFileName().toString().replace(".json", "");
                 pool.add(candidate(id, data));
-                if (id.startsWith("riftfall:epic_fight_")) {
+                if (data.has("tags")
+                        && data.getAsJsonArray("tags").asList().stream()
+                                .anyMatch(tag -> tag.getAsString().equals("skill_book"))) {
                     books.add(id);
                 }
             }
@@ -69,7 +71,8 @@ class PlayerSystemSkillBookShopTest {
                 }
             }
         }
-        assertEquals(12, books.size());
+        assertEquals(13, books.size());
+        assertTrue(books.contains("riftfall:backstab_skill_book"));
         var byId = new HashMap<String, ShopRules.Candidate>();
         pool.forEach(c -> byId.put(c.id(), c));
         for (String rank : List.of("F-", "SSS")) {
