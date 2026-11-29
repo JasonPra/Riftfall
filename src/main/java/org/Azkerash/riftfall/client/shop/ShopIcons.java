@@ -116,6 +116,7 @@ public final class ShopIcons {
         STACKS.clear();
         next = -1024;
         ShopScroll.reset();
+        ShopScrollbarInput.reset();
         HiddenStats.clear();
     }
 

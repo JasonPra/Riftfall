@@ -27,6 +27,10 @@ public final class ShopScroll {
         offset = clamp(offset + (delta < 0 ? 1 : -1), count);
     }
 
+    public static void setOffset(int value, int count) {
+        offset = clamp(value, count);
+    }
+
     public static int offset() {
         return offset;
     }

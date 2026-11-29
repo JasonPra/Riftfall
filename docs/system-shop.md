@@ -7,7 +7,12 @@ discounts, rank requirements, stock limits and inventory checks. Icons are previ
 they do not grant items or make unavailable goods buyable.
 
 Daily stock shows four rows at a time. Scroll over the listings to browse additional
-offers; the range above the rows shows the current position. Basics retains its
+offers; the range above the rows shows the current position. When more than four
+offers are available, a scrollbar appears along the right edge. Its thumb shows
+the visible share and position in the stock list. Drag the thumb to browse, or
+click the track above/below it to move four offers at a time. The scrollbar and
+mouse wheel share the same position. Closing the shop or changing its stock ends
+an active drag. No scrollbar is shown for the original four-offer stock. Basics retains its
 existing page buttons and also supports scrolling. Scrolling over the left menu
 still uses Player System's original tab navigation. Purchase buttons belong to the
 currently visible offers, including after a refresh or stock upgrade.

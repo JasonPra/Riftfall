@@ -7,6 +7,7 @@ import dev.kubas.playersystem.data.*;
 import dev.kubas.playersystem.panel.*;
 
 import org.Azkerash.riftfall.client.shop.ShopScroll;
+import org.Azkerash.riftfall.client.shop.ShopScrollbar;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -36,6 +37,33 @@ public abstract class ShopScrollingMixin {
             CallbackInfoReturnable<List<PanelWidget>> callback) {
         int count = view.shop().offers().size();
         if (count > ShopScroll.VISIBLE && TabSections.current(PanelTabs.SHOP, 2) == 0) {
+            var widgets = callback.getReturnValue();
+            double sx = width / 4, sy = height / 2.6;
+            double x = ShopScrollbar.X * sx, w = ShopScrollbar.WIDTH * sx;
+            double thumbY = ShopScrollbar.thumbTop(count) * sy;
+            double thumbH = ShopScrollbar.thumbHeight(count) * sy;
+            widgets.add(
+                    new PanelWidget.Swatch(
+                            x, ShopScrollbar.TOP * sy, w, ShopScrollbar.HEIGHT * sy, 0xFF071423));
+            widgets.add(new PanelWidget.Swatch(x, thumbY, w, thumbH, 0xFFA5D8F1));
+            widgets.add(
+                    new PanelWidget.Swatch(
+                            x + .012 * sx,
+                            thumbY + .012 * sy,
+                            w - .024 * sx,
+                            thumbH - .024 * sy,
+                            0xFF416985));
+            widgets.add(
+                    new PanelWidget.Tip(
+                            x,
+                            ShopScrollbar.TOP * sy,
+                            w,
+                            ShopScrollbar.HEIGHT * sy,
+                            List.of(
+                                    new PanelWidget.TipLine(
+                                            "shop.riftfall.scrollbar",
+                                            List.of(),
+                                            PanelWidget.Style.NORMAL))));
 
             callback.getReturnValue()
                     .add(
