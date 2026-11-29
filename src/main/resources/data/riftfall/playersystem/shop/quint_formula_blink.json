@@ -1,0 +1,21 @@
+{
+  "item": {
+    "id": "quintessence:scroll",
+    "count": 1,
+    "components": {
+      "quintessence:scroll": {
+        "kind": "spell",
+        "id": "quintessence:blink",
+        "tier": 2
+      }
+    }
+  },
+  "price": 1200,
+  "stock": 1,
+  "weight": 2,
+  "min_rank": "F-",
+  "tags": [
+    "formula_scroll",
+    "quintessence"
+  ]
+}

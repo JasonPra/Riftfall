@@ -1,0 +1,28 @@
+{
+  "item": {
+    "id": "irons_spellbooks:scroll",
+    "count": 1,
+    "components": {
+      "irons_spellbooks:spell_container": {
+        "maxSpells": 1,
+        "spellWheel": false,
+        "mustEquip": false,
+        "data": [
+          {
+            "id": "irons_spellbooks:firebolt",
+            "index": 0,
+            "level": 5
+          }
+        ]
+      }
+    }
+  },
+  "price": 650,
+  "stock": 1,
+  "weight": 1,
+  "min_rank": "D-",
+  "tags": [
+    "spell_scroll",
+    "irons_spellbooks"
+  ]
+}

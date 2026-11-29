@@ -6,6 +6,7 @@ import net.neoforged.bus.api.IEventBus;
 final class RiftfallContent {
     static void register(IEventBus bus) {
         bus.addListener(org.Azkerash.riftfall.equipment.MobEquipment::attributes);
+        org.Azkerash.riftfall.compat.ShopStockEffect.TYPES.register(bus);
         GoblinEntities.TYPES.register(bus);
         OrcEntities.TYPES.register(bus);
         bus.addListener(

@@ -33,7 +33,9 @@ class PlayerSystemSkillBookShopTest {
                 var data = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 String id = "riftfall:" + file.getFileName().toString().replace(".json", "");
                 pool.add(candidate(id, data));
-                books.add(id);
+                if (id.startsWith("riftfall:epic_fight_")) {
+                    books.add(id);
+                }
             }
         }
         try (var jar =

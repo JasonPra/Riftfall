@@ -1,0 +1,21 @@
+{
+  "item": {
+    "id": "quintessence:scroll",
+    "count": 1,
+    "components": {
+      "quintessence:scroll": {
+        "kind": "spell",
+        "id": "quintessence:doorway",
+        "tier": 3
+      }
+    }
+  },
+  "price": 1800,
+  "stock": 1,
+  "weight": 2,
+  "min_rank": "D-",
+  "tags": [
+    "formula_scroll",
+    "quintessence"
+  ]
+}

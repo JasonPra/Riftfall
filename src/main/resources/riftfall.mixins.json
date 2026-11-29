@@ -34,7 +34,10 @@
     "QuintessenceGoblinCompositionMixin",
     "OrcBodyReplacementMixin",
     "SavedHobgoblinRestorationMixin",
-    "TowerGoblinPopulationMixin"
+    "TowerGoblinPopulationMixin",
+    "ShopStockMixin",
+    "ShopViewCapacityMixin",
+    "SystemShopUpgradeMixin"
   ],
   "client": [
     "CameraAccess",
@@ -47,7 +50,13 @@
     "GeckoLibOutlineBufferMixin",
     "WheelKeyMappingAccess",
     "QuintWheelInputMixin",
-    "QuintCodexControlsMixin"
+    "QuintCodexControlsMixin",
+    "ShopPanelIconsMixin",
+    "ShopItemRendererMixin",
+    "ShopScrollingMixin",
+    "ShopScrollInputMixin",
+    "ShopScaleAccess",
+    "StatusLuckMixin"
   ],
   "injectors": {
     "defaultRequire": 1

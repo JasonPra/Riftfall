@@ -19,7 +19,10 @@ public abstract class PlayerSystemSkillBookShopMixin {
     @ModifyReturnValue(method = "nameKey", at = @At("RETURN"))
     private String riftfall$skillBookName(String original) {
         var id = id();
-        if (id.getNamespace().equals("riftfall") && id.getPath().startsWith("epic_fight_")) {
+        if (id.getNamespace().equals("riftfall")
+                && (id.getPath().startsWith("epic_fight_")
+                        || id.getPath().startsWith("irons_scroll_")
+                        || id.getPath().startsWith("quint_formula_"))) {
             return "shop.riftfall." + id.getPath();
         }
         return original;
