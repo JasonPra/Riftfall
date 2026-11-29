@@ -66,7 +66,12 @@
     "UnarmedDefinitionMixin",
     "UnarmedLearningMixin",
     "UnarmedEpicFightMixin",
-    "SpiderDescentMixin"
+    "SpiderDescentMixin",
+    "VillagePoolElementAccess",
+    "VillageTemplateAccess",
+    "VillageBuildingSiteMixin",
+    "VillageFoundationMixin",
+    "LandStructureStartMixin"
   ],
   "client": [
     "CameraAccess",
