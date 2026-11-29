@@ -55,4 +55,60 @@ public abstract class SkillCategoryIconsMixin {
                                         List.of(SkillCategoryIcons.grade(token)),
                                         PanelWidget.Style.REWARD))));
     }
+
+    @Inject(method = "slotBar", at = @At("RETURN"))
+    private static void riftfall$boundIcons(
+            List<PanelWidget> out,
+            @Coerce Object rawScale,
+            SkillView skills,
+            SkillRows.Row selected,
+            int page,
+            CallbackInfo callback) {
+        var scale = (ShopScaleAccess) rawScale;
+        int slots = skills.slotCount();
+        if (slots <= 0) {
+            return;
+        }
+        double cell = Math.min(.4, (1.22 - .04 * (slots - 1)) / slots);
+        for (var bound : skills.owned()) {
+            if (bound.slot() < 0 || bound.slot() >= slots) {
+                continue;
+            }
+            double size = Math.min(cell, .17);
+            double bx = 2.56 + bound.slot() * (cell + .04) + (cell - size) / 2;
+            for (int i = out.size() - 1; i >= 0; i--) {
+                if (out.get(i) instanceof PanelWidget.Badge badge
+                        && Math.abs(badge.x() - scale.riftfall$x(bx)) < .0001
+                        && Math.abs(badge.y() - scale.riftfall$y(.66)) < .0001) {
+                    var category = SkillCategoryIcons.category(bound.id(), bound.category());
+                    int token = SkillCategoryIcons.token(category, bound.rarity(), bound.exalted());
+                    out.set(
+                            i,
+                            new PanelWidget.Icon(
+                                    badge.x(),
+                                    badge.y(),
+                                    badge.w(),
+                                    badge.h(),
+                                    token,
+                                    badge.argb()));
+                    out.add(
+                            new PanelWidget.Tip(
+                                    badge.x(),
+                                    badge.y(),
+                                    badge.w(),
+                                    badge.h(),
+                                    List.of(
+                                            new PanelWidget.TipLine(
+                                                    bound.nameKey(),
+                                                    List.of(),
+                                                    PanelWidget.Style.NORMAL),
+                                            new PanelWidget.TipLine(
+                                                    category.key(),
+                                                    List.of(),
+                                                    PanelWidget.Style.DIM))));
+                    break;
+                }
+            }
+        }
+    }
 }
