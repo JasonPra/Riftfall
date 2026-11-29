@@ -47,7 +47,8 @@ public final class ShopIcons {
     }
 
     public static boolean marker(PanelWidget widget) {
-        return widget instanceof PanelWidget.Icon icon && icon.index() <= -1024;
+        return SkillCategoryIcons.marker(widget)
+                || widget instanceof PanelWidget.Icon icon && icon.index() <= -1024;
     }
 
     public static List<PanelWidget.TipLine> tooltip(String entry) {
@@ -79,7 +80,10 @@ public final class ShopIcons {
         boolean rendered = false;
         for (var widget : widgets) {
             if (marker(widget) && widget instanceof PanelWidget.Icon icon) {
-                var stack = STACKS.get(icon.index());
+                var stack =
+                        SkillCategoryIcons.marker(icon)
+                                ? SkillCategoryIcons.stack(icon.index())
+                                : STACKS.get(icon.index());
                 if (stack == null || stack.isEmpty()) {
                     continue;
                 }
