@@ -40,7 +40,12 @@
     "SystemShopUpgradeMixin",
     "ShopUpgradeCatalogMixin",
     "ExpandedStockShopMixin",
-    "ExpandedStockTrainingMixin"
+    "ExpandedStockTrainingMixin",
+    "AssociationHallMixin",
+    "StructureSitePlanningMixin",
+    "OutpostGroundAnchorMixin",
+    "GateGroundAnchorMixin",
+    "StableGateGroundworkMixin"
   ],
   "client": [
     "CameraAccess",
