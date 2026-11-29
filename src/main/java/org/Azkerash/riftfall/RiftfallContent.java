@@ -1,0 +1,27 @@
+package org.Azkerash.riftfall;
+
+import net.neoforged.bus.api.IEventBus;
+
+/** Deferred content and attribute registrations, in dependency order. */
+final class RiftfallContent {
+    static void register(IEventBus bus) {
+        bus.addListener(org.Azkerash.riftfall.equipment.MobEquipment::attributes);
+        org.Azkerash.riftfall.compat.ShopStockEffect.TYPES.register(bus);
+        GoblinEntities.TYPES.register(bus);
+        OrcEntities.TYPES.register(bus);
+        bus.addListener(
+                (net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                        event.put(OrcEntities.ORC_WARRIOR.get(), OrcEntity.attributes().build()));
+        org.Azkerash.riftfall.spells.RiftfallSpells.register(bus);
+        GoblinItems.register(bus);
+        RiftfallSkills.SKILLS.register(bus);
+        GoblinSounds.register(bus);
+        yesman.epicfight.api.event.EpicFightEventHooks.Registry.WEAPON_CAPABILITY_PRESET
+                .registerEvent(GoblinSwordCombat::presets);
+        GoblinCombatRegistries.MOVESETS.register(bus);
+        GoblinCombatRegistries.CONDITIONALS.register(bus);
+        bus.addListener(GoblinEntities::attributes);
+    }
+
+    private RiftfallContent() {}
+}

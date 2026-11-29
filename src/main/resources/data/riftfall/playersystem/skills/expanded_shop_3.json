@@ -1,0 +1,21 @@
+{
+  "kind": "passive",
+  "rarity": "E",
+  "max_level": 1,
+  "tree_cost": 0,
+  "parents": [
+    "riftfall:expanded_shop_2"
+  ],
+  "effects": [
+    {
+      "type": "riftfall:shop_stock",
+      "slots": 12
+    }
+  ],
+  "sold": false,
+  "class_only": true,
+  "category": "system",
+  "mob": {
+    "enabled": false
+  }
+}

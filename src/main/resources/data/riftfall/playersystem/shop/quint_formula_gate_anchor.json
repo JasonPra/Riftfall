@@ -1,0 +1,21 @@
+{
+  "item": {
+    "id": "quintessence:scroll",
+    "count": 1,
+    "components": {
+      "quintessence:scroll": {
+        "kind": "spell",
+        "id": "quintessence:gate_anchor",
+        "tier": 4
+      }
+    }
+  },
+  "price": 2400,
+  "stock": 1,
+  "weight": 2,
+  "min_rank": "C-",
+  "tags": [
+    "formula_scroll",
+    "quintessence"
+  ]
+}
