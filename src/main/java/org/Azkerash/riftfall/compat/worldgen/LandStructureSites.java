@@ -24,10 +24,15 @@ public final class LandStructureSites {
     public static int dryGround(NoiseColumn column, int minY, int maxY) {
         for (int y = maxY - 1; y >= minY; y--) {
             var state = column.getBlock(y);
-            if (state.isAir()) { continue; }
-            if (!state.getFluidState().isEmpty() || state.is(BlockTags.ICE))
-                { return Integer.MIN_VALUE; }
-            if (!state.canBeReplaced()) { return y; }
+            if (state.isAir()) {
+                continue;
+            }
+            if (!state.getFluidState().isEmpty() || state.is(BlockTags.ICE)) {
+                return Integer.MIN_VALUE;
+            }
+            if (!state.canBeReplaced()) {
+                return y;
+            }
         }
         return Integer.MIN_VALUE;
     }
@@ -35,20 +40,23 @@ public final class LandStructureSites {
     public static boolean tower(
             Structure.GenerationContext context, PoolElementStructurePiece piece) {
         var b = piece.getBoundingBox();
+        var survey =
+                new TerrainSurvey(
+                        context.chunkGenerator(), context.heightAccessor(), context.randomState());
         // A dry center must not hide water beneath the platform edges.
         for (int x = b.minX(); ; x = Math.min(b.maxX(), x + 1)) {
             for (int z = b.minZ(); ; z = Math.min(b.maxZ(), z + 1)) {
-                int ground =
-                        dryGround(
-                                context.chunkGenerator(),
-                                context.heightAccessor(),
-                                context.randomState(),
-                                new BlockPos(x, b.minY(), z));
-                if (ground == Integer.MIN_VALUE || b.minY() - ground > 8 || ground - b.minY() > 3)
-                    { return false; }
-                if (z == b.maxZ()) { break; }
+                int ground = survey.applyAsInt(new BlockPos(x, b.minY(), z));
+                if (ground == Integer.MIN_VALUE || b.minY() - ground > 8 || ground - b.minY() > 3) {
+                    return false;
+                }
+                if (z == b.maxZ()) {
+                    break;
+                }
             }
-            if (x == b.maxX()) { break; }
+            if (x == b.maxX()) {
+                break;
+            }
         }
         return true;
     }

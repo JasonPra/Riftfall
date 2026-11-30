@@ -5,6 +5,9 @@ import net.neoforged.bus.api.IEventBus;
 /** Deferred content and attribute registrations, in dependency order. */
 final class RiftfallContent {
     static void register(IEventBus bus) {
+        org.Azkerash.riftfall.economy.VillageEconomy.register(bus);
+        org.Azkerash.riftfall.justice.JusticeContent.register(bus);
+        org.Azkerash.riftfall.compat.settlement.CivicRoadPiece.TYPES.register(bus);
         bus.addListener(
                 (net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
                         event.enqueueWork(
@@ -74,6 +77,7 @@ final class RiftfallContent {
                 (net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
                     if (event.getTabKey()
                             == net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+                        event.accept(org.Azkerash.riftfall.economy.VillageEconomy.STOCK.get());
                         event.accept(
                                 org.Azkerash.riftfall.association.AssociationBlocks.NOTICEBOARD
                                         .get());
@@ -82,10 +86,11 @@ final class RiftfallContent {
         bus.addListener(
                 (net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
                     if (event.getTabKey()
-                            == net.minecraft.world.item.CreativeModeTabs.BUILDING_BLOCKS)
-                        { event.accept(
+                            == net.minecraft.world.item.CreativeModeTabs.BUILDING_BLOCKS) {
+                        event.accept(
                                 org.Azkerash.riftfall.association.AssociationBlocks.LIME_PLASTER
-                                        .get()); }
+                                        .get());
+                    }
                 });
         GoblinEntities.TYPES.register(bus);
         OrcEntities.TYPES.register(bus);

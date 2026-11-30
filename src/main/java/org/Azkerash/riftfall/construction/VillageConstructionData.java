@@ -1,0 +1,39 @@
+package org.Azkerash.riftfall.construction;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Village-owned projects survive architect death, entity unloads and server restarts. */
+public final class VillageConstructionData extends SavedData {
+    private CompoundTag villages = new CompoundTag();
+    private static final Factory<VillageConstructionData> FACTORY =
+            new Factory<>(
+                    VillageConstructionData::new,
+                    (tag, access) -> {
+                        var data = new VillageConstructionData();
+                        data.villages = tag.getCompound("Villages");
+                        return data;
+                    },
+                    null);
+
+    public static VillageConstructionData get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(FACTORY, "riftfall_village_construction");
+    }
+
+    public CompoundTag village(long id) {
+        String key = Long.toString(id);
+        if (!villages.contains(key)) {
+            villages.put(key, new CompoundTag());
+            setDirty();
+        }
+        return villages.getCompound(key);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider access) {
+        tag.put("Villages", villages.copy());
+        return tag;
+    }
+}

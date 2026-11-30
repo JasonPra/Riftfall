@@ -15,12 +15,6 @@ public final class VillageResidentRenderer<
 
     public VillageResidentRenderer(EntityRendererProvider.Context context) {
         super(context, new AssociationNpcModel<>(AssociationNpc.Role.PEASANT, false), .45f);
-        for (var role : AssociationNpc.Role.values())
-            { for (boolean female : new boolean[] {false, true})
-                { for (boolean helmet : new boolean[] {false, true})
-                    { outfits.put(
-                            role + "/" + female + "/" + helmet,
-                            new AssociationNpcModel<>(role, female, helmet)); } } }
         addLayer(
                 new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(
                         this,
@@ -37,13 +31,19 @@ public final class VillageResidentRenderer<
             com.mojang.blaze3d.vertex.PoseStack stack,
             net.minecraft.client.renderer.MultiBufferSource buffers,
             int light) {
+        var cut = RegionalWardrobe.cut(resident);
+        boolean helmeted = AssociationNpcRenderer.helmeted(resident);
+        var key =
+                resident.role() + "/" + resident.appearance().female() + "/" + helmeted + "/" + cut;
         model =
-                outfits.get(
-                        resident.role()
-                                + "/"
-                                + resident.appearance().female()
-                                + "/"
-                                + AssociationNpcRenderer.helmeted(resident));
+                outfits.computeIfAbsent(
+                        key,
+                        k ->
+                                new AssociationNpcModel<>(
+                                        resident.role(),
+                                        resident.appearance().female(),
+                                        helmeted,
+                                        cut));
         super.render(resident, yaw, partial, stack, buffers, light);
     }
 

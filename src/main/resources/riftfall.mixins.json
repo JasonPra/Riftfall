@@ -72,10 +72,13 @@
     "VillageBuildingSiteMixin",
     "VillageFoundationMixin",
     "LandStructureStartMixin",
-    "VillageAssociationCenterMixin",
     "AssociationBoardAccessMixin",
     "VillageResidentBrainMixin",
-    "WanderingMerchantSpawnerMixin"
+    "WanderingMerchantSpawnerMixin",
+    "VillageCivicPlotsMixin",
+    "VillageCarvingMixin",
+    "NoiseGeneratorFluidAccess",
+    "PrisonSleepStatusMixin"
   ],
   "client": [
     "CameraAccess",
@@ -104,7 +107,9 @@
     "SkillCategoryIconsMixin",
     "UnarmedSkillButtonsMixin",
     "EquipmentFirstPersonMixin",
-    "EquipmentBlockInteractionMixin"
+    "EquipmentBlockInteractionMixin",
+    "QuintCodexHintMixin",
+    "QuintDiscoveryWheelHintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

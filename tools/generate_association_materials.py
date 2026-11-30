@@ -20,12 +20,13 @@ PALETTES={
 'shepherd':((103,91,72),(155,147,121)), 'mason':((96,100,100),(120,113,97)),
 'fletcher':((84,94,66),(125,94,60)), 'leatherworker':((109,82,56),(144,109,66)),
 'cartographer':((58,83,89),(130,109,70)), 'cleric':((101,66,88),(162,137,83)),
-'butcher':((116,82,69),(171,157,126))}
+'butcher':((116,82,69),(171,157,126)), 'architect':((66,91,112),(151,118,69))}
 mask=Image.new('RGBA',(128,128),(0,0,0,255));md=ImageDraw.Draw(mask)
 # R = skin, G = hair; blue/black regions keep the authored material color.
 md.rectangle((0,0,31,15),fill=(255,0,0,255))
 for rect in [(8,0,15,7),(0,8,7,15),(16,8,31,15),(8,8,15,9),(64,64,99,95)]:md.rectangle(rect,fill=(0,255,0,255))
 for rect in [(6,11,7,13),(16,11,17,13),(40,16,55,31)]:md.rectangle(rect,fill=(255,0,0,255))
+md.rectangle((32,32,63,63),fill=(255,0,0,255))
 mask.save(OUT/'material_mask.png')
 def material(im,rect,color,kind):
  x0,y0,x1,y1=rect
@@ -47,6 +48,7 @@ for role,(cloth,trim) in PALETTES.items():
  material(im,(0,16,16,32),(71,64,53),'cloth')
  material(im,(16,16,40,32),cloth,'cloth')
  material(im,(40,16,56,32),(255,255,255),'skin')
+ material(im,(32,32,64,64),(255,255,255),'skin')
  material(im,(64,0,96,32),cloth,'cloth')
  material(im,(96,0,128,32),trim,'cloth')
  material(im,(64,32,96,64),(110,108,100) if role=='mason' else (123,84,49) if role!='blacksmith' else (83,61,43),'leather')

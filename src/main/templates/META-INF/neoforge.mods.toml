@@ -105,3 +105,11 @@ type = "optional"
 versionRange = "[0.144.0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Regional NPC clothing follows the installed season provider when available.
+[[dependencies."${mod_id}"]]
+modId = "tempest_almanac"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

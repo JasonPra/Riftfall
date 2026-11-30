@@ -26,7 +26,9 @@ public final class AssociationResidents {
                 var saved = new net.minecraft.nbt.CompoundTag();
                 old.saveWithoutId(saved);
                 merchant.load(saved);
-                if (level.addFreshEntity(merchant)) { event.setCanceled(true); }
+                if (level.addFreshEntity(merchant)) {
+                    event.setCanceled(true);
+                }
             }
             return;
         }
@@ -38,7 +40,9 @@ public final class AssociationResidents {
                     var saved = new net.minecraft.nbt.CompoundTag();
                     old.saveWithoutId(saved);
                     resident.load(saved);
-                    if (level.addFreshEntity(resident)) { event.setCanceled(true); }
+                    if (level.addFreshEntity(resident)) {
+                        event.setCanceled(true);
+                    }
                 }
             }
             return;
@@ -48,7 +52,8 @@ public final class AssociationResidents {
             return;
         }
         npc.setUUID(old.getUUID());
-        npc.setAppearance(AssociationAppearance.seeded(old.getUUID().hashCode()));
+        npc.setAppearance(
+                RegionalAppearance.at(level, old.blockPosition(), old.getUUID().hashCode()));
         npc.moveTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), old.getXRot());
         npc.getPersistentData().merge(old.getPersistentData());
         old.getTags().forEach(npc::addTag);

@@ -27,7 +27,15 @@ public abstract class VillageFoundationMixin {
             BlockPos pos,
             CallbackInfo ci) {
         var piece = (PoolElementStructurePiece) (Object) this;
+        org.Azkerash.riftfall.compat.worldgen.VillageRoads.smooth(piece, level, generator, chunk);
         VillageFoundations.support(
+                piece.getElement(),
+                structureTemplateManager,
+                level,
+                piece.getPosition(),
+                piece.getRotation(),
+                chunk);
+        VillageFoundations.approaches(
                 piece.getElement(),
                 structureTemplateManager,
                 level,

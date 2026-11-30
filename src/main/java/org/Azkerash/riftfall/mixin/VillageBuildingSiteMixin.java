@@ -12,12 +12,10 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.shapes.*;
 
-import org.Azkerash.riftfall.compat.worldgen.LandStructureSites;
+import org.Azkerash.riftfall.compat.worldgen.TerrainSurvey;
 import org.Azkerash.riftfall.compat.worldgen.VillageFoundations;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
-
-import java.util.*;
 
 /**
  * Reject a bad candidate before reserving space or attaching children; vanilla tries alternatives.
@@ -26,7 +24,7 @@ import java.util.*;
 public abstract class VillageBuildingSiteMixin {
     @Shadow @Final private ChunkGenerator chunkGenerator;
     @Shadow @Final private StructureTemplateManager structureTemplateManager;
-    @Unique private final Map<Long, Integer> riftfall$ground = new HashMap<>();
+    @Unique private TerrainSurvey riftfall$survey;
 
     @WrapOperation(
             method = "tryPlacingChildren",
@@ -45,17 +43,13 @@ public abstract class VillageBuildingSiteMixin {
             @Local(ordinal = 5) BlockPos origin,
             @Local(argsOnly = true) LevelHeightAccessor level,
             @Local(argsOnly = true) RandomState random) {
-        return original.call(a, b, op)
-                || !VillageFoundations.fits(
-                        candidate,
-                        structureTemplateManager,
-                        origin,
-                        rotation,
-                        p ->
-                                riftfall$ground.computeIfAbsent(
-                                        ChunkPos.asLong(p.getX(), p.getZ()),
-                                        key ->
-                                                LandStructureSites.dryGround(
-                                                        chunkGenerator, level, random, p)));
+        if (original.call(a, b, op)) {
+            return true;
+        }
+        if (riftfall$survey == null) {
+            riftfall$survey = new TerrainSurvey(chunkGenerator, level, random);
+        }
+        return !VillageFoundations.fits(
+                candidate, structureTemplateManager, origin, rotation, riftfall$survey);
     }
 }

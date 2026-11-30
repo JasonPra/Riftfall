@@ -19,6 +19,14 @@ public final class WanderingMerchant extends WanderingTrader implements Resident
     }
 
     @Override
+    public void openTradingScreen(
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.network.chat.Component name,
+            int level) {
+        org.Azkerash.riftfall.economy.CoinTradeMenu.open(this, player, name, level);
+    }
+
+    @Override
     protected net.minecraft.sounds.SoundEvent getAmbientSound() {
         return null;
     }

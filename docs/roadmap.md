@@ -33,13 +33,17 @@ These services are planned; the structure batch retains the existing board/shop 
 
 ## Completed foundation batches
 
-- Structure generation: supported rift camps and street-connected village Association centers.
+- Structure generation: supported rift camps and three additive street-connected civic plots (Association, jail and builder’s hut).
 - Custom Association NPCs: persistent roles/home locations, migration of tagged placeholders, profession-specific male/female role models, shaded layered garments, independent skin/eye/hair palettes and full Epic Fight biped combat support.
 - Village-wide humanoid residents and wandering merchants, with preserved professions, trading and village behavior; helmet-safe hair and contrasting palettes.
-- Dedicated lime-plaster walls and furnished reception, appraisal and staff rooms in new halls.
+- Dedicated lime-plaster walls and public commons, reception, appraisal and receiving rooms in new halls.
 - Custom wall-mounted noticeboard: retained Player System Contracts/shop interface and proximity checks, with a matching craftable board and supporting walls in new structures.
 
-Registration and the later economy/corpse batches below remain planned; the NPCs do not yet provide those services.
+Coin-based resident trading, physical stock, local warrants, surrender/jails and material-driven architects are implemented. Registration, badges, Association ingredient purchasing and corpse systems below remain planned.
+
+- Regional appearance probabilities allow every palette everywhere; season-aware layered outfits preserve professions and saved identity.
+- Village economy and law: real-stock coin trades, persistent local warrants, surrender, escrow, jail sentences and solo accelerated bunk rest.
+- Architects use stored materials/tools for incremental civic construction, with missing Associations first.
 
 ## Delivery order and small implementation batches
 
@@ -47,7 +51,7 @@ Estimates are focused implementation slices, not guarantees; integration failure
 
 | Batch | Estimate | Depends on | Deliverable / completion check |
 | --- | --- | --- | --- |
-| 1. Structure generation | 15–20 min | Current work | Finish fortified rift camps and village-center Association halls; verify dry terrain support, bell meeting point, connecting streets, beds and existing terminals on the reported seed. |
+| 1. Structure generation | 15–20 min | Completed | Fortified rift camps and additive village civic plots; dry terrain support, connected streets, commons board, separate work rooms and camp-only sleeping shelters. |
 | 1a. Custom Association NPC entity | 15–20 min | 1 | Register persistent player-shaped Association staff with saved role and home location; replace Association/camp villager placeholders without duplicate spawns. |
 | 1b. NPC appearance and behavior | 15–20 min | 1a | Theme-appropriate humanoid renderer, clothing and role variants; verify equipment, idle/walk behavior and interactions. |
 | 1c. Wall-mounted Association noticeboard | 15–20 min | 1 | Replace the native two-block terminal in camps and halls with a custom wall-mounted board, themed frame and notices. Preserve current board/shop behavior and server validation; verify placement, wall attachment, hitbox and interaction. |

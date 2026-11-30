@@ -41,12 +41,12 @@ public final class AdventurersAssociation {
     public static void plan(BiConsumer<BlockPos, BlockState> sink, BlockPos base) {
         var b = new Building(sink, base);
         for (int x = -8; x <= 8; x++) {
-            for (int z = -8; z <= 8; z++) {
+            for (int z = -12; z <= 8; z++) {
                 b.set(
                         x,
                         -1,
                         z,
-                        Math.abs(x) <= 6 && Math.abs(z) <= 6
+                        Math.abs(x) <= 6 && z >= -10 && z <= 6
                                 ? Blocks.SPRUCE_PLANKS
                                 : Blocks.STONE_BRICKS);
                 for (int y = 0; y <= 9; y++) {
@@ -56,14 +56,14 @@ public final class AdventurersAssociation {
         }
         // Stone plinth, plaster infill and timber structure. One continuous envelope.
         for (int x = -7; x <= 7; x++) {
-            for (int z = -7; z <= 7; z++) {
-                if (Math.abs(x) != 7 && Math.abs(z) != 7) {
+            for (int z = -11; z <= 7; z++) {
+                if (Math.abs(x) != 7 && z != -11 && z != 7) {
                     continue;
                 }
                 for (int y = 0; y <= 3; y++) {
                     boolean post =
-                            (Math.abs(x) == 7 && (z == -7 || z == 0 || z == 7))
-                                    || (Math.abs(z) == 7
+                            (Math.abs(x) == 7 && (z == -11 || z == 0 || z == 7))
+                                    || ((z == -11 || z == 7)
                                             && (x == -7 || x == -3 || x == 3 || x == 7));
                     b.set(
                             x,
@@ -110,7 +110,7 @@ public final class AdventurersAssociation {
         // Stepped gable roof, with half-block pitches and an enclosed north/south gable.
         for (int x = -8; x <= 8; x++) {
             int top = 8 - (Math.abs(x) + 1) / 2;
-            for (int z = -8; z <= 8; z++) {
+            for (int z = -12; z <= 8; z++) {
                 if (x == 0) {
                     b.set(x, top, z, Blocks.DARK_OAK_SLAB);
                 } else {
@@ -127,7 +127,7 @@ public final class AdventurersAssociation {
             }
             if (Math.abs(x) <= 7) {
                 for (int y = 4; y < top; y++) {
-                    for (int z : new int[] {-7, 7}) {
+                    for (int z : new int[] {-11, 7}) {
                         b.set(
                                 x,
                                 y,
@@ -141,7 +141,7 @@ public final class AdventurersAssociation {
             }
         }
         // Cross beams and a lit, unobstructed central meeting aisle.
-        for (int z : new int[] {-4, 1, 5}) {
+        for (int z : new int[] {-8, -4, 1, 5}) {
             for (int x = -6; x <= 6; x++) {
                 b.set(
                         x,
@@ -153,34 +153,37 @@ public final class AdventurersAssociation {
             }
             b.set(0, 3, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
-        for (int z = -3; z <= 6; z++) {
+        for (int z = -9; z <= 6; z++) {
             b.set(0, 0, z, Blocks.RED_CARPET);
         }
         // Rear service rooms have real thresholds; the front remains a welcoming public hall.
-        for (int x : new int[] {-2, 2})
-            { for (int z = -6; z <= -2; z++) {
-                for (int y = 0; y <= 2; y++)
-                    { b.set(
+        for (int x : new int[] {-2, 2}) {
+            for (int z = -10; z <= -2; z++) {
+                for (int y = 0; y <= 2; y++) {
+                    b.set(
                             x,
                             y,
                             z,
                             y == 0
                                     ? Blocks.SPRUCE_PLANKS
                                     : org.Azkerash.riftfall.association.AssociationBlocks
-                                            .LIME_PLASTER.get()); }
+                                            .LIME_PLASTER.get());
+                }
                 b.set(x, 3, z, Blocks.STRIPPED_SPRUCE_LOG);
-            } }
-        for (int side : new int[] {-1, 1})
-            { for (int x = 3; x <= 6; x++) {
-                for (int y = 0; y <= 2; y++)
-                    { b.set(
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            for (int x = 3; x <= 6; x++) {
+                for (int y = 0; y <= 2; y++) {
+                    b.set(
                             side * x,
                             y,
                             -2,
                             y == 0
                                     ? Blocks.SPRUCE_PLANKS
                                     : org.Azkerash.riftfall.association.AssociationBlocks
-                                            .LIME_PLASTER.get()); }
+                                            .LIME_PLASTER.get());
+                }
                 b.set(
                         side * x,
                         3,
@@ -188,18 +191,20 @@ public final class AdventurersAssociation {
                         Blocks.SPRUCE_LOG
                                 .defaultBlockState()
                                 .setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            } }
+            }
+        }
         b.door(-4, 0, -2, Direction.NORTH);
         b.door(4, 0, -2, Direction.NORTH);
         // Reception counter, ledgers and shelving. Staff have a clear route around either end.
-        for (int x = -2; x <= 2; x++)
-            { b.set(
+        for (int x = -2; x <= 2; x++) {
+            b.set(
                     x,
                     0,
                     0,
                     Blocks.DARK_OAK_SLAB
                             .defaultBlockState()
-                            .setValue(SlabBlock.TYPE, SlabType.TOP)); }
+                            .setValue(SlabBlock.TYPE, SlabType.TOP));
+        }
         b.set(-2, 0, 0, Blocks.BARREL);
         b.set(2, 0, 0, Blocks.BARREL);
         b.set(-2, 1, 0, Blocks.LANTERN);
@@ -209,48 +214,74 @@ public final class AdventurersAssociation {
                 0,
                 -4,
                 Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
-        for (int x : new int[] {-1, 1})
-            { for (int y = 0; y <= 1; y++) { b.set(x, y, -6, Blocks.BOOKSHELF); } }
+        for (int x : new int[] {-1, 1}) {
+            for (int y = 0; y <= 1; y++) {
+                b.set(x, y, -6, Blocks.BOOKSHELF);
+            }
+        }
+        // Browse jobs from the commons, without going behind the reception desk.
         b.set(
-                0,
+                6,
                 1,
-                -6,
+                5,
                 org.Azkerash.riftfall
                         .association
                         .AssociationBlocks
                         .NOTICEBOARD
                         .get()
                         .defaultBlockState()
-                        .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
-        // Appraisal room: solid work counter, specimen storage and wash basin.
-        for (int x = -6; x <= -5; x++)
-            { for (int z = -5; z <= -4; z++) { b.set(x, 0, z, Blocks.POLISHED_ANDESITE); } }
-        b.set(-6, 0, -6, Blocks.BARREL);
-        b.set(-5, 0, -6, Blocks.BARREL);
-        b.set(-3, 0, -6, Blocks.BOOKSHELF);
+                        .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
+        // Large appraisal workroom: room to circulate around a freestanding examination table.
+        for (int x = -6; x <= -5; x++) {
+            for (int z = -8; z <= -6; z++) {
+                b.set(x, 0, z, Blocks.POLISHED_ANDESITE);
+            }
+        }
+        for (int x = -6; x <= -3; x++) {
+            b.set(x, 0, -10, Blocks.BARREL);
+        }
+        b.set(-3, 1, -10, Blocks.LANTERN);
         b.set(-6, 0, -3, Blocks.CAULDRON);
-        b.set(-3, 1, -6, Blocks.LANTERN);
+        b.set(-3, 0, -8, Blocks.CRAFTING_TABLE);
+        b.set(-3, 0, -9, Blocks.BOOKSHELF);
+        // Receiving is a working storeroom, not accommodation.
+        for (int x = 3; x <= 6; x++) {
+            for (int y = 0; y <= 1; y++) {
+                b.set(x, y, -10, Blocks.BARREL);
+            }
+        }
+        for (int z = -8; z <= -6; z++) {
+            b.set(6, 0, z, Blocks.BARREL);
+            b.set(6, 1, z, Blocks.BARREL);
+        }
+        b.set(3, 0, -7, Blocks.CRAFTING_TABLE);
+        b.set(3, 1, -10, Blocks.LANTERN);
+        b.set(4, 0, -5, Blocks.SPRUCE_PLANKS);
+        b.set(5, 0, -5, Blocks.SPRUCE_PLANKS);
+        // Signs face the public lobby, above the relevant room doors.
         b.set(
-                -5,
+                -4,
                 2,
-                -6,
+                -1,
                 Blocks.SPRUCE_WALL_SIGN
                         .defaultBlockState()
                         .setValue(WallSignBlock.FACING, Direction.SOUTH));
-        // Staff quarters and quartermaster's supply counter.
-        b.bed(5, 0, -5, Direction.NORTH);
-        b.bed(6, 0, -5, Direction.NORTH);
-        b.set(3, 0, -6, Blocks.BARREL);
-        b.set(3, 1, -6, Blocks.LANTERN);
-        b.set(6, 0, -3, Blocks.CRAFTING_TABLE);
-        for (int x = 4; x <= 6; x++)
-            { b.set(
+        b.set(
+                4,
+                2,
+                -1,
+                Blocks.SPRUCE_WALL_SIGN
+                        .defaultBlockState()
+                        .setValue(WallSignBlock.FACING, Direction.SOUTH));
+        for (int x = 4; x <= 6; x++) {
+            b.set(
                     x,
                     0,
                     1,
                     Blocks.BARREL
                             .defaultBlockState()
-                            .setValue(BarrelBlock.FACING, Direction.SOUTH)); }
+                            .setValue(BarrelBlock.FACING, Direction.SOUTH));
+        }
         b.set(6, 1, 1, Blocks.LANTERN);
         // Waiting area: timber tables, inward-facing seating, and an enclosed stone hearth.
         for (int x : new int[] {-4, 4}) {
@@ -306,9 +337,9 @@ public final class AdventurersAssociation {
                         .get()
                         .defaultBlockState()
                         .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
-        for (int z = -3; z <= 6; z++)
-            { for (int x = -1; x <= 1; x++)
-                { b.set(
+        for (int z = -9; z <= 6; z++) {
+            for (int x = -1; x <= 1; x++) {
+                b.set(
                         x,
                         0,
                         z,
@@ -316,7 +347,9 @@ public final class AdventurersAssociation {
                                 ? Blocks.DARK_OAK_SLAB
                                         .defaultBlockState()
                                         .setValue(SlabBlock.TYPE, SlabType.TOP)
-                                : Blocks.RED_CARPET.defaultBlockState()); } }
+                                : Blocks.RED_CARPET.defaultBlockState());
+            }
+        }
         // Benches beside the entrance and a sign integrated into the front beam.
         b.set(-3, 0, 8, Blocks.LANTERN);
         b.set(3, 0, 8, Blocks.LANTERN);

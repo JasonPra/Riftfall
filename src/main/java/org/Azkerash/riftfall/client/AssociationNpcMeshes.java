@@ -79,25 +79,6 @@ public final class AssociationNpcMeshes {
     }
 
     public static void setup() {
-        for (var role : AssociationNpc.Role.values()) {
-            for (boolean female : new boolean[] {false, true}) {
-                for (boolean helmeted : new boolean[] {false, true}) {
-                    String key = key(role, female, helmeted);
-                    MESHES.put(
-                            key,
-                            new GeneratedOutfit(
-                                    key,
-                                    () -> {
-                                        var converted =
-                                                new VanillaModelTransformer()
-                                                        .transformArmorModel(
-                                                                new AssociationNpcModel<>(
-                                                                        role, female, helmeted));
-                                        return new LayeredHumanoidMesh(converted);
-                                    }));
-                }
-            }
-        }
         yesman.epicfight.api.client.event.EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY
                 .registerEvent(
                         event -> {
@@ -110,24 +91,21 @@ public final class AssociationNpcMeshes {
                                                     AssociationNpcModel<AssociationNpc>,
                                                     AssociationNpcRenderer,
                                                     HumanoidMesh>(
-                                                    MESHES.get(
-                                                            key(
-                                                                    AssociationNpc.Role
-                                                                            .RECEPTIONIST,
-                                                                    false,
-                                                                    false)),
+                                                    outfit(
+                                                            AssociationNpc.Role.RECEPTIONIST,
+                                                            false,
+                                                            false),
                                                     event.getContext(),
                                                     type) {
                                                 @Override
                                                 public AssetAccessor<HumanoidMesh> getMeshProvider(
                                                         AssociationCombatPatch patch) {
                                                     var npc = patch.getOriginal();
-                                                    return MESHES.get(
-                                                            key(
-                                                                    npc.role(),
-                                                                    npc.appearance().female(),
-                                                                    AssociationNpcRenderer.helmeted(
-                                                                            npc)));
+                                                    return outfit(
+                                                            npc.role(),
+                                                            npc.appearance().female(),
+                                                            AssociationNpcRenderer.helmeted(npc),
+                                                            RegionalWardrobe.cut(npc));
                                                 }
                                             });
                             event.addPatchedEntityRenderer(
@@ -152,7 +130,8 @@ public final class AssociationNpcMeshes {
                                                     return outfit(
                                                             npc.role(),
                                                             npc.appearance().female(),
-                                                            AssociationNpcRenderer.helmeted(npc));
+                                                            AssociationNpcRenderer.helmeted(npc),
+                                                            RegionalWardrobe.cut(npc));
                                                 }
                                             });
                             event.addPatchedEntityRenderer(
@@ -177,7 +156,8 @@ public final class AssociationNpcMeshes {
                                                     return outfit(
                                                             npc.role(),
                                                             npc.appearance().female(),
-                                                            AssociationNpcRenderer.helmeted(npc));
+                                                            AssociationNpcRenderer.helmeted(npc),
+                                                            RegionalWardrobe.cut(npc));
                                                 }
                                             });
                         });
@@ -185,7 +165,24 @@ public final class AssociationNpcMeshes {
 
     public static AssetAccessor<HumanoidMesh> outfit(
             AssociationNpc.Role role, boolean female, boolean helmeted) {
-        return MESHES.get(key(role, female, helmeted));
+        return outfit(role, female, helmeted, RegionalWardrobe.Cut.STANDARD);
+    }
+
+    public static AssetAccessor<HumanoidMesh> outfit(
+            AssociationNpc.Role role, boolean female, boolean helmeted, RegionalWardrobe.Cut cut) {
+        String name = key(role, female, helmeted) + "/" + cut.name().toLowerCase(Locale.ROOT);
+        return MESHES.computeIfAbsent(
+                name,
+                k ->
+                        new GeneratedOutfit(
+                                name,
+                                () ->
+                                        new LayeredHumanoidMesh(
+                                                new VanillaModelTransformer()
+                                                        .transformArmorModel(
+                                                                new AssociationNpcModel<>(
+                                                                        role, female, helmeted,
+                                                                        cut)))));
     }
 
     private AssociationNpcMeshes() {}

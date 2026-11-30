@@ -19,7 +19,9 @@ public abstract class EquipmentToggleMixin {
             net.minecraft.network.protocol.PacketUtils.ensureRunningOnSameThread(
                     packet, (ServerGamePacketListenerImpl) (Object) this, player.serverLevel());
             player.resetLastActionTime();
-            EquipmentState.toggle(player);
+            if (!org.Azkerash.riftfall.justice.JailService.offerSurrender(player)) {
+                EquipmentState.toggle(player);
+            }
             ci.cancel();
         }
     }

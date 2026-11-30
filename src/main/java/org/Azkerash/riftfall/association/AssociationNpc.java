@@ -34,19 +34,25 @@ public final class AssociationNpc extends PathfinderMob {
         LEATHERWORKER,
         CARTOGRAPHER,
         CLERIC,
-        BUTCHER
+        BUTCHER,
+        ARCHITECT
     }
 
     private static final EntityDataAccessor<Integer> ROLE =
             SynchedEntityData.defineId(AssociationNpc.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> APPEARANCE =
             SynchedEntityData.defineId(AssociationNpc.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<java.util.Optional<BlockPos>> SYNCED_HOME =
+            SynchedEntityData.defineId(
+                    AssociationNpc.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private BlockPos home;
+    private boolean appearanceChosen;
 
     public AssociationNpc(EntityType<? extends AssociationNpc> type, Level level) {
         super(type, level);
         setPersistenceRequired();
         setAppearance(AssociationAppearance.seeded(getUUID().hashCode()));
+        appearanceChosen = false;
         for (var slot : EquipmentSlot.values()) {
             setDropChance(slot, 0);
         }
@@ -69,6 +75,7 @@ public final class AssociationNpc extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(ROLE, 0);
         builder.define(APPEARANCE, 0);
+        builder.define(SYNCED_HOME, java.util.Optional.empty());
     }
 
     public AssociationAppearance appearance() {
@@ -77,6 +84,7 @@ public final class AssociationNpc extends PathfinderMob {
 
     public void setAppearance(AssociationAppearance appearance) {
         entityData.set(APPEARANCE, appearance.packed());
+        appearanceChosen = true;
     }
 
     public Role role() {
@@ -137,21 +145,36 @@ public final class AssociationNpc extends PathfinderMob {
 
     public void setHome(BlockPos pos) {
         home = pos.immutable();
-        restrictTo(home, 10);
+        entityData.set(SYNCED_HOME, java.util.Optional.of(home));
+        restrictTo(home, role() == Role.ARCHITECT ? 128 : 10);
     }
 
     public BlockPos home() {
-        return home;
+        return entityData.get(SYNCED_HOME).orElse(home);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
 
+        goalSelector.addGoal(
+                2, new org.Azkerash.riftfall.construction.ArchitectConstruction.WorkGoal(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .65));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(
+                0,
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        Player.class,
+                        1,
+                        false,
+                        false,
+                        target ->
+                                role() == Role.GUARD
+                                        && org.Azkerash.riftfall.economy.StockTheft.wanted(
+                                                this, (Player) target)));
         targetSelector.addGoal(
                 1,
                 new NearestAttackableTargetGoal<>(
@@ -168,9 +191,13 @@ public final class AssociationNpc extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide && !appearanceChosen) {
+            setAppearance(RegionalAppearance.at(level(), blockPosition(), getUUID().hashCode()));
+        }
         if (!level().isClientSide && home == null) {
             setHome(blockPosition());
         }
+        org.Azkerash.riftfall.construction.ArchitectConstruction.tick(this);
     }
 
     @Override
@@ -194,6 +221,13 @@ public final class AssociationNpc extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!level().isClientSide
+                && hand == InteractionHand.MAIN_HAND
+                && role() == Role.ARCHITECT) {
+            player.sendSystemMessage(
+                    org.Azkerash.riftfall.construction.ArchitectConstruction.status(this));
+            return InteractionResult.SUCCESS;
+        }
         if (!level().isClientSide && hand == InteractionHand.MAIN_HAND) {
             player.displayClientMessage(
                     Component.translatable("message.riftfall.association.noticeboard"), false);
@@ -218,6 +252,7 @@ public final class AssociationNpc extends PathfinderMob {
                 tag.contains("AssociationAppearance")
                         ? AssociationAppearance.unpack(tag.getInt("AssociationAppearance"))
                         : AssociationAppearance.seeded(getUUID().hashCode()));
+        appearanceChosen = tag.contains("AssociationAppearance");
         try {
             setRole(
                     Role.valueOf(tag.getString("AssociationRole")),

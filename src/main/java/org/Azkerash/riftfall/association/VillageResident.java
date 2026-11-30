@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 
 /** Human village residents retain the village job, reputation, trading and household systems. */
 public final class VillageResident extends Villager implements ResidentAppearance {
+    private boolean appearanceChosen;
     private static final EntityDataAccessor<Integer> APPEARANCE =
             SynchedEntityData.defineId(VillageResident.class, EntityDataSerializers.INT);
 
@@ -56,9 +57,10 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                 net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(
                         getVillagerData().getProfession());
         if (job.getNamespace().equals("minecraft")
-                && (job.getPath().equals("none") || job.getPath().equals("nitwit")))
-            { return net.minecraft.network.chat.Component.translatable(
-                    "entity.riftfall.village_resident"); }
+                && (job.getPath().equals("none") || job.getPath().equals("nitwit"))) {
+            return net.minecraft.network.chat.Component.translatable(
+                    "entity.riftfall.village_resident");
+        }
         return net.minecraft.network.chat.Component.translatable(
                 "entity.minecraft.villager."
                         + (job.getNamespace().equals("minecraft") ? "" : job.getNamespace() + ".")
@@ -74,6 +76,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        appearanceChosen = tag.contains("VillageAppearance");
         entityData.set(
                 APPEARANCE,
                 (tag.contains("VillageAppearance")
@@ -85,7 +88,9 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     public Villager getBreedOffspring(ServerLevel level, AgeableMob other) {
         var child = AssociationEntities.RESIDENT.get().create(level);
-        if (child == null) { return null; }
+        if (child == null) {
+            return null;
+        }
         double roll = getRandom().nextDouble();
         var type =
                 roll < .5
@@ -97,6 +102,27 @@ public final class VillageResident extends Villager implements ResidentAppearanc
         child.finalizeSpawn(
                 level, level.getCurrentDifficultyAt(blockPosition()), MobSpawnType.BREEDING, null);
         return child;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide && !appearanceChosen) {
+            entityData.set(
+                    APPEARANCE,
+                    RegionalAppearance.at(level(), blockPosition(), getUUID().hashCode()).packed());
+            appearanceChosen = true;
+        }
+        org.Azkerash.riftfall.economy.ResidentStock.tick(this);
+        org.Azkerash.riftfall.construction.ArchitectConstruction.bootstrap(this);
+    }
+
+    @Override
+    public void openTradingScreen(
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.network.chat.Component name,
+            int level) {
+        org.Azkerash.riftfall.economy.CoinTradeMenu.open(this, player, name, level);
     }
 
     @Override

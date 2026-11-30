@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "riftfall:block/jail_evidence_chest",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "riftfall:block/jail_evidence_chest",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "riftfall:block/jail_evidence_chest",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "riftfall:block/jail_evidence_chest",
+      "y": 90
+    }
+  }
+}

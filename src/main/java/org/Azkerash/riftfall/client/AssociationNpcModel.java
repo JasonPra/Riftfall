@@ -14,7 +14,12 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
     }
 
     public AssociationNpcModel(Role role, boolean female, boolean helmeted) {
-        super(layer(role, female, helmeted).bakeRoot());
+        this(role, female, helmeted, RegionalWardrobe.Cut.STANDARD);
+    }
+
+    public AssociationNpcModel(
+            Role role, boolean female, boolean helmeted, RegionalWardrobe.Cut cut) {
+        super(layer(role, female, helmeted, cut).bakeRoot());
     }
 
     private static PartDefinition cube(
@@ -39,6 +44,15 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
     }
 
     public static LayerDefinition layer(Role role, boolean female, boolean helmeted) {
+        return layer(role, female, helmeted, RegionalWardrobe.Cut.STANDARD);
+    }
+
+    public static LayerDefinition layer(
+            Role role, boolean female, boolean helmeted, RegionalWardrobe.Cut cut) {
+        boolean tropical = cut == RegionalWardrobe.Cut.TROPICAL,
+                desert = cut == RegionalWardrobe.Cut.DESERT,
+                winter = cut == RegionalWardrobe.Cut.WINTER;
+        boolean coveredHead = helmeted || desert || winter;
         var mesh = new MeshDefinition();
         var root = mesh.getRoot();
         var head =
@@ -83,7 +97,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                                 .mirror()
                                 .addBox(-2, 0, -2, 4, 12, 4),
                         PartPose.offset(1.9f, 12, 0));
-        if (!helmeted) {
+        if (!coveredHead) {
             cube(head, "hair_crown", 64, 64, -4.2f, -8.35f, -4.15f, 8.4f, 1.8f, 8.3f);
             cube(head, "hair_back", 64, 64, -4.15f, -6.6f, 2.9f, 8.3f, 5.3f, 1.4f);
             if (female) {
@@ -100,7 +114,8 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                                         Role.BUTCHER,
                                         Role.LEATHERWORKER,
                                         Role.MASON,
-                                        Role.FLETCHER)
+                                        Role.FLETCHER,
+                                        Role.ARCHITECT)
                                 .contains(role);
         float width = torso + .7f;
         cube(body, "outer_tunic", 64, 0, -width / 2, -.2f, -2.3f, width, 11.5f, 4.6f);
@@ -119,7 +134,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                     -2.25f,
                     -2.25f,
                     arm + .4f,
-                    mage ? 10 : 8,
+                    tropical ? 4 : mage ? 10 : 8,
                     4.5f);
             cube(
                     limb,
@@ -127,15 +142,30 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                     96,
                     0,
                     x - .45f,
-                    mage ? 6.5f : 4.5f,
+                    tropical ? 0.5f : mage ? 6.5f : 4.5f,
                     -2.5f,
                     arm + .9f,
                     1.8f,
                     5);
         }
         for (var leg : new PartDefinition[] {rl, ll}) {
-            cube(leg, "leather_boot", 64, 32, -2.15f, 8.4f, -2.6f, 4.3f, 3.7f, 4.8f);
-            cube(leg, "boot_cuff", 64, 32, -2.35f, 8, -2.45f, 4.7f, 1.1f, 4.9f);
+            cube(
+                    leg,
+                    "leather_boot",
+                    64,
+                    32,
+                    -2.15f,
+                    tropical ? 10.6f : 8.4f,
+                    -2.6f,
+                    4.3f,
+                    tropical ? 1.5f : 3.7f,
+                    4.8f);
+            if (tropical) {
+                cube(leg, "bare_shin", 32, 32, -2.03f, 4.3f, -2.03f, 4.06f, 6.3f, 4.06f);
+            }
+            if (!tropical) {
+                cube(leg, "boot_cuff", 64, 32, -2.35f, 8, -2.45f, 4.7f, 1.1f, 4.9f);
+            }
             if (role != Role.GUARD) {
                 cube(
                         leg,
@@ -146,7 +176,11 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                         -.5f,
                         -2.6f,
                         4.24f,
-                        mage ? 9.2f : role == Role.PEASANT ? 2.4f : 5.5f,
+                        desert
+                                ? 9.2f
+                                : tropical
+                                        ? 3.4f
+                                        : mage ? 9.2f : role == Role.PEASANT ? 2.4f : 5.5f,
                         5.2f);
                 if (mage) {
                     cube(leg, "robe_hem", 96, 0, -2.5f, 7.5f, -2.85f, 5, 2.6f, 5.7f);
@@ -229,7 +263,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
             cube(body, "shoulder_mantle", 96, 0, -4.9f, -.35f, -3, 9.8f, 2.5f, 6);
             cube(body, "back_drape", 96, 0, -4.6f, 1, 2.45f, 9.2f, mage ? 14 : 7, .7f);
         }
-        if (role == Role.RECEPTIONIST && !helmeted) {
+        if (role == Role.RECEPTIONIST && !coveredHead) {
             cube(head, "soft_cap", 64, 0, -4.5f, -9, -4.4f, 9, 2.2f, 8.8f);
             cube(head, "cap_fold", 64, 0, -4, -10, -3.8f, 7, 1.6f, 7.6f);
         }
@@ -254,7 +288,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
         }
         if (mage) {
             cube(body, "embroidered_tabard", 96, 0, -1.2f, 9.8f, -3.35f, 2.4f, 12.2f, .5f);
-            if (!helmeted && role == Role.MAGE) {
+            if (!coveredHead && role == Role.MAGE) {
                 var hat =
                         head.addOrReplaceChild(
                                 "wizard_hat",
@@ -269,16 +303,25 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
         }
         if (role == Role.PEASANT) {
             cube(body, "patched_vest", 96, 0, -width / 2 - .1f, .5f, -2.65f, width + .2f, 7, 5.3f);
-            if (!helmeted) { cube(head, "linen_coif", 64, 96, -4.4f, -8.6f, -3.4f, 8.8f, 1.1f, 7.8f); }
+            if (!coveredHead) {
+                cube(head, "coif_crown", 64, 96, -3.7f, -8.7f, -3.7f, 7.4f, .7f, 7.4f);
+                cube(head, "coif_back", 64, 96, -4.15f, -8, -.2f, 8.3f, 3.5f, 4.4f);
+                cube(head, "coif_left", 64, 96, -4.25f, -7.8f, -3.4f, .55f, 3.6f, 3.4f);
+                cube(head, "coif_right", 64, 96, 3.7f, -7.8f, -3.4f, .55f, 3.6f, 3.4f);
+                cube(head, "coif_band", 96, 96, -4.1f, -7.7f, -4.25f, 8.2f, .6f, .5f);
+            }
         }
-        if (role == Role.FARMER && !helmeted) {
+        if (role == Role.FARMER && !coveredHead) {
             cube(head, "straw_brim", 64, 96, -5.5f, -8.6f, -5.5f, 11, 1, 11);
             cube(head, "straw_crown", 64, 96, -4, -11, -4, 8, 2.5f, 8);
         }
         if (role == Role.FISHERMAN) {
-            for (var leg : new PartDefinition[] {rl, ll})
-                { cube(leg, "waders", 64, 32, -2.2f, 3, -2.4f, 4.4f, 8.5f, 4.8f); }
-            if (!helmeted) { cube(head, "fishing_cap", 64, 0, -4.4f, -8.7f, -4.4f, 8.8f, 1.8f, 8.8f); }
+            for (var leg : new PartDefinition[] {rl, ll}) {
+                cube(leg, "waders", 64, 32, -2.2f, 3, -2.4f, 4.4f, 8.5f, 4.8f);
+            }
+            if (!coveredHead) {
+                cube(head, "fishing_cap", 64, 0, -4.4f, -8.7f, -4.4f, 8.8f, 1.8f, 8.8f);
+            }
         }
         if (role == Role.SHEPHERD) {
             cube(body, "wool_collar", 64, 96, -4.6f, -.4f, -3.1f, 9.2f, 3, 6.2f);
@@ -291,18 +334,61 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                 cube(body, "arrow_feather_" + i, 104, 64, 2.2f + i * .7f, -1, 2.8f, 1.1f, 2, .7f);
             }
         }
-        if (role == Role.LEATHERWORKER)
-            { for (int side : new int[] {-1, 1})
-                { cube(body, "leather_tools_" + side, 64, 32, side * 3.5f - 1, 8, -4, 2, 3, 1.8f); } }
+        if (role == Role.LEATHERWORKER) {
+            for (int side : new int[] {-1, 1}) {
+                cube(body, "leather_tools_" + side, 64, 32, side * 3.5f - 1, 8, -4, 2, 3, 1.8f);
+            }
+        }
         if (role == Role.CARTOGRAPHER) {
             cube(body, "scroll_case", 64, 32, -4.2f, 4, 2.6f, 2.5f, 8, 2);
             cube(body, "map_roll", 104, 64, -3.8f, 2.8f, 2.9f, 1.7f, 2, 1.4f);
         }
         if (role == Role.CLERIC) {
             cube(body, "pendant", 96, 32, -.65f, 2, -3.4f, 1.3f, 2, .4f);
-            if (!helmeted) {
+            if (!coveredHead) {
                 cube(head, "hood_top", 64, 0, -4.4f, -8.7f, -4.4f, 8.8f, 1.2f, 8.8f);
                 cube(head, "hood_back", 96, 0, -4.3f, -7.7f, 3, 8.6f, 8, 1.6f);
+            }
+        }
+        if (role == Role.ARCHITECT) {
+            cube(body, "drawing_case", 96, 0, 3.3f, 2.5f, 2.5f, 2.2f, 7, 2.2f);
+            cube(body, "rolled_plan", 100, 64, -4.5f, 5, -3.7f, 2, 5, 1.5f);
+            cube(body, "tool_belt", 64, 32, -4.5f, 8.3f, -3.1f, 9, 1.4f, 6.2f);
+        }
+        if (desert) {
+            cube(body, "desert_shawl", 64, 96, -4.8f, -.7f, -3.1f, 9.6f, 2.8f, 6.2f);
+            cube(body, "sun_drape", 64, 96, -4.4f, 1.5f, 2.8f, 8.8f, 10, .7f);
+            if (!helmeted) {
+                cube(head, "headwrap_crown", 64, 96, -4.3f, -8.9f, -4.3f, 8.6f, 1.6f, 8.6f);
+                cube(head, "headwrap_band", 64, 0, -4.5f, -7.9f, -4.5f, 9, 1.3f, 9);
+                cube(head, "headwrap_back", 64, 96, -4.3f, -6.6f, 3.2f, 8.6f, 7.5f, 1.2f);
+                cube(head, "headwrap_tail", 64, 96, -4.5f, -6, -2, 1, 9, 5.5f);
+            }
+        }
+        if (winter) {
+            cube(
+                    body,
+                    "padded_coat",
+                    64,
+                    0,
+                    -width / 2 - .4f,
+                    -.3f,
+                    -2.8f,
+                    width + .8f,
+                    12.2f,
+                    5.8f);
+            cube(body, "wool_collar", 64, 96, -5, -1.3f, -3.3f, 10, 2.3f, 6.6f);
+            cube(body, "winter_cape", 96, 0, -4.7f, .5f, 3.15f, 9.4f, 13, .9f);
+            for (var limb : new PartDefinition[] {right, left}) {
+                float x = limb == right ? 1 - arm : -1;
+                cube(limb, "winter_sleeve", 64, 0, x - .4f, -2.3f, -2.4f, arm + .8f, 10.6f, 4.8f);
+                cube(limb, "wool_cuff", 64, 96, x - .6f, 6.5f, -2.6f, arm + 1.2f, 1.6f, 5.2f);
+            }
+            if (!helmeted) {
+                cube(head, "winter_hood_crown", 64, 0, -4.5f, -9, -4.4f, 9, 1.7f, 8.8f);
+                cube(head, "winter_hood_back", 64, 0, -4.5f, -7.3f, 3.2f, 9, 8.3f, 1.4f);
+                cube(head, "hood_fur_left", 64, 96, -4.6f, -7.5f, -3.7f, .9f, 7.2f, 7.5f);
+                cube(head, "hood_fur_right", 64, 96, 3.7f, -7.5f, -3.7f, .9f, 7.2f, 7.5f);
             }
         }
         return LayerDefinition.create(mesh, 128, 128);

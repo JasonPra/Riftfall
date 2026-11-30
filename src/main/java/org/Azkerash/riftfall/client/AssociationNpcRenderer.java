@@ -20,12 +20,6 @@ public final class AssociationNpcRenderer
 
     public AssociationNpcRenderer(EntityRendererProvider.Context context) {
         super(context, new AssociationNpcModel<>(AssociationNpc.Role.RECEPTIONIST, false), .45f);
-        for (var role : AssociationNpc.Role.values())
-            { for (boolean female : new boolean[] {false, true})
-                { for (boolean helmet : new boolean[] {false, true})
-                    { outfits.put(
-                            role + "/" + female + "/" + helmet,
-                            new AssociationNpcModel<>(role, female, helmet)); } } }
         addLayer(
                 new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(
                         this,
@@ -42,7 +36,14 @@ public final class AssociationNpcRenderer
             com.mojang.blaze3d.vertex.PoseStack stack,
             net.minecraft.client.renderer.MultiBufferSource buffers,
             int light) {
-        model = outfits.get(npc.role() + "/" + npc.appearance().female() + "/" + helmeted(npc));
+        var cut = RegionalWardrobe.cut(npc);
+        var key = npc.role() + "/" + npc.appearance().female() + "/" + helmeted(npc) + "/" + cut;
+        model =
+                outfits.computeIfAbsent(
+                        key,
+                        k ->
+                                new AssociationNpcModel<>(
+                                        npc.role(), npc.appearance().female(), helmeted(npc), cut));
         super.render(npc, yaw, partial, stack, buffers, light);
     }
 

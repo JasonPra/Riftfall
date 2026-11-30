@@ -6,11 +6,15 @@ All ordinary villagers migrate on load to `riftfall:village_resident`, retaining
 
 ## Appearance
 
-Profession-specific outfits have male and female geometry for Association staff and village residents: clerks/librarians, quartermasters, appraisers, guards, peasants, mages, smiths, alchemists, tailors, farmers, fishermen, shepherds, masons, fletchers, leatherworkers, cartographers, clerics and butchers. Village professions choose their clothing automatically.
+Profession-specific outfits have male and female geometry for Association staff and village residents: clerks/librarians, quartermasters, appraisers, guards, peasants, mages, smiths, alchemists, tailors, farmers, fishermen, shepherds, masons, fletchers, leatherworkers, cartographers, clerics butchers and architects. Village professions choose their clothing automatically.
 
 Garments have articulated model layers: collars, sleeves, turned cuffs, belted tunics, coat/skirt panels, boots and pouches. Role-specific pieces include a clerk's cap and mantle, a mage's robe and hat, an artisan's apron/tool pockets, alchemist's vials, tailor's measuring tape and appraiser's spectacles. Guards wear actual equipped chain/iron armor and carry a sword and shield. Clothing materials have folds, weave, seams, highlights and wear rather than flat color fills.
 
-Skin, eye and hair palettes vary independently and are saved or derived from the persistent UUID. Near-matching hair colors resolve to a contrasting palette. Equipped helmets select a model without outer hair, buns or clothing headwear in both vanilla and Epic Fight rendering. Cosmetic variation does not change combat statistics or job eligibility. Original material atlases can be regenerated with `python tools/generate_association_materials.py` (Pillow required).
+New residents and staff draw skin and eye palettes from regional population weights. Every skin tone and eye colour remains possible in every region; colder and sunnier regions have different average distributions, with a weaker bias for eye colour. These are worldbuilding probabilities, not appearance restrictions. Saved appearances remain stable when NPCs travel. Hair varies separately. Near-matching hair colors resolve to a contrasting palette. Equipped helmets select a model without outer hair, buns or clothing headwear in both vanilla and Epic Fight rendering. Cosmetic variation does not change combat statistics or job eligibility. Original material atlases can be regenerated with `python tools/generate_association_materials.py` (Pillow required).
+
+Clothing has four profession-preserving cuts: standard, arid sun coverage with head wraps, humid-region lighter clothing, and insulated winter layers. Village culture and staff home biomes select regional styles; Tempest Almanac’s actual season selects winter layers in suitable climates. The optional season integration also follows Tempest’s Serene Seasons bridge when available. Equipment helmets suppress hair and cloth headwear. Male/female, role, helmet and regional combinations produce 304 Epic Fight mesh variants.
+
+Architects work from a builder’s hut and its physical supply chest. They place blocks incrementally, consume materials and tool durability, pause when supplies run out, and save project progress. Missing Associations take priority over jails. This is a construction foundation, not a complete autonomous production chain.
 
 ## Epic Fight
 

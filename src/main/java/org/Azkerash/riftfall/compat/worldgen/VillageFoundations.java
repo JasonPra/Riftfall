@@ -34,7 +34,7 @@ public final class VillageFoundations {
     }
 
     private static boolean building(ResourceLocation id) {
-        return org.Azkerash.riftfall.compat.settlement.VillageAssociations.isHall(id)
+        return org.Azkerash.riftfall.compat.settlement.CivicPlots.civic(id)
                 || id.getNamespace().equals("minecraft")
                         && id.getPath().startsWith("village/")
                         && (id.getPath().contains("/houses/")
@@ -147,6 +147,80 @@ public final class VillageFoundations {
                 below.move(Direction.DOWN);
                 if (chunk.isInside(below)) {
                     level.setBlock(below, fill, 2);
+                }
+            }
+        }
+    }
+
+    /**
+     * Feather shallow gaps beside the foundation into small terraces; never bury a neighboring
+     * building.
+     */
+    public static void approaches(
+            StructurePoolElement element,
+            StructureTemplateManager manager,
+            WorldGenLevel level,
+            BlockPos origin,
+            Rotation rotation,
+            BoundingBox clip) {
+        if (!building(element)) {
+            return;
+        }
+        var occupied = new HashMap<Long, BlockPos>();
+        for (var info : floor(template(element, manager))) {
+            var p =
+                    StructureTemplate.transform(info.pos(), Mirror.NONE, rotation, BlockPos.ZERO)
+                            .offset(origin);
+            occupied.put(ChunkPos.asLong(p.getX(), p.getZ()), p);
+        }
+        var targets = new HashMap<Long, BlockPos>();
+        for (var edge : occupied.values()) {
+            for (var direction : Direction.Plane.HORIZONTAL) {
+                if (occupied.containsKey(
+                        ChunkPos.asLong(
+                                edge.getX() + direction.getStepX(),
+                                edge.getZ() + direction.getStepZ()))) {
+                    continue;
+                }
+                for (int distance = 1; distance <= 3; distance++) {
+                    var p = edge.relative(direction, distance).below(Math.max(0, distance - 1));
+                    long key = ChunkPos.asLong(p.getX(), p.getZ());
+                    if (!occupied.containsKey(key)) {
+                        targets.merge(key, p, (a, b) -> a.getY() > b.getY() ? a : b);
+                    }
+                }
+            }
+        }
+        for (var p : targets.values()) {
+            if (!clip.isInside(p)
+                    || !VillageRoads.natural(level.getBlockState(p))
+                    || !VillageRoads.natural(level.getBlockState(p.above()))
+                    || !VillageRoads.natural(level.getBlockState(p.above(2)))) {
+                continue;
+            }
+            var ground = p;
+            int depth = 0;
+            while (depth <= 6 && replaceable(level.getBlockState(ground))) {
+                ground = ground.below();
+                depth++;
+            }
+            if (depth == 0 || depth > 6 || !level.getFluidState(ground).isEmpty()) {
+                continue;
+            }
+            for (int d = 0; d < depth; d++) {
+                var fill = p.below(d);
+                if (clip.isInside(fill)) {
+                    level.setBlock(
+                            fill,
+                            d == 0
+                                    ? Blocks.GRASS_BLOCK.defaultBlockState()
+                                    : Blocks.DIRT.defaultBlockState(),
+                            2);
+                }
+            }
+            for (int y = 1; y <= 2; y++) {
+                if (clip.isInside(p.above(y)) && level.getBlockState(p.above(y)).canBeReplaced()) {
+                    level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
                 }
             }
         }
