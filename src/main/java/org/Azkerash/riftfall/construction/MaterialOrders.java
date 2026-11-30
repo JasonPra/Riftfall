@@ -369,10 +369,18 @@ public final class MaterialOrders {
             }
         }
         var r = ArchitectProjects.record(npc);
-        QuestChains.contribute(
-                r.getCompound("Quest"), actor.id(), actor.kind(), transfer.get().effort());
-        if (actor.kind() == QuestClaims.Kind.NPC && actor.entity() instanceof Mob supplier) {
-            ContributionPayments.employee(supplier, r);
+        if (actor.creditMaterials())
+            QuestChains.contribute(
+                    r.getCompound("Quest"),
+                    actor.materialContributor(),
+                    actor.kind(),
+                    transfer.get().effort());
+        if (actor.kind() == QuestClaims.Kind.NPC && actor.creditMaterials()) {
+            ContributionPayments.employee(
+                    (net.minecraft.server.level.ServerLevel) npc.level(),
+                    npc.getPersistentData().getLong("BuilderVillage"),
+                    actor.materialContributor(),
+                    r);
         }
         if (actor.kind() == QuestClaims.Kind.PLAYER
                 && ConstructionSites.paused(ConstructionSites.root(npc), r))
@@ -440,10 +448,18 @@ public final class MaterialOrders {
                                                 : 0));
         if (transfer.isEmpty() || !transfer.get().commit()) return false;
         order.putBoolean("Done", true);
-        QuestChains.contribute(
-                record.getCompound("Quest"), actor.id(), actor.kind(), transfer.get().effort());
-        if (actor.kind() == QuestClaims.Kind.NPC && actor.entity() instanceof Mob supplier)
-            ContributionPayments.employee(supplier, record);
+        if (actor.creditMaterials())
+            QuestChains.contribute(
+                    record.getCompound("Quest"),
+                    actor.materialContributor(),
+                    actor.kind(),
+                    transfer.get().effort());
+        if (actor.kind() == QuestClaims.Kind.NPC && actor.creditMaterials())
+            ContributionPayments.employee(
+                    level,
+                    actor.entity().getPersistentData().getLong("WorkerVillage"),
+                    actor.materialContributor(),
+                    record);
         if (actor.kind() == QuestClaims.Kind.PLAYER && ConstructionSites.paused(root, record))
             ContributionPayments.book(level, root, record, issuer, true);
         if (actor.entity() instanceof ServerPlayer player) {

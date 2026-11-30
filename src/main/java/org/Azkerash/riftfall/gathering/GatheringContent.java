@@ -93,6 +93,38 @@ public final class GatheringContent {
                                     ImmutableSet.of(),
                                     SoundEvents.VILLAGER_WORK_TOOLSMITH));
 
+    public static final Supplier<Block> COURIER =
+            BLOCKS.register(
+                    "courier_dispatch_desk",
+                    () ->
+                            new WorkerWorkbench(
+                                    net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                                            .ofFullCopy(Blocks.CARTOGRAPHY_TABLE),
+                                    "courier"));
+    public static final ResourceKey<PoiType> COURIER_SITE =
+            ResourceKey.create(
+                    Registries.POINT_OF_INTEREST_TYPE, ResourceLocation.parse("riftfall:courier"));
+    static final Supplier<PoiType> COURIER_POI =
+            POIS.register(
+                    "courier",
+                    () ->
+                            new PoiType(
+                                    ImmutableSet.copyOf(
+                                            COURIER.get().getStateDefinition().getPossibleStates()),
+                                    1,
+                                    1));
+    public static final Supplier<VillagerProfession> COURIER_JOB =
+            JOBS.register(
+                    "courier",
+                    () ->
+                            new VillagerProfession(
+                                    "riftfall.courier",
+                                    h -> h.is(COURIER_SITE),
+                                    h -> h.is(COURIER_SITE),
+                                    ImmutableSet.of(),
+                                    ImmutableSet.of(),
+                                    SoundEvents.VILLAGER_WORK_CARTOGRAPHER));
+
     public static final Supplier<Block> SIEVE =
             BLOCKS.register(
                     "gravel_sieve",
@@ -103,6 +135,7 @@ public final class GatheringContent {
                                             .noOcclusion()));
 
     static {
+        ITEMS.registerSimpleBlockItem("courier_dispatch_desk", COURIER);
         ITEMS.registerSimpleBlockItem("gravel_sieve", SIEVE);
         ITEMS.registerSimpleBlockItem("forester_workbench", FORESTER);
         ITEMS.registerSimpleBlockItem("miners_bench", MINER);
@@ -110,6 +143,7 @@ public final class GatheringContent {
     }
 
     public static void register(net.neoforged.bus.api.IEventBus bus) {
+        WarehouseService.register();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         POIS.register(bus);

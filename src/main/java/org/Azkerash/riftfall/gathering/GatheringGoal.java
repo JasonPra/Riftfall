@@ -31,6 +31,7 @@ public final class GatheringGoal extends Goal {
 
     public static boolean profession(VillageResident n) {
         return n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get()
+                || WarehouseService.courier(n)
                 || MiningGoal.profession(n)
                 || MasonryGoal.profession(n)
                 || QuarryStaff.employed(n);

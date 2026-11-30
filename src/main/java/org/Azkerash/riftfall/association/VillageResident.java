@@ -36,6 +36,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                         .getKey(getVillagerData().getProfession())
                         .getPath();
         return switch (id) {
+            case "courier" -> AssociationNpc.Role.COURIER;
             case "forester" -> AssociationNpc.Role.FLETCHER;
             case "architect" -> AssociationNpc.Role.ARCHITECT;
             case "alchemist", "apothecary" -> AssociationNpc.Role.ALCHEMIST;

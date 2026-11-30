@@ -188,7 +188,7 @@ public class DeliveryVerification {
         // Source descriptors are restored per actor before its workplace is checked in tick.
         System.out.println(
                 "DELIVERY_LAYOUT prepared=true stocks=true exclusivePlayerClaim=true"
-                    + " finiteTreasury=true");
+                        + " finiteTreasury=true");
     }
 
     @SubscribeEvent
@@ -230,7 +230,7 @@ public class DeliveryVerification {
             two.setNoAi(false);
             System.out.println(
                     "DELIVERY_SETUP passed=true supportedWorkers=true routes=true"
-                        + " noRemoteHandIn=true exclusiveClaims=true");
+                            + " noRemoteHandIn=true exclusiveClaims=true");
         }
         int glass =
                 FluidCollectionGoal.count(source1, Items.GLASS)
@@ -290,21 +290,22 @@ public class DeliveryVerification {
             }
             paidReserve = town.getLong("Reserve");
             orderC = need(c, Items.GLASS, 8);
-            var target = destC.getBlockPos();
-            for (int x = -1; x <= 1; x++)
-                for (int z = -1; z <= 1; z++)
-                    for (int y = 0; y <= 3; y++)
-                        if (x != 0 || z != 0)
-                            l.setBlock(
-                                    target.offset(x, y, z),
-                                    Blocks.STONE_BRICKS.defaultBlockState(),
-                                    3);
             stage = 1;
         }
         if (stage == 1)
             for (var n : List.of(one, two))
                 if (n.getPersistentData().getBoolean("DeliveryPicked")
                         && FluidCollectionGoal.count(new DeliveryCargo(n), Items.GLASS) == 8) {
+                    var target = destC.getBlockPos();
+                    for (int x = -1; x <= 1; x++)
+                        for (int z = -1; z <= 1; z++)
+                            for (int y = 0; y <= 3; y++)
+                                if (x != 0 || z != 0)
+                                    l.setBlock(
+                                            target.offset(x, y, z),
+                                            Blocks.STONE_BRICKS.defaultBlockState(),
+                                            3);
+
                     recoveryCarrier = n;
                     (n == one ? two : one).setNoAi(true);
                     stage = 2;
@@ -326,7 +327,7 @@ public class DeliveryVerification {
                     "Failed trip did not restore goods");
             System.out.println(
                     "DELIVERY_RECOVERY_RESULT passed=true noThroughWallHandIn=true"
-                        + " timedRelease=true goodsReturned=true noPayForFailure=true");
+                            + " timedRelease=true goodsReturned=true noPayForFailure=true");
             e.getServer().halt(false);
             return;
         }

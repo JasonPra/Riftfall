@@ -329,7 +329,7 @@
   "gui.riftfall.ledger.closed": "This order is complete, released or no longer assigned to you. The ledger cannot be handed in again.",
   "gui.riftfall.ledger.return": "Stand beside the issuer or designated stockroom. Storage must have room for the complete order.",
   "gui.riftfall.ledger.exact": "Hand-in consumes only the supplies listed here. Replacement orders take one usable mining or digging tool.",
-  "entity.riftfall.association_npc.ranger": "Crossbow Guard",
+  "entity.riftfall.association_npc.ranger": "Ranger",
   "message.riftfall.village_damage": "You are responsible for damage to %s blocks of village property. The town watch has been alerted.",
   "faction.riftfall.standing.unwelcome": "Unwelcome",
   "faction.riftfall.standing.hostile": "Hostile",
@@ -348,7 +348,7 @@
   "entity.minecraft.villager.riftfall.forester": "Forester",
   "quest.riftfall.prepare_woodland": "Prepare Woodland: clear a 3×3 parcel with level soil",
   "quest.riftfall.worker_supply": "Forester Supply Order",
-  "worker.riftfall.status.workplace": "Waiting for my completed workplace and its intact stockroom.",
+  "worker.riftfall.status.workplace": "A completed workplace is needed before work can begin.",
   "worker.riftfall.status.stockroom": "My stockroom is unavailable.",
   "worker.riftfall.status.axe": "I need a replacement axe.",
   "worker.riftfall.status.sapling": "I need a sapling before felling and replanting this tree.",
@@ -395,5 +395,14 @@
   "worker.riftfall.status.masonry_materials": "Waiting for materials for the stone and glass orders.",
   "message.riftfall.mason_supplies": "Sneak-use a mason to ask about supply work.",
   "block.riftfall.gravel_sieve": "Gravel Sieve",
-  "entity.riftfall.sieve_assistant": "Sieve Assistant"
+  "entity.riftfall.sieve_assistant": "Sieve Assistant",
+  "entity.riftfall.association_npc.courier": "Courier",
+  "block.riftfall.courier_dispatch_desk": "Courier Dispatch Desk",
+  "entity.minecraft.villager.riftfall.courier": "Courier",
+  "entity.riftfall.courier": "Courier",
+  "worker.riftfall.status.dispatch_wait": "Waiting for a delivery request.",
+  "worker.riftfall.status.delivering": "Carrying a delivery.",
+  "worker.riftfall.status.delivery_wait": "Waiting for room at the destination.",
+  "worker.riftfall.status.delivery_return_storage": "Waiting for source storage to be restored.",
+  "worker.riftfall.status.off_shift": "Resting until the next workday."
 }

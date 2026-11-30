@@ -235,7 +235,10 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                 cube(body, "measuring_tape", 104, 64, -2, .3f, -3.45f, 1, 8, .35f);
             }
         }
-        if (role == Role.QUARTERMASTER || role == Role.GUARD || role == Role.RANGER) {
+        if (role == Role.QUARTERMASTER
+                || role == Role.GUARD
+                || role == Role.RANGER
+                || role == Role.COURIER) {
             for (int side : new int[] {-1, 1}) {
                 cube(
                         body,
@@ -255,6 +258,10 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                             .texOffs(64, 32)
                             .addBox(-.55f, 0, -3.15f, 1.1f, 11, .45f),
                     PartPose.rotation(0, 0, .35f));
+        }
+        if (role == Role.COURIER) {
+            cube(body, "messenger_satchel", 64, 32, -4.7f, 6, 1.6f, 4, 4.5f, 2.5f);
+            cube(body, "satchel_flap", 96, 32, -4.85f, 5.8f, 3.5f, 4.3f, 1.8f, .7f);
         }
         if (role == Role.RECEPTIONIST
                 || role == Role.APPRAISER

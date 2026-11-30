@@ -99,6 +99,20 @@ public final class NpcAccounts {
                                     - paid);
     }
 
+    /** Queue a supplier's earned credit without minting funds while its chunk is unloaded. */
+    public static void credit(ServerLevel level, long village, java.util.UUID id, long amount) {
+        if (amount <= 0) return;
+        if (level.getEntity(id) instanceof Mob mob) {
+            if (mob.isAlive()) contribution(mob, amount);
+            return;
+        }
+        var root = VillageConstructionData.get(level).village(village);
+        var pending = root.getCompound("EmployeeCredits");
+        pending.putLong(id.toString(), pending.getLong(id.toString()) + amount);
+        root.put("EmployeeCredits", pending);
+        VillageConstructionData.get(level).setDirty();
+    }
+
     public static void worked(Mob npc) {
         npc.getPersistentData().putLong("AssociationWorkDay", npc.level().getGameTime() / 24000);
     }
@@ -118,6 +132,16 @@ public final class NpcAccounts {
             return;
         }
         var tag = npc.getPersistentData();
+        var currentTown = town(npc);
+        if (currentTown != null) {
+            var pending = currentTown.getCompound("EmployeeCredits");
+            long credit = pending.getLong(npc.getStringUUID());
+            if (credit > 0) {
+                pending.remove(npc.getStringUUID());
+                contribution(npc, credit);
+                VillageConstructionData.get((ServerLevel) npc.level()).setDirty();
+            }
+        }
         long owed = tag.getLong("AssociationWorkOwed");
         if (owed > 0) tag.putLong("AssociationWorkOwed", owed - pay(npc, owed));
         long day = npc.level().getGameTime() / 24000;

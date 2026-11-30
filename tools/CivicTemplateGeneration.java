@@ -32,6 +32,8 @@ public final class CivicTemplateGeneration {
                     continue;
                 if (Boolean.getBoolean("riftfall.masonTemplates") && kind != CivicPlots.Kind.MASON)
                     continue;
+                if (Boolean.getBoolean("riftfall.warehouseTemplates")
+                        && kind != CivicPlots.Kind.WAREHOUSE) continue;
                 var layout = new LinkedHashMap<BlockPos, BlockState>();
                 BlockPos base;
                 int width, height, depth;
@@ -56,6 +58,12 @@ public final class CivicTemplateGeneration {
                     for (int z = 21; z <= 30; z++)
                         for (int x = 11; x <= 13; x++)
                             layout.put(new BlockPos(x, 0, z), Blocks.DIRT_PATH.defaultBlockState());
+                } else if (kind == CivicPlots.Kind.WAREHOUSE) {
+                    base = new BlockPos(12, 1, 10);
+                    width = 25;
+                    height = 13;
+                    depth = 25;
+                    Warehouse.plan(layout::put, base);
                 } else if (kind == CivicPlots.Kind.JAIL) {
                     base = new BlockPos(10, 1, 12);
                     width = 21;
@@ -116,6 +124,9 @@ public final class CivicTemplateGeneration {
                         } else if (kind == CivicPlots.Kind.FORESTER) {
                             line1 = "FORESTER";
                             line2 = "WOODLAND & SUPPLIES";
+                        } else if (kind == CivicPlots.Kind.WAREHOUSE) {
+                            line1 = "WAREHOUSE";
+                            line2 = pos.getX() < 10 ? "RECEIVING" : "DISPATCH & STORES";
                         } else if (kind == CivicPlots.Kind.MASON) {
                             line1 = "MASON";
                             line2 = "CUTTING & QUARRY";

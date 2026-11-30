@@ -66,6 +66,28 @@ final class WorkerLogistics {
                 return false;
             }
         }
+        for (var point : accessPoints(npc, p, range)) {
+            var path = npc.getNavigation().createPath(point, 0);
+            if (path != null && path.canReach()) {
+                npc.getNavigation().moveTo(path, 1);
+                return false;
+            }
+        }
+        pause(npc, "path_blocked");
+        return false;
+    }
+
+    static boolean reachable(VillageResident npc, BlockPos p) {
+        if (npc.distanceToSqr(Vec3.atCenterOf(p)) <= 9 && visible(npc, p)) return true;
+        for (var point : accessPoints(npc, p, 3)) {
+            var path = npc.getNavigation().createPath(point, 0);
+            if (path != null && path.canReach()) return true;
+        }
+        return false;
+    }
+
+    private static java.util.List<BlockPos> accessPoints(
+            VillageResident npc, BlockPos p, double range) {
         var candidates = new java.util.ArrayList<BlockPos>();
         for (var q : BlockPos.betweenClosed(p.offset(-2, -1, -2), p.offset(2, 2, 2))) {
             var point = q.immutable();
@@ -96,15 +118,7 @@ final class WorkerLogistics {
         candidates.sort(
                 java.util.Comparator.comparingDouble(
                         q -> npc.distanceToSqr(Vec3.atBottomCenterOf(q))));
-        for (var point : candidates) {
-            var path = npc.getNavigation().createPath(point, 0);
-            if (path != null && path.canReach()) {
-                npc.getNavigation().moveTo(path, 1);
-                return false;
-            }
-        }
-        pause(npc, "path_blocked");
-        return false;
+        return candidates;
     }
 
     static boolean carrying(WorkerCargo cargo) {

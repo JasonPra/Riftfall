@@ -7,6 +7,7 @@ import math,json
 ROOT=Path(__file__).resolve().parents[1]/'src/main/resources/assets/riftfall'
 OUT=ROOT/'textures/entity/association';OUT.mkdir(parents=True,exist_ok=True)
 PALETTES={
+'courier':((62,91,97),(136,99,57)),
 'receptionist':((46,64,91),(104,55,50)),
 'quartermaster':((67,76,57),(101,83,52)),
 'appraiser':((87,62,88),(142,110,62)),
@@ -76,6 +77,7 @@ for role,(cloth,trim) in PALETTES.items():
   for y in range(65,95,3):d.line((104,y,108 if y%2 else 111,y),fill=(96,79,58))
  im.save(OUT/(role+'.png'))
 lang=ROOT/'lang/en_us.json';data=json.loads(lang.read_text())
-for role in PALETTES:data['entity.riftfall.association_npc.'+role]={'receptionist':'Association Clerk','quartermaster':'Association Quartermaster','appraiser':'Association Appraiser','guard':'Association Guard','peasant':'Peasant','mage':'Association Mage','blacksmith':'Blacksmith','alchemist':'Alchemist','tailor':'Tailor'}.get(role,role.replace('_',' ').title())
+for role in PALETTES:data['entity.riftfall.association_npc.'+role]={'courier':'Courier',
+'receptionist':'Association Clerk','quartermaster':'Association Quartermaster','appraiser':'Association Appraiser','guard':'Association Guard','peasant':'Peasant','mage':'Association Mage','blacksmith':'Blacksmith','alchemist':'Alchemist','tailor':'Tailor'}.get(role,role.replace('_',' ').title())
 lang.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
 print('Authored profession-specific shaded outfits and one skin/hair material mask.')

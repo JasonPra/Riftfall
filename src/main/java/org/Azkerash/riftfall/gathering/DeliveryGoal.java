@@ -43,7 +43,9 @@ public final class DeliveryGoal extends Goal {
     }
 
     private static boolean producer(VillageResident n) {
-        return MiningGoal.profession(n)
+        return n.getVillagerData().getProfession()
+                        == net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN
+                || MiningGoal.profession(n)
                 || MasonryGoal.profession(n)
                 || n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get();
     }
@@ -55,17 +57,28 @@ public final class DeliveryGoal extends Goal {
         if (d.contains("DeliveryOrder")) {
             if (!d.getString("DeliveryDimension").equals(level.dimension().location().toString()))
                 return null;
+            if (d.hasUUID("DeliveryStockOwner")) {
+                var pos = BlockPos.of(d.getLong("DeliveryStock"));
+                return level.hasChunkAt(pos)
+                                && level.getBlockEntity(pos) instanceof StockChest chest
+                                && d.getUUID("DeliveryStockOwner").equals(chest.owner())
+                        ? chest
+                        : null;
+            }
             if (stock != null) return stock;
-            var p = BlockPos.of(d.getLong("DeliveryStock"));
-            return level.hasChunkAt(p)
-                            && level.getBlockEntity(p) instanceof StockChest c
-                            && npc.getUUID().equals(c.owner())
-                    ? c
+            var pos = BlockPos.of(d.getLong("DeliveryStock"));
+            return level.hasChunkAt(pos)
+                            && level.getBlockEntity(pos) instanceof StockChest chest
+                            && npc.getUUID().equals(chest.owner())
+                    ? chest
                     : null;
         }
         if (!producer(npc)) return null;
         var job = npc.getBrain().getMemory(MemoryModuleType.JOB_SITE);
         if (job.isEmpty() || job.get().dimension() != level.dimension()) return null;
+        if (npc.getVillagerData().getProfession()
+                == net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN)
+            return FishingWorkplace.bounds(npc) == null ? null : stock;
         return ProductionWorkplaces.stock(
                 npc,
                 job.get().pos(),
@@ -89,43 +102,109 @@ public final class DeliveryGoal extends Goal {
         if (npc.getPersistentData().contains("DeliveryOrder") || carrying(new DeliveryCargo(npc)))
             return true;
         next = npc.level().getGameTime() + 100;
-        if (npc.level().getDayTime() % 24000 >= 12000) return false;
-        var stock = source();
-        if (stock == null) return false;
+        if (npc.level().getDayTime() % 24000 >= 12000) {
+            if (WarehouseService.courier(npc))
+                npc.getPersistentData().putString("GatherStatus", "off_shift");
+            return false;
+        }
+        boolean courier = WarehouseService.courier(npc);
+        var stock = courier ? null : source();
+        if (courier ? WarehouseService.workplace(npc) == null : stock == null) {
+            if (courier) npc.getPersistentData().putString("GatherStatus", "workplace");
+            return false;
+        }
+        if (courier) npc.getPersistentData().putString("GatherStatus", "dispatch_wait");
         var actor = actor();
-        var offers =
-                QuestProviders.supplies(actor, npc.getPersistentData().getLong("WorkerVillage"));
+        long village = npc.getPersistentData().getLong("WorkerVillage");
+        var offers = QuestProviders.supplies(actor, village);
         offers.sort(
-                Comparator.comparingDouble(
-                        o ->
-                                npc.distanceToSqr(
-                                        net.minecraft.world.phys.Vec3.atCenterOf(
-                                                o.destination()))));
-        for (var offer : offers) {
-            if (offer.destination().equals(stock.getBlockPos())
-                    || npc.distanceToSqr(
-                                    net.minecraft.world.phys.Vec3.atCenterOf(offer.destination()))
-                            > 128 * 128
-                    || !DeliveryRouting.fallbackAllowed(npc, offer)) continue;
-            // Only fully stocked, whole material orders fitting the real pack can be reserved.
-            if (offer.requirements().isEmpty()
-                    || offer.requirements().stream()
-                            .anyMatch(r -> !(r instanceof QuestRequirement.ItemsOf))) continue;
-            if (QuestHandIns.plan(
-                            offer.requirements(),
-                            stock,
-                            actor.inventory(),
-                            new net.minecraft.nbt.CompoundTag(),
-                            s -> 0)
-                    .isEmpty()) continue;
-            if (!offer.reserve().getAsBoolean()) continue;
-            var data = npc.getPersistentData();
-            data.put("DeliveryOrder", offer.locator().copy());
-            data.putLong("DeliveryStock", stock.getBlockPos().asLong());
-            data.putString("DeliveryDimension", npc.level().dimension().location().toString());
-            data.putLong("DeliverySince", npc.level().getGameTime());
-            data.putBoolean("DeliveryPicked", false);
-            return true;
+                Comparator.<QuestProviders.SupplyOffer>comparingInt(
+                                o ->
+                                        o.locator()
+                                                        .getString("Provider")
+                                                        .equals(WarehouseTransfers.ID.toString())
+                                                ? (o.locator()
+                                                                .getString("TransferKind")
+                                                                .equals("RESTOCK")
+                                                        ? 3
+                                                        : 4)
+                                                : o.requirements().stream()
+                                                                .anyMatch(
+                                                                        r ->
+                                                                                r
+                                                                                                instanceof
+                                                                                                QuestRequirement
+                                                                                                        .Equipment
+                                                                                        || r
+                                                                                                instanceof
+                                                                                                QuestRequirement
+                                                                                                        .Tool)
+                                                        ? 0
+                                                        : o.locator()
+                                                                        .getString("Provider")
+                                                                        .equals(
+                                                                                WorkerRequests.ID
+                                                                                        .toString())
+                                                                ? 1
+                                                                : 2)
+                        .thenComparingDouble(
+                                o ->
+                                        npc.distanceToSqr(
+                                                net.minecraft.world.phys.Vec3.atCenterOf(
+                                                        o.destination()))));
+        boolean wasWorking = GatheringGoal.working(npc);
+        WorkerLogistics.shift(npc, true);
+        try {
+            for (var offer : offers) {
+                if (npc.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(offer.destination()))
+                                > 128 * 128
+                        || !courier && !DeliveryRouting.fallbackAllowed(npc, offer)) continue;
+                if (offer.requirements().isEmpty()
+                        || offer.requirements().stream()
+                                .anyMatch(
+                                        r ->
+                                                r instanceof QuestRequirement.Counter
+                                                        || r instanceof QuestRequirement.Durability
+                                                        || !courier
+                                                                && !(r
+                                                                        instanceof
+                                                                        QuestRequirement.ItemsOf)))
+                    continue;
+                var choices = new ArrayList<StockChest>();
+                if (courier) choices.addAll(WarehouseService.sources(npc, offer));
+                else {
+                    choices.add(stock);
+                    var h = WarehouseService.house((ServerLevel) npc.level(), village);
+                    if (h != null) choices.addAll(h.bins());
+                }
+                if (!WorkerLogistics.reachable(npc, offer.destination())) continue;
+                for (var from : choices) {
+                    if (from.owner() == null
+                            || from.getBlockPos().equals(offer.destination())
+                            || offer.locator().contains("Source")
+                                    && offer.locator().getLong("Source")
+                                            != from.getBlockPos().asLong()
+                            || !HaulReservations.canReserve(npc, from, offer.requirements())
+                            || !WorkerLogistics.reachable(npc, from.getBlockPos())) continue;
+                    if (!offer.reserve().getAsBoolean()) break;
+                    if (!HaulReservations.reserve(npc, from, offer.requirements())) {
+                        var task = QuestProviders.resolve(actor, offer.locator());
+                        if (task != null) task.release(actor);
+                        continue;
+                    }
+                    var d = npc.getPersistentData();
+                    d.put("DeliveryOrder", offer.locator().copy());
+                    d.putLong("DeliveryStock", from.getBlockPos().asLong());
+                    d.putUUID("DeliveryStockOwner", from.owner());
+                    d.putString("DeliveryDimension", npc.level().dimension().location().toString());
+                    d.putLong("DeliverySince", npc.level().getGameTime());
+                    d.putBoolean("DeliveryPicked", false);
+                    d.putBoolean("DeliveryReserved", true);
+                    return true;
+                }
+            }
+        } finally {
+            if (!wasWorking) WorkerLogistics.shift(npc, false);
         }
         return false;
     }
@@ -160,9 +239,11 @@ public final class DeliveryGoal extends Goal {
         var task =
                 QuestProviders.resolve(actor, npc.getPersistentData().getCompound("DeliveryOrder"));
         if (task != null) task.release(actor);
+        HaulReservations.release(npc);
     }
 
     private void finish() {
+        HaulReservations.release(npc);
         var d = npc.getPersistentData();
         for (String k :
                 List.of(
@@ -171,8 +252,13 @@ public final class DeliveryGoal extends Goal {
                         "DeliveryReturning",
                         "DeliverySince",
                         "DeliveryStock",
-                        "DeliveryDimension")) d.remove(k);
+                        "DeliveryDimension",
+                        "DeliveryStockOwner",
+                        "DeliveryReserved",
+                        "QuestStockTransfer",
+                        "QuestMaterialOwner")) d.remove(k);
         next = npc.level().getGameTime() + 100;
+        if (WarehouseService.courier(npc)) d.putString("GatherStatus", "dispatch_wait");
     }
 
     @Override
@@ -217,13 +303,31 @@ public final class DeliveryGoal extends Goal {
                 return;
             }
             if (!WorkerLogistics.approach(npc, stock.getBlockPos(), 3)) return;
-            var transfer =
-                    QuestHandIns.plan(task.requirements(), stock, cargo, task.progress(), s -> 0);
-            if (transfer.isEmpty() || !transfer.get().commit()) {
+            boolean taken;
+            if (d.getBoolean("DeliveryReserved"))
+                taken = HaulReservations.pickup(npc, stock, cargo);
+            else {
+                var transfer =
+                        QuestHandIns.plan(
+                                task.requirements(), stock, cargo, task.progress(), v -> 0);
+                taken = transfer.isPresent() && transfer.get().commit();
+            }
+            if (!taken) {
                 release(npc);
                 finish();
                 return;
             }
+            boolean carriedForAnother =
+                    WarehouseService.courier(npc) || !npc.getUUID().equals(stock.owner());
+            d.putBoolean("QuestStockTransfer", carriedForAnother);
+            var root =
+                    VillageConstructionData.get((ServerLevel) npc.level())
+                            .village(d.getLong("WorkerVillage"));
+            if (carriedForAnother
+                    && stock.owner() != null
+                    && (!root.hasUUID("WarehouseOwner")
+                            || !root.getUUID("WarehouseOwner").equals(stock.owner())))
+                d.putUUID("QuestMaterialOwner", stock.owner());
             d.putBoolean("DeliveryPicked", true);
         }
         var target = task.destination();
@@ -235,6 +339,10 @@ public final class DeliveryGoal extends Goal {
         d.putString("GatherStatus", "delivering");
         if (!WorkerLogistics.approach(npc, target, 3)) return;
         if (task.canSubmit(actor) && task.submit(actor)) {
+            if (WarehouseService.courier(npc)) {
+                NpcAccounts.contribution(npc, 1);
+                npc.setVillagerXp(Math.max(1, npc.getVillagerXp()));
+            }
             finish();
             return;
         }

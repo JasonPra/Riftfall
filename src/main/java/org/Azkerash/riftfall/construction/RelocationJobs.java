@@ -614,6 +614,17 @@ public final class RelocationJobs {
                                         BlockPos.of(p.getLong("MaterialStore")), from, to, turn)
                                 .asLong());
         }
+        for (String group : List.of("HaulReservations", "WarehouseTransfers"))
+            for (String id : root.getCompound(group).getAllKeys()) {
+                var row = root.getCompound(group).getCompound(id);
+                for (String field : List.of("Source", "Destination"))
+                    if (row.contains(field) && old.isInside(BlockPos.of(row.getLong(field))))
+                        row.putLong(
+                                field,
+                                BlueprintGrid.transform(
+                                                BlockPos.of(row.getLong(field)), from, to, turn)
+                                        .asLong());
+            }
         for (var entity : level.getAllEntities())
             if (entity instanceof Mob npc)
                 for (String key :

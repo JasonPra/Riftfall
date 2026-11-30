@@ -297,10 +297,12 @@ public final class WorkerRequests implements QuestProviders.Provider {
                         site.remove("Parcel");
                         Worksites.get(level).setDirty();
                     }
-                    if (a.kind() == QuestClaims.Kind.NPC && a.entity() instanceof Mob supplier) {
+                    if (a.kind() == QuestClaims.Kind.NPC && a.creditMaterials()) {
                         long value = transfer.get().effort();
-                        org.Azkerash.riftfall.construction.NpcAccounts.contribution(
-                                supplier,
+                        org.Azkerash.riftfall.construction.NpcAccounts.credit(
+                                level,
+                                npc.getPersistentData().getLong("WorkerVillage"),
+                                a.materialContributor(),
                                 org.Azkerash.riftfall.construction.ContributionPayments
                                         .employeeTotal(value));
                     }

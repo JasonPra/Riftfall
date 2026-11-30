@@ -39,13 +39,25 @@ public final class ContributionPayments {
     }
 
     static void employee(Mob supplier, CompoundTag record) {
+        employee(
+                (ServerLevel) supplier.level(),
+                supplier.getPersistentData().getLong("WorkerVillage"),
+                supplier.getUUID(),
+                record);
+    }
+
+    static void employee(
+            ServerLevel level, long village, java.util.UUID supplier, CompoundTag record) {
         var q = record.getCompound("Quest");
-        long effort = q.getCompound("Members").getLong(supplier.getStringUUID());
+        long effort = q.getCompound("Members").getLong(supplier.toString());
         var booked = q.getCompound("EmployeeBooked");
-        long previous = booked.getLong(supplier.getStringUUID());
-        NpcAccounts.contribution(
-                supplier, Math.max(0, employeeTotal(effort) - employeeTotal(previous)));
-        booked.putLong(supplier.getStringUUID(), effort);
+        long previous = booked.getLong(supplier.toString());
+        NpcAccounts.credit(
+                level,
+                village,
+                supplier,
+                Math.max(0, employeeTotal(effort) - employeeTotal(previous)));
+        booked.putLong(supplier.toString(), effort);
         q.put("EmployeeBooked", booked);
     }
 

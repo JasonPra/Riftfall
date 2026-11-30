@@ -1,6 +1,6 @@
 # Physical NPC supply deliveries
 
-Completed production workplaces can supply unclaimed material orders through the same `QuestProviders` used by player ledgers. Construction and worker requests expose supply offers; claims remain authoritative on their existing saved orders. Player-held requests are excluded. A producer takes only goods from its own physical stockroom; this batch does not give workers access to other residents' private storage.
+Completed production workplaces can supply unclaimed material orders through the same `QuestProviders` used by player ledgers. Construction and worker requests expose supply offers; claims remain authoritative on their existing saved orders. Player-held requests are excluded. Ordinary fallback producers can use their own stockrooms and communal reserves; couriers can use authorized production stock and communal bins. Private merchant/player inventories remain outside courier permissions.
 
 A worker reserves a complete, stocked material order that fits a separate nine-slot delivery pack. The pack does not borrow the worker's equipped tool or a suspended production recipe's inputs. The worker visits its source, atomically takes the listed goods, walks to the destination stockroom, then submits through the existing provider. Only an actual nearby, unobstructed NPC hand-in is accepted. The issuer can be elsewhere. Full destination storage leaves goods carried; no inventory is credited remotely. A worker's completed designated premises are required before taking a new trip.
 
@@ -10,9 +10,9 @@ An interrupted trip and its actual pack persist on the NPC. After 2,400 game tic
 
 Successful NPC construction deliveries retain the existing cumulative contribution accounting and Association-funded payment. Worker supply deliveries use material-valued contribution pay from the finite Association reserve; player supply pay uses the player contribution valuation and the issuer's finite purse. Completing an order twice cannot transfer inventory or pay twice.
 
-## Courier handoff
+## Courier coverage
 
-`DeliveryRouting` exposes per-request preferred-carrier coverage. The warehouse/courier batch will register available courier coverage, including source permissions, route reachability and workload. Fallback workers take a request only when it lacks that coverage. Existing claimed trips finish without being duplicated. No courier profession or warehouse is installed by this delivery batch.
+The warehouse batch registers real per-request coverage with `DeliveryRouting`. Available couriers with a completed warehouse, reachable stock and capacity take priority. Workers remain fallback when that coverage is unavailable. Both roles now reserve exact source quantities before physical pickup. See [warehouse-design.md](warehouse-design.md) for ownership, stock balancing, material credit and transport pay.
 
 ## Native validation
 

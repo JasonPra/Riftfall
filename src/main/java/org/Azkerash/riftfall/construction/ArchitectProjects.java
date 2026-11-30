@@ -259,7 +259,10 @@ public final class ArchitectProjects {
 
         for (var workplace :
                 java.util.List.of(
-                        CivicPlots.Kind.FORESTER, CivicPlots.Kind.MINER, CivicPlots.Kind.MASON)) {
+                        CivicPlots.Kind.FORESTER,
+                        CivicPlots.Kind.MINER,
+                        CivicPlots.Kind.MASON,
+                        CivicPlots.Kind.WAREHOUSE)) {
             if (r.getCompound("WorkplaceRequests").getBoolean(workplace.path)
                     && !r.getCompound("Buildings").contains(workplace.path)
                     && !ConstructionSites.pending(npc, workplace.path)) {

@@ -37,7 +37,8 @@ public final class AssociationNpc extends PathfinderMob
         CLERIC,
         BUTCHER,
         ARCHITECT,
-        RANGER
+        RANGER,
+        COURIER
     }
 
     private static final EntityDataAccessor<Integer> ROLE =
