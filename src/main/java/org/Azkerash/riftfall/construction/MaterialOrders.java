@@ -75,6 +75,12 @@ public final class MaterialOrders {
         if (p.contains("Orders")) {
             WorkstationMoves.plan(npc, p);
             ensureToolOrder(npc, p);
+            if (!p.getBoolean("Approved")
+                    && r.contains("Quest")
+                    && ArchitectProjects.canBegin(npc)) {
+                p.putBoolean("Approved", true);
+                ArchitectProjects.dirty(npc);
+            }
             return;
         }
         p.putString("Id", UUID.randomUUID().toString());

@@ -24,9 +24,6 @@ public final class WorkstationMoves {
     }
 
     public static void plan(Mob builder, CompoundTag project) {
-        if (project.contains("WorkstationMoves")) {
-            return;
-        }
         var level = (ServerLevel) builder.level();
         for (var entry :
                 ArchitectConstruction.blocks(ArchitectProjects.template(builder, project))) {
@@ -34,21 +31,45 @@ public final class WorkstationMoves {
                 return;
             }
         }
-        var moves = new CompoundTag();
+        var moves = project.getCompound("WorkstationMoves");
         var used = new HashSet<BlockPos>();
+        var destinations = new HashSet<BlockPos>();
+        boolean changed = !project.contains("WorkstationMoves");
+        for (var entry :
+                ArchitectConstruction.blocks(ArchitectProjects.template(builder, project))) {
+            if (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(entry.state())
+                    .isPresent()) {
+                destinations.add(ArchitectProjects.position(project, entry.pos()));
+            }
+        }
+        for (String id : moves.getAllKeys()) {
+            var existing = moves.getCompound(id);
+            if (!existing.getBoolean("Lost")) {
+                used.add(BlockPos.of(existing.getLong("Source")));
+            }
+        }
         var owners = level.getEntitiesOfClass(Villager.class, builder.getBoundingBox().inflate(96));
-        if (builder instanceof Villager villager && !owners.contains(villager)) {
-            owners.add(villager);
+        if (builder instanceof Villager villager) {
+            owners.remove(villager);
+            owners.add(0, villager);
         }
         for (var entry :
                 ArchitectConstruction.blocks(ArchitectProjects.template(builder, project))) {
             var target = ArchitectProjects.position(project, entry.pos());
             var poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(entry.state());
-            if (poi.isEmpty() || ArchitectProjects.matches(builder, project, entry, target)) {
+            var existing = moves.getCompound(key(target));
+            if (poi.isEmpty()
+                    || (!existing.isEmpty() && !existing.getBoolean("Lost"))
+                    || ArchitectProjects.matches(builder, project, entry, target)) {
                 continue;
             }
             for (var owner : owners) {
                 var job = owner.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+                if (owner.getPersistentData().contains("BuilderVillage")
+                        && owner.getPersistentData().getLong("BuilderVillage")
+                                != builder.getPersistentData().getLong("BuilderVillage")) {
+                    continue;
+                }
                 if (owner.isBaby()
                         || job.isEmpty()
                         || job.get().dimension() != level.dimension()
@@ -57,7 +78,7 @@ public final class WorkstationMoves {
                     continue;
                 }
                 var source = job.get().pos();
-                if (source.equals(target)
+                if (destinations.contains(source)
                         || used.contains(source)
                         || !level.hasChunkAt(source)
                         || level.getBlockState(source).getBlock() != entry.state().getBlock()) {
@@ -72,13 +93,16 @@ public final class WorkstationMoves {
                         BuiltInRegistries.BLOCK.getKey(entry.state().getBlock()).toString());
                 moves.put(key(target), move);
                 used.add(source);
+                changed = true;
                 // Existing receipts lose only the unit now supplied by relocation.
                 discountOrder(project, entry.state().getBlock().asItem());
                 break;
             }
         }
-        project.put("WorkstationMoves", moves);
-        ArchitectProjects.dirty(builder);
+        if (changed) {
+            project.put("WorkstationMoves", moves);
+            ArchitectProjects.dirty(builder);
+        }
     }
 
     private static void discountOrder(CompoundTag project, Item item) {

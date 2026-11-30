@@ -154,6 +154,12 @@ public final class ArchitectConstruction {
         }
 
         @Override
+        public boolean requiresUpdateEveryTick() {
+            // The ten-tick work cadence must not be skipped by Mob's alternating goal ticks.
+            return true;
+        }
+
+        @Override
         public void tick() {
             if (npc.tickCount % 10 != 0 || npc.hurtTime > 0) {
                 return;

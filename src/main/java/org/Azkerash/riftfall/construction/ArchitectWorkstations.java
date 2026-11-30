@@ -6,21 +6,21 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 
-/** Validate uncommitted jobs even while our construction goal owns the villager brain. */
+/** Maintain workstation claims even while construction owns the villager brain. */
 public final class ArchitectWorkstations {
     public static void tick(Villager resident) {
         if (!(resident.level() instanceof ServerLevel level)
                 || resident.tickCount % 20 != 0
-                || resident.getVillagerData().getProfession() != ConstructionContent.ARCHITECT.get()
-                || resident.getVillagerXp() > 0) {
+                || resident.getVillagerData().getProfession()
+                        != ConstructionContent.ARCHITECT.get()) {
             return;
         }
         if (WorkstationMoves.holdProfession(resident)) {
             return;
         }
-        if (locked(resident)) {
+        boolean keepProfession = locked(resident);
+        if (keepProfession) {
             resident.setVillagerXp(Math.max(1, resident.getVillagerXp()));
-            return;
         }
         var brain = resident.getBrain();
         var job = brain.getMemory(MemoryModuleType.JOB_SITE);
@@ -40,6 +40,20 @@ public final class ArchitectWorkstations {
             }
             brain.eraseMemory(MemoryModuleType.JOB_SITE);
         }
+        // Vanilla may already have reserved this POI while our project owns the work AI.
+        // Adopt that ticket instead of trying to reserve it a second time.
+        var pending = brain.getMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+        if (pending.isPresent()
+                && pending.get().dimension() == level.dimension()
+                && level.hasChunkAt(pending.get().pos())
+                && level.getBlockState(pending.get().pos()).is(ConstructionContent.TABLE.get())) {
+            var path = resident.getNavigation().createPath(java.util.Set.of(pending.get().pos()), 1);
+            if (path != null && path.canReach()) {
+                brain.setMemory(MemoryModuleType.JOB_SITE, pending.get());
+                brain.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+                return;
+            }
+        }
         var replacement =
                 level.getPoiManager()
                         .take(
@@ -50,7 +64,9 @@ public final class ArchitectWorkstations {
                                                     .is(ConstructionContent.TABLE.get())) {
                                         return false;
                                     }
-                                    var path = resident.getNavigation().createPath(pos, 1);
+                                    var path =
+                                            resident.getNavigation()
+                                                    .createPath(java.util.Set.of(pos), 1);
                                     return path != null && path.canReach();
                                 },
                                 resident.blockPosition(),
@@ -58,7 +74,7 @@ public final class ArchitectWorkstations {
         if (replacement.isPresent()) {
             brain.setMemory(
                     MemoryModuleType.JOB_SITE, GlobalPos.of(level.dimension(), replacement.get()));
-        } else {
+        } else if (!keepProfession) {
             brain.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
             resident.setVillagerData(
                     resident.getVillagerData().setProfession(VillagerProfession.NONE));

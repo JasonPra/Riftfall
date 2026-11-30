@@ -33,4 +33,10 @@ public final class DraftingTable extends Block {
         return SHAPE;
     }
 
+    @Override
+    protected boolean isPathfindable(
+            BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        // The open legs are cosmetic space, not a corridor through the full-width tabletop.
+        return false;
+    }
 }
