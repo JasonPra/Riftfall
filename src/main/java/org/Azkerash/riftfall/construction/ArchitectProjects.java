@@ -47,7 +47,7 @@ public final class ArchitectProjects {
         VillageConstructionData.get((ServerLevel) npc.level()).setDirty();
     }
 
-    static StructureStart start(ServerLevel level, BlockPos pos) {
+    public static StructureStart start(ServerLevel level, BlockPos pos) {
         var direct = level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE);
         if (direct.isValid()) {
             return direct;

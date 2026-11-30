@@ -1,0 +1,26 @@
+# Village production: implementation batches
+
+## Order and dependencies
+
+1. Player-activated region loading: saved chunk borders, dynamic growth, ticking worksite annexes and last-player cleanup. A nation can use the same region API later.
+2. Construction scheduling: persistent jobs with independent progress, material escrow, scaffolding and contracts. Architects can pause and resume jobs, and each site admits at most two workers. An architect without a workshop must build their own workshop first; production dependencies outrank ordinary civic expansion.
+3. Worker premises: each production profession needs a completed, assigned designated structure and its storage. A workstation recruits the profession and requests that structure; it never authorizes production on its own. Architects alone can bootstrap construction without a completed workplace.
+4. Shared gathering and forestry: real tools, finite carried inventory, physical transport, stock targets, wages and recoverable path failures. A forestry hut and woodcutter come first.
+5. Miners and optional quarry production: underground ore mining supplies incidental cobblestone. A dedicated quarry yard uses an actual vanilla water/lava cobblestone generator, built from supplied materials and staffed by a tool-using worker. Do not request an automatic quarry when miners already meet stone demand.
+6. Mason production, demand and delivery: consume real stone through recipes, prioritize outstanding material shortages and fulfill only compatible unclaimed contracts. NPC and player reservations remain exclusive.
+
+## Forestry surveyors
+
+A forester places and owns a physical surveyor marker at a chunk centre. Its forestry radius is five chunks. Searches are incremental and operate only on loaded chunks. Registered worksite annexes can tick with an occupied village so production does not depend on standing beside each worker.
+
+If a construction footprint requires the marker's location, the architect submits a relocation request. The woodcutter retrieves and moves the actual marker; the architect does not move it. The worker looks for a suitable new chunk centre outside construction footprints. If none is available, a land-preparation quest identifies a parcel to clear and prepare with suitable grass/soil. The shared quest provider/claim/receipt system owns acceptance and completion; forestry owns the parcel validation and marker placement.
+
+Only validated natural trees inside the permitted woodland may be felled. Reserve a real sapling before cutting, consume actual tool durability, replant and move real drops to owned storage. Player construction and village structures must remain protected. Worksite movement must not duplicate the marker, carried goods or tree output.
+
+## Production prerequisites
+
+The designated structure is a real prerequisite, not a cosmetic association with a POI. Damage that removes required storage or the functional work area pauses production and creates repair demand. Constructing a workstation inside an unrelated house must not bypass this requirement. Carpenter/material processing and additional worker types can consume the same gathering, storage and job APIs later.
+
+## Verification
+
+Exercise actual server AI and physical inventories as well as pure policy tests: chunk activation, multiple players, disconnects, border changes, crop and entity ticking; job priority/preemption and crew caps; no production before workplace completion; tool wear, real drops, replanting, inventory limits and transport; surveyor relocation/failed-site requests; fluid-generator output and exclusive contract hand-ins. Temporary native verification classes must be removed from release jars.
