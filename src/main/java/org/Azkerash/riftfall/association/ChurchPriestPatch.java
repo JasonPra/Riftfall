@@ -20,6 +20,7 @@ public final class ChurchPriestPatch extends HumanoidMobPatch<ChurchPriest> {
     public void initAnimator(Animator animator) {
         super.initAnimator(animator);
         commonAggresiveMobAnimatorInit(animator);
+        NpcSprint.animations(animator);
         animator.addLivingAnimation(LivingMotions.SPELLCAST, Animations.EVOKER_CAST_SPELL);
         animator.addLivingAnimation(LivingMotions.DRINK, Animations.BIPED_DRINK);
     }
@@ -27,6 +28,8 @@ public final class ChurchPriestPatch extends HumanoidMobPatch<ChurchPriest> {
     @Override
     public void updateMotion(boolean inaction) {
         commonMobUpdateMotion(inaction);
+        if (NpcSprint.running(original, getEntityState().inaction()))
+            currentLivingMotion = LivingMotions.RUN;
         if (original.isAlive() && !state.inaction()) {
             if (original.isDrinkingPotion()) {
                 currentCompositeMotion = LivingMotions.DRINK;

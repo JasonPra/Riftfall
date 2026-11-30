@@ -4,6 +4,8 @@
 
 Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; the architect AI and existing contract adapters are not connected to that queue yet. The production professions, dedicated workplaces and movable forestry surveyors below are pending implementation, not released gameplay features.
 
+The guard/recruitment and shared sprint batch is documented in [village-guards.md](village-guards.md). Resource production remains separate from that combat batch.
+
 ## Order and dependencies
 
 1. Player-activated region loading: saved chunk borders, dynamic growth, ticking worksite annexes and last-player cleanup. A nation can use the same region API later.

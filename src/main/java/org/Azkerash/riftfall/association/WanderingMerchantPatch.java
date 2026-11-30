@@ -18,10 +18,13 @@ public final class WanderingMerchantPatch extends HumanoidMobPatch<WanderingMerc
     public void initAnimator(Animator animator) {
         super.initAnimator(animator);
         commonAggresiveMobAnimatorInit(animator);
+        NpcSprint.animations(animator);
     }
 
     @Override
     public void updateMotion(boolean inaction) {
         commonMobUpdateMotion(inaction);
+        if (NpcSprint.running(original, getEntityState().inaction()))
+            currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.RUN;
     }
 }

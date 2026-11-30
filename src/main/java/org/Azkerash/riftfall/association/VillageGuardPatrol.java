@@ -17,6 +17,7 @@ public final class VillageGuardPatrol extends Goal {
     public static void ensureRanged(AssociationNpc npc) {
         if (npc.level().isClientSide
                 || npc.role() != AssociationNpc.Role.GUARD
+                || npc.getPersistentData().contains("GuardPost")
                 || npc.tickCount % 200 != 0) {
             return;
         }
@@ -39,10 +40,23 @@ public final class VillageGuardPatrol extends Goal {
             return;
         }
         if (guards.stream()
+                        .filter(g -> !g.getPersistentData().contains("GuardPost"))
                         .min(java.util.Comparator.comparing(g -> g.getUUID().toString()))
                         .orElse(null)
                 == npc) {
             npc.setRole(AssociationNpc.Role.RANGER);
+            // Ambient role balancing must not leave the melee default loadout on a ranger.
+            if (org.Azkerash.riftfall.behavior.skills.MobSkillLoadout.equipped(
+                            npc, yesman.epicfight.skill.SkillSlots.DODGE)
+                    == yesman.epicfight.registry.entries.EpicFightSkills.STEP.get())
+                org.Azkerash.riftfall.behavior.skills.MobSkillLoadout.clear(
+                        npc, yesman.epicfight.skill.SkillSlots.DODGE);
+            if (org.Azkerash.riftfall.behavior.skills.MobSkillLoadout.equipped(
+                            npc, yesman.epicfight.skill.SkillSlots.IDENTITY)
+                    == org.Azkerash.riftfall.RiftfallSkills.BACKSTAB.get())
+                org.Azkerash.riftfall.behavior.skills.MobSkillLoadout.clear(
+                        npc, yesman.epicfight.skill.SkillSlots.IDENTITY);
+            npc.getPersistentData().remove("GuardSkillsGranted");
         }
     }
 

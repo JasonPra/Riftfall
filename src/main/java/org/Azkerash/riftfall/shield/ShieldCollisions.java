@@ -128,7 +128,12 @@ public final class ShieldCollisions {
                 || defender instanceof GoblinEntity goblin && goblin.isBurrowing()) {
             return null;
         }
-        if (defender.isBlocking()
+        if ((defender.isBlocking()
+                        || defender
+                                        instanceof
+                                        org.Azkerash.riftfall.association.AssociationNpc guard
+                                && org.Azkerash.riftfall.association.GuardSkills.canParry(guard)
+                                && org.Azkerash.riftfall.association.GuardSkills.blocking(guard))
                 && defender.isUsingItem()
                 && isShield(patch, defender.getUsedItemHand())) {
             return new Held(patch, defender.getUsedItemHand(), defender.getUseItem());

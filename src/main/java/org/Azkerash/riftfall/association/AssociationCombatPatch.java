@@ -15,15 +15,31 @@ public final class AssociationCombatPatch extends HumanoidMobPatch<AssociationNp
     public void initAnimator(Animator animator) {
         super.initAnimator(animator);
         commonAggresiveMobAnimatorInit(animator);
+        NpcSprint.animations(animator);
+        animator.addLivingAnimation(
+                yesman.epicfight.api.animation.LivingMotions.BLOCK,
+                yesman.epicfight.gameasset.Animations.BIPED_BLOCK);
     }
 
     @Override
     public void updateMotion(boolean considerInaction) {
         commonAggressiveMobUpdateMotion(considerInaction);
+        if (NpcSprint.running(original, getEntityState().inaction()))
+            currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.RUN;
+        if (GuardSkills.blocking(original) && !getEntityState().inaction())
+            currentCompositeMotion = yesman.epicfight.api.animation.LivingMotions.BLOCK;
+    }
+
+    @Override
+    public yesman.epicfight.api.utils.AttackResult tryHurt(
+            net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return GuardSkills.defend(this, source, super.tryHurt(source, amount));
     }
 
     @Override
     public void setAIAsInfantry(boolean ranged) {
-        if (original.role() == AssociationNpc.Role.GUARD) { super.setAIAsInfantry(ranged); }
+        if (original.role() == AssociationNpc.Role.GUARD) {
+            super.setAIAsInfantry(ranged);
+        }
     }
 }

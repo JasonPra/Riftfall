@@ -336,5 +336,11 @@
   "item.riftfall.quest_ledger": "Quest Ledger",
   "gui.riftfall.architect.renovation": "Renovation: %s",
   "gui.riftfall.architect.work_rewards": "Work / pay",
-  "block.riftfall.construction_scaffold": "Temporary Construction Scaffolding"
+  "block.riftfall.construction_scaffold": "Temporary Construction Scaffolding",
+  "block.riftfall.guard_post": "Guard Recruitment Post",
+  "container.riftfall.guard_armory": "Guard Post Armory",
+  "entity.minecraft.villager.riftfall.guard_recruit": "Guard Recruit",
+  "tooltip.riftfall.guard_post_place": "Recruit inside a completed Association hall or jailhouse.",
+  "tooltip.riftfall.guard_post_kit": "Stock armor, a weapon and shield; crossbow guards need arrows instead.",
+  "item.riftfall.guard_kite_shield": "Association Kite Shield"
 }

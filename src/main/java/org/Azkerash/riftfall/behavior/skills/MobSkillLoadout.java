@@ -24,6 +24,26 @@ public final class MobSkillLoadout {
     private static final String DATA = "RiftfallMobSkills", COOLDOWNS = "RiftfallMobSkillCooldowns";
     private static final Map<ResourceLocation, MobActiveSkill> ADAPTERS = new ConcurrentHashMap<>();
 
+    private record AdapterRule(java.util.function.Predicate<Mob> owner, MobActiveSkill skill) {}
+
+    private static final Map<ResourceLocation, java.util.List<AdapterRule>> SPECIALIZED =
+            new ConcurrentHashMap<>();
+
+    public static void registerAdapter(
+            ResourceLocation skill,
+            java.util.function.Predicate<Mob> owner,
+            MobActiveSkill adapter) {
+        SPECIALIZED
+                .computeIfAbsent(skill, id -> new java.util.concurrent.CopyOnWriteArrayList<>())
+                .add(new AdapterRule(owner, adapter));
+    }
+
+    public static MobActiveSkill adapter(Skill skill, Mob owner) {
+        for (var rule : SPECIALIZED.getOrDefault(skill.getRegistryName(), java.util.List.of()))
+            if (rule.owner().test(owner)) return rule.skill();
+        return adapter(skill);
+    }
+
     public static void registerAdapter(ResourceLocation skill, MobActiveSkill adapter) {
         ADAPTERS.put(skill, adapter);
     }
@@ -46,7 +66,7 @@ public final class MobSkillLoadout {
         if (!ACTIVE_SLOTS.contains(slot) || skill.getCategory() != slot.category()) {
             throw new IllegalArgumentException("Skill does not fit active slot " + slot);
         }
-        if (adapter(skill) == null) {
+        if (adapter(skill, mob) == null) {
             throw new IllegalArgumentException(
                     "Skill needs an NPC execution adapter: " + skill.getRegistryName());
         }
@@ -89,7 +109,12 @@ public final class MobSkillLoadout {
         }
         if (mob.goalSelector.getAvailableGoals().stream()
                 .noneMatch(w -> w.getGoal() instanceof MobSkillGoal goal && goal.slot() == slot)) {
-            mob.goalSelector.addGoal(1, new MobSkillGoal(mob, slot));
+            mob.goalSelector.addGoal(
+                    mob instanceof org.Azkerash.riftfall.association.AssociationNpc guard
+                                    && guard.isGuard()
+                            ? -1
+                            : 1,
+                    new MobSkillGoal(mob, slot));
         }
     }
 

@@ -14,12 +14,19 @@ import org.Azkerash.riftfall.inventory.InventoryTransactions;
 
 import java.util.*;
 
-public final class StockChest extends BaseContainerBlockEntity implements WorldlyContainer {
+public class StockChest extends BaseContainerBlockEntity implements WorldlyContainer {
     private NonNullList<ItemStack> items = NonNullList.withSize(54, ItemStack.EMPTY);
     private UUID owner;
 
     public StockChest(BlockPos pos, BlockState state) {
-        super(VillageEconomy.STOCK_ENTITY.get(), pos, state);
+        this(VillageEconomy.STOCK_ENTITY.get(), pos, state);
+    }
+
+    protected StockChest(
+            net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+            BlockPos pos,
+            BlockState state) {
+        super(type, pos, state);
     }
 
     public UUID owner() {

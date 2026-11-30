@@ -9,7 +9,11 @@ final class RiftfallCombat {
         bus.addListener(GoblinAnimations::register);
         bus.addListener(
                 (net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
-                        event.enqueueWork(GoblinInterceptDash::register));
+                        event.enqueueWork(
+                                () -> {
+                                    GoblinInterceptDash.register();
+                                    org.Azkerash.riftfall.association.GuardSkills.register();
+                                }));
         yesman.epicfight.api.event.EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(
                 GoblinEntities::patches);
         yesman.epicfight.api.event.EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(

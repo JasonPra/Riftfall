@@ -121,11 +121,13 @@ public final class AssociationNpc extends PathfinderMob
                                     : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.OFFHAND,
-                    role == Role.GUARD
-                            ? new ItemStack(Items.SHIELD)
-                            : role == Role.RECEPTIONIST
-                                    ? new ItemStack(Items.WRITABLE_BOOK)
-                                    : ItemStack.EMPTY);
+                    role == Role.RANGER
+                            ? new ItemStack(Items.ARROW, 32)
+                            : role == Role.GUARD
+                                    ? new ItemStack(GuardStations.KITE.get())
+                                    : role == Role.RECEPTIONIST
+                                            ? new ItemStack(Items.WRITABLE_BOOK)
+                                            : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.HEAD,
                     (role == Role.GUARD || role == Role.RANGER)
@@ -146,6 +148,7 @@ public final class AssociationNpc extends PathfinderMob
                     (role == Role.GUARD || role == Role.RANGER)
                             ? new ItemStack(Items.IRON_BOOTS)
                             : ItemStack.EMPTY);
+            if (role == Role.RANGER) getPersistentData().putBoolean("RangerAmmoInitialized", true);
             if (role == Role.BLACKSMITH) {
                 setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
             }
@@ -171,6 +174,7 @@ public final class AssociationNpc extends PathfinderMob
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new DoorYieldGoal(this));
+        goalSelector.addGoal(-2, new GuardFlankGoal(this));
         goalSelector.addGoal(0, new FloatGoal(this));
         if (getNavigation()
                 instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) {
@@ -190,6 +194,7 @@ public final class AssociationNpc extends PathfinderMob
                         1.15,
                         1.35,
                         e -> true));
+        goalSelector.addGoal(2, new GuardResupplyGoal(this));
         goalSelector.addGoal(4, new GuardCrossbowGoal(this));
         goalSelector.addGoal(5, new VillageGuardPatrol(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1));
@@ -236,7 +241,9 @@ public final class AssociationNpc extends PathfinderMob
     @Override
     public ItemStack getProjectile(ItemStack weapon) {
         return role() == Role.RANGER && weapon.getItem() instanceof CrossbowItem
-                ? new ItemStack(Items.ARROW)
+                ? (getOffhandItem().is(net.minecraft.tags.ItemTags.ARROWS)
+                        ? getOffhandItem()
+                        : ItemStack.EMPTY)
                 : super.getProjectile(weapon);
     }
 
@@ -274,6 +281,13 @@ public final class AssociationNpc extends PathfinderMob
         org.Azkerash.riftfall.construction.ArchitectConstruction.tick(this);
         org.Azkerash.riftfall.construction.NpcAccounts.tick(this);
         VillageGuardPatrol.ensureRanged(this);
+        if (!level().isClientSide
+                && role() == Role.RANGER
+                && !getPersistentData().getBoolean("RangerAmmoInitialized")) {
+            if (getOffhandItem().isEmpty())
+                setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 32));
+            getPersistentData().putBoolean("RangerAmmoInitialized", true);
+        }
     }
 
     @Override

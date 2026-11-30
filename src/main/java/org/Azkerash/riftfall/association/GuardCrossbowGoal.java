@@ -23,7 +23,9 @@ public final class GuardCrossbowGoal extends Goal {
         return npc.role() == AssociationNpc.Role.RANGER
                 && npc.getTarget() != null
                 && npc.getTarget().isAlive()
-                && npc.getMainHandItem().getItem() instanceof CrossbowItem;
+                && npc.getMainHandItem().getItem() instanceof CrossbowItem
+                && (CrossbowItem.isCharged(npc.getMainHandItem())
+                        || !npc.getProjectile(npc.getMainHandItem()).isEmpty());
     }
 
     @Override

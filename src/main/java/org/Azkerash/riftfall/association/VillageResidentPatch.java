@@ -19,6 +19,7 @@ public final class VillageResidentPatch extends HumanoidMobPatch<VillageResident
     public void initAnimator(Animator animator) {
         super.initAnimator(animator);
         commonAggresiveMobAnimatorInit(animator);
+        NpcSprint.animations(animator);
         animator.addLivingAnimation(
                 yesman.epicfight.api.animation.LivingMotions.SLEEP,
                 yesman.epicfight.gameasset.Animations.BIPED_SLEEPING);
@@ -29,6 +30,10 @@ public final class VillageResidentPatch extends HumanoidMobPatch<VillageResident
         if (original.isSleeping() && original.isAlive()) {
             currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.SLEEP;
             currentCompositeMotion = yesman.epicfight.api.animation.LivingMotions.NONE;
-        } else { commonMobUpdateMotion(inaction); }
+        } else {
+            commonMobUpdateMotion(inaction);
+            if (NpcSprint.running(original, getEntityState().inaction()))
+                currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.RUN;
+        }
     }
 }

@@ -14,6 +14,7 @@ public final class MobSkillGoal extends Goal {
     private boolean staminaScope;
     private MobActiveSkill skill;
     private MobActiveSkill.Execution execution;
+    private net.minecraft.world.entity.LivingEntity executionTarget;
 
     public MobSkillGoal(Mob owner, SkillSlots slot) {
         this.owner = owner;
@@ -35,12 +36,21 @@ public final class MobSkillGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (peaceTarget(owner.getTarget())) return false;
         var equipped = MobSkillLoadout.equipped(owner, slot);
-        skill = equipped == null ? null : MobSkillLoadout.adapter(equipped);
+        skill = equipped == null ? null : MobSkillLoadout.adapter(equipped, owner);
         return skill != null
                 && !owner.isNoAi()
                 && MobSkillLoadout.ready(owner, slot)
                 && skill.canUse(owner, owner.getTarget());
+    }
+
+    private boolean peaceTarget(net.minecraft.world.entity.LivingEntity target) {
+        return owner instanceof org.Azkerash.riftfall.association.AssociationNpc guard
+                && guard.isGuard()
+                && target instanceof net.minecraft.world.entity.player.Player player
+                && (org.Azkerash.riftfall.justice.JailService.pending(player)
+                        || org.Azkerash.riftfall.justice.JailService.inCustody(player));
     }
 
     @Override
@@ -52,7 +62,8 @@ public final class MobSkillGoal extends Goal {
         org.Azkerash.riftfall.stamina.MobStamina.beginSkill(owner);
         staminaScope = true;
         try {
-            execution = skill.start(owner, owner.getTarget());
+            executionTarget = owner.getTarget();
+            execution = skill.start(owner, executionTarget);
         } catch (RuntimeException ex) {
             endStaminaScope();
             throw ex;
@@ -73,7 +84,7 @@ public final class MobSkillGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return execution != null && execution.running();
+        return execution != null && !peaceTarget(executionTarget) && execution.running();
     }
 
     @Override
@@ -96,6 +107,7 @@ public final class MobSkillGoal extends Goal {
             }
         } finally {
             execution = null;
+            executionTarget = null;
             endStaminaScope();
         }
     }
