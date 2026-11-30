@@ -135,6 +135,32 @@ public final class AssociationNpcMeshes {
                                                 }
                                             });
                             event.addPatchedEntityRenderer(
+                                    AssociationEntities.PRIEST.get(),
+                                    type ->
+                                            new PHumanoidRenderer<
+                                                    ChurchPriest,
+                                                    ChurchPriestPatch,
+                                                    AssociationNpcModel<ChurchPriest>,
+                                                    VillageResidentRenderer<ChurchPriest>,
+                                                    HumanoidMesh>(
+                                                    outfit(
+                                                            AssociationNpc.Role.CLERIC,
+                                                            false,
+                                                            false),
+                                                    event.getContext(),
+                                                    type) {
+                                                @Override
+                                                public AssetAccessor<HumanoidMesh> getMeshProvider(
+                                                        ChurchPriestPatch patch) {
+                                                    var npc = patch.getOriginal();
+                                                    return outfit(
+                                                            npc.role(),
+                                                            npc.appearance().female(),
+                                                            AssociationNpcRenderer.helmeted(npc),
+                                                            RegionalWardrobe.cut(npc));
+                                                }
+                                            });
+                            event.addPatchedEntityRenderer(
                                     AssociationEntities.MERCHANT.get(),
                                     type ->
                                             new PHumanoidRenderer<

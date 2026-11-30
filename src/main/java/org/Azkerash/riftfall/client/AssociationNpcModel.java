@@ -97,7 +97,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                                 .mirror()
                                 .addBox(-2, 0, -2, 4, 12, 4),
                         PartPose.offset(1.9f, 12, 0));
-        if (!coveredHead) {
+        if (!coveredHead && role != Role.CLERIC) {
             cube(head, "hair_crown", 64, 64, -4.2f, -8.35f, -4.15f, 8.4f, 1.8f, 8.3f);
             cube(head, "hair_back", 64, 64, -4.15f, -6.6f, 2.9f, 8.3f, 5.3f, 1.4f);
             if (female) {

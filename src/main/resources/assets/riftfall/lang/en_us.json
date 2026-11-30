@@ -1,4 +1,6 @@
 {
+  "entity.riftfall.church_priest": "Priest",
+  "faction.riftfall.church": "Church",
   "entity.riftfall.goblin": "Goblin",
   "entity.riftfall.goblin_shaman": "Goblin Shaman",
   "item.riftfall.goblin_spawn_egg": "Goblin Spawn Egg",
@@ -221,7 +223,6 @@
   "gui.riftfall.you_sell": "Sell for %s coins",
   "gui.riftfall.you_buy": "Buy for %s coins",
   "gui.riftfall.stock": "Stock: %s",
-  "gui.riftfall.inventory_trade": "Goods move directly between your inventory and the stockroom.",
   "message.riftfall.trade_status.1": "Daily trading limit reached. Come back after restocking.",
   "message.riftfall.trade_status.2": "Stockroom unavailable, or the merchant refuses to trade.",
   "message.riftfall.trade_status.3": "You do not have enough coins.",

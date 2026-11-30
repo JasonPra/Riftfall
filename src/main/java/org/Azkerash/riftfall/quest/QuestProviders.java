@@ -9,6 +9,12 @@ import java.util.*;
 public final class QuestProviders {
     public interface Provider {
         Task resolve(QuestActor actor, CompoundTag locator);
+
+        default QuestMarkers.Marker marker(
+                net.minecraft.world.entity.Mob npc,
+                net.minecraft.server.level.ServerPlayer viewer) {
+            return null;
+        }
     }
 
     public interface Task {
@@ -41,6 +47,17 @@ public final class QuestProviders {
         var id = ResourceLocation.tryParse(locator.getString("Provider"));
         var provider = id == null ? null : PROVIDERS.get(id);
         return provider == null ? null : provider.resolve(actor, locator);
+    }
+
+    public static QuestMarkers.Marker marker(
+            net.minecraft.world.entity.Mob npc, net.minecraft.server.level.ServerPlayer viewer) {
+        for (var provider : PROVIDERS.values()) {
+            var marker = provider.marker(npc, viewer);
+            if (marker != null) {
+                return marker;
+            }
+        }
+        return null;
     }
 
     private QuestProviders() {}

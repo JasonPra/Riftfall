@@ -235,6 +235,12 @@ public final class ArchitectConstruction {
             pos = below;
             target = Blocks.COBBLESTONE.defaultBlockState();
         }
+        if (WorkstationMoves.clearSource(npc, project, pos)) {
+            return;
+        }
+        if (WorkstationMoves.fetch(npc, project, pos)) {
+            return;
+        }
         if (!project.getBoolean("Renovation")
                 && !org.Azkerash.riftfall.compat.worldgen.VillageRoads.natural(
                         level.getBlockState(pos))) {
@@ -250,8 +256,9 @@ public final class ArchitectConstruction {
             return;
         }
         var needed = material(target);
-        int materialSlot = needed.isEmpty() ? -1 : slot(chest, needed);
-        if (!needed.isEmpty() && materialSlot < 0) {
+        boolean relocating = WorkstationMoves.credit(project, pos);
+        int materialSlot = needed.isEmpty() || relocating ? -1 : slot(chest, needed);
+        if (!needed.isEmpty() && !relocating && materialSlot < 0) {
             project.putString("Missing", needed.getHoverName().getString());
             project.putBoolean("Approved", false);
             data.setDirty();
@@ -300,7 +307,9 @@ public final class ArchitectConstruction {
                     toolStack);
         }
         level.setBlock(pos, target, 2);
-        if ((!sameBlock
+        boolean movedWorkstation = WorkstationMoves.finish(npc, project, pos);
+        if (!movedWorkstation
+                && (!sameBlock
                         || level.getBlockEntity(pos)
                                 instanceof net.minecraft.world.level.block.entity.SignBlockEntity)
                 && entry.nbt() != null

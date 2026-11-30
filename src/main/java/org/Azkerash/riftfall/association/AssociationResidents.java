@@ -12,6 +12,33 @@ public final class AssociationResidents {
     @SubscribeEvent
     public static void migrate(EntityJoinLevelEvent event) {
         var old = event.getEntity();
+        if (!event.isCanceled()
+                && event.getLevel() instanceof ServerLevel priestLevel
+                && old
+                        instanceof
+                        io.redspace.ironsspellbooks.entity.mobs.wizards.priest.PriestEntity
+                && !(old instanceof ChurchPriest)) {
+            var priest = AssociationEntities.PRIEST.get().create(priestLevel);
+            if (priest != null) {
+                var saved = new net.minecraft.nbt.CompoundTag();
+                old.saveWithoutId(saved);
+                priest.load(saved);
+                var source =
+                        (io.redspace.ironsspellbooks.entity.mobs.wizards.priest.PriestEntity) old;
+                priest.setVillagerData(source.getVillagerData());
+                priest.setSupportTarget(source.getSupportTarget());
+                priest.setTarget(source.getTarget());
+                priest.setLastRestockCheckDayTime(source.getLastRestockCheckDayTime());
+                ((org.Azkerash.riftfall.mixin.PriestStateAccess) (Object) priest)
+                        .riftfall$lookingForHome(
+                                ((org.Azkerash.riftfall.mixin.PriestStateAccess) source)
+                                        .riftfall$lookingForHome());
+                if (priestLevel.addFreshEntity(priest)) {
+                    event.setCanceled(true);
+                }
+            }
+            return;
+        }
         if (event.isCanceled()
                 || !(event.getLevel() instanceof ServerLevel level)
                 || !(old instanceof Mob mob)

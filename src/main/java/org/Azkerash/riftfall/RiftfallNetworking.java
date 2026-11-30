@@ -9,6 +9,7 @@ final class RiftfallNetworking {
         bus.addListener(org.Azkerash.riftfall.equipment.player.NextLoadoutPayload::register);
         bus.addListener(org.Azkerash.riftfall.compat.ShopIconPayload::register);
         bus.addListener(org.Azkerash.riftfall.compat.HiddenStatsPayload::register);
+        bus.addListener(org.Azkerash.riftfall.quest.QuestMarkerPayload::register);
         bus.addListener(GrappleEscapePayload::register);
         bus.addListener(GrappleStatePayload::register);
         bus.addListener(BackstabCorpsePayload::register);

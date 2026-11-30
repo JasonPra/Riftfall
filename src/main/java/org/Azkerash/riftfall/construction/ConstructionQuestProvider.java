@@ -16,6 +16,77 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
     public static final ResourceLocation ID = ResourceLocation.parse("riftfall:construction");
 
     @Override
+    public QuestMarkers.Marker marker(Mob npc, ServerPlayer viewer) {
+        if (!ArchitectConstruction.isArchitect(npc)
+                || !npc.getPersistentData().contains("BuilderVillage")) {
+            return null;
+        }
+        if (!ArchitectProjects.pending(npc, viewer).isEmpty()) {
+            return new QuestMarkers.Marker(QuestMarkers.Icon.READY, false);
+        }
+        var record = ArchitectProjects.record(npc);
+        if (!record.contains("Project")) {
+            return null;
+        }
+        var project = record.getCompound("Project");
+        var candidates = new ArrayList<CompoundTag>();
+        for (var tag : project.getList("Orders", Tag.TAG_COMPOUND)) {
+            var order = (CompoundTag) tag;
+            if (MaterialOrders.visible(order, viewer.getUUID())) {
+                candidates.add(order);
+            }
+        }
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        boolean involved =
+                record.getCompound("Quest").getCompound("Members").contains(viewer.getStringUUID());
+        if (!involved) {
+            return new QuestMarkers.Marker(QuestMarkers.Icon.AVAILABLE, false);
+        }
+        String missing = project.getString("Missing");
+        candidates.sort(
+                Comparator.<CompoundTag>comparingInt(order -> shortagePriority(order, missing))
+                        .thenComparingInt(
+                                order ->
+                                        QuestClaims.owns(
+                                                        order,
+                                                        viewer.getUUID(),
+                                                        QuestClaims.Kind.PLAYER)
+                                                ? 0
+                                                : 1)
+                        .thenComparingInt(order -> order.getInt("Phase")));
+        var order = candidates.getFirst();
+        var icon =
+                switch (MaterialOrders.Category.valueOf(order.getString("Category"))) {
+                    case WOOD -> QuestMarkers.Icon.WOOD;
+                    case MASONRY -> QuestMarkers.Icon.STONE;
+                    case METAL -> QuestMarkers.Icon.METAL;
+                    case FURNISHINGS -> QuestMarkers.Icon.FURNISHINGS;
+                    case TOOLS -> QuestMarkers.Icon.TOOL;
+                };
+        return new QuestMarkers.Marker(icon, true);
+    }
+
+    private static int shortagePriority(CompoundTag order, String missing) {
+        if (missing.isEmpty()) {
+            return 1;
+        }
+        if (missing.equals("a building tool")) {
+            return order.getString("Category").equals(MaterialOrders.Category.TOOLS.name()) ? 0 : 1;
+        }
+        return MaterialOrders.needs(order).stream()
+                        .anyMatch(
+                                need ->
+                                        new net.minecraft.world.item.ItemStack(need.item())
+                                                .getHoverName()
+                                                .getString()
+                                                .equals(missing))
+                ? 0
+                : 1;
+    }
+
+    @Override
     public QuestProviders.Task resolve(QuestActor actor, CompoundTag locator) {
         if (!(actor.entity().level() instanceof ServerLevel current)) {
             return null;

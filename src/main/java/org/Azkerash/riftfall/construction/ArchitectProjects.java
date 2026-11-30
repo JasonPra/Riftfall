@@ -462,6 +462,7 @@ public final class ArchitectProjects {
             return new Bill(List.of(), 0, false);
         }
         var p = r.getCompound("Project");
+        WorkstationMoves.plan(npc, p);
         var t = template(npc, p);
         var blocks = ArchitectConstruction.blocks(t);
         var costs = new LinkedHashMap<Item, Integer>();
@@ -481,7 +482,7 @@ public final class ArchitectProjects {
             }
             wear++;
             var needed = ConstructionMaterials.material(target);
-            if (!needed.isEmpty()) {
+            if (!needed.isEmpty() && !WorkstationMoves.credit(p, pos)) {
                 costs.merge(needed.getItem(), needed.getCount(), Integer::sum);
             }
             if (e.pos().getY() == 0 && !target.isAir()) {
@@ -749,12 +750,20 @@ public final class ArchitectProjects {
         if (cash < reward.coins() && recommendation == null) {
             return false;
         }
+        int oldMainReputation = AssociationReputation.main(player);
+        int oldGuildReputation =
+                AssociationReputation.points(player, AssociationReputation.Branch.ARCHITECTS);
         if (!AssociationReputation.award(
                 player,
                 pending.getString("Id"),
                 AssociationReputation.Branch.ARCHITECTS,
                 new AssociationReputation.Reward(cash, reward.faction(), reward.branch()))) {
             return false;
+        }
+        if (AssociationReputation.main(player) > oldMainReputation
+                || AssociationReputation.points(player, AssociationReputation.Branch.ARCHITECTS)
+                        > oldGuildReputation) {
+            org.Azkerash.riftfall.association.CivicParticles.reputation(npc);
         }
         if (pending.contains("Chain")) {
             QuestChains.advance(pending.getCompound("Chain"), "return");

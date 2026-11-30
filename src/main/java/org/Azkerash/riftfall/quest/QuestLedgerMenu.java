@@ -109,7 +109,12 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
         }
         var task = QuestProviders.resolve(QuestActor.player(server), locator);
         if (task == null) {
-            return false;
+            if (button != 1) {
+                return false;
+            }
+            discardLedger(server);
+            server.closeContainer();
+            return true;
         }
         boolean accepted =
                 button == 1
@@ -118,9 +123,27 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
                                 && task.canSubmit(QuestActor.player(server))
                                 && task.submit(QuestActor.player(server));
         if (accepted) {
+            if (button == 1) {
+                discardLedger(server);
+            }
             server.closeContainer();
         }
         return accepted;
+    }
+
+    private void discardLedger(ServerPlayer server) {
+        for (int i = 0; i < server.getInventory().getContainerSize(); i++) {
+            var stack = server.getInventory().getItem(i);
+            if (stack.is(QuestContent.LEDGER.get())
+                    && stack.getOrDefault(
+                                    net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                    net.minecraft.world.item.component.CustomData.EMPTY)
+                            .copyTag()
+                            .equals(locator)) {
+                stack.setCount(0);
+            }
+        }
+        server.getInventory().setChanged();
     }
 
     @Override

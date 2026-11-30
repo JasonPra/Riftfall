@@ -33,5 +33,14 @@ public final class AssociationEntities {
                                     .clientTrackingRange(10)
                                     .build("riftfall:wandering_merchant"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<ChurchPriest>> PRIEST =
+            TYPES.register(
+                    "church_priest",
+                    () ->
+                            EntityType.Builder.of(ChurchPriest::new, MobCategory.CREATURE)
+                                    .sized(.6f, 1.95f)
+                                    .clientTrackingRange(10)
+                                    .build("riftfall:church_priest"));
+
     private AssociationEntities() {}
 }

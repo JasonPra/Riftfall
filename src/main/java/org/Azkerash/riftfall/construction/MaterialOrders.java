@@ -73,10 +73,12 @@ public final class MaterialOrders {
         }
         var p = r.getCompound("Project");
         if (p.contains("Orders")) {
+            WorkstationMoves.plan(npc, p);
             ensureToolOrder(npc, p);
             return;
         }
         p.putString("Id", UUID.randomUUID().toString());
+        WorkstationMoves.plan(npc, p);
         var grouped = new TreeMap<Integer, LinkedHashMap<Item, Integer>>();
         var t = ArchitectProjects.template(npc, p);
         for (var e : ArchitectConstruction.blocks(t)) {
@@ -91,7 +93,7 @@ public final class MaterialOrders {
             }
             var material = ConstructionMaterials.material(state);
             int phase = e.pos().getY() == 0 ? 0 : 1;
-            if (!material.isEmpty()) {
+            if (!material.isEmpty() && !WorkstationMoves.credit(p, pos)) {
                 grouped.computeIfAbsent(
                                 phase * 10 + category(material.getItem()).ordinal(),
                                 i -> new LinkedHashMap<>())

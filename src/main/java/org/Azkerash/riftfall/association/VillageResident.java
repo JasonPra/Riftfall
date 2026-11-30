@@ -117,6 +117,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
         if (!org.Azkerash.riftfall.construction.ArchitectConstruction.isArchitect(this)) {
             org.Azkerash.riftfall.economy.ResidentStock.tick(this);
         }
+        org.Azkerash.riftfall.construction.ArchitectWorkstations.tick(this);
         org.Azkerash.riftfall.construction.NpcAccounts.tick(this);
         org.Azkerash.riftfall.construction.ArchitectConstruction.bootstrap(this);
     }
@@ -130,6 +131,9 @@ public final class VillageResident extends Villager implements ResidentAppearanc
 
     @Override
     protected void customServerAiStep() {
+        if (org.Azkerash.riftfall.construction.WorkstationMoves.holdProfession(this)) {
+            return;
+        }
         if (!org.Azkerash.riftfall.construction.ArchitectProjects.busy(this)) {
             super.customServerAiStep();
         }
@@ -154,6 +158,28 @@ public final class VillageResident extends Villager implements ResidentAppearanc
             net.minecraft.network.chat.Component name,
             int level) {
         org.Azkerash.riftfall.economy.CoinTradeMenu.open(this, player, name, level);
+    }
+
+    @Override
+    public void onReputationEventFrom(
+            net.minecraft.world.entity.ai.village.ReputationEventType type, Entity target) {
+        int before =
+                target instanceof net.minecraft.world.entity.player.Player player
+                        ? getPlayerReputation(player)
+                        : 0;
+        super.onReputationEventFrom(type, target);
+        if (target instanceof net.minecraft.world.entity.player.Player player
+                && getPlayerReputation(player) > before) {
+            CivicParticles.reputation(this);
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        // Green stars are emitted by actual reputation increases on the server.
+        if (id != 14) {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override

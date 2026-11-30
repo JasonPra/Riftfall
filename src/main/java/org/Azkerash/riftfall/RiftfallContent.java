@@ -18,6 +18,7 @@ final class RiftfallContent {
         bus.addListener(org.Azkerash.riftfall.equipment.MobEquipment::attributes);
         org.Azkerash.riftfall.compat.ShopStockEffect.TYPES.register(bus);
         org.Azkerash.riftfall.association.AssociationEntities.TYPES.register(bus);
+        org.Azkerash.riftfall.association.CivicParticles.TYPES.register(bus);
         bus.addListener(
                 (net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
                         event.put(
@@ -60,6 +61,25 @@ final class RiftfallContent {
                                                 net.minecraft.world.entity.ai.attributes.Attributes
                                                         .ATTACK_DAMAGE,
                                                 1)
+                                        .add(
+                                                net.minecraft.world.entity.ai.attributes.Attributes
+                                                        .ATTACK_SPEED,
+                                                4)
+                                        .add(
+                                                yesman.epicfight.registry.entries
+                                                        .EpicFightAttributes.IMPACT,
+                                                .5)
+                                        .add(
+                                                yesman.epicfight.registry.entries
+                                                        .EpicFightAttributes.STUN_ARMOR,
+                                                0)
+                                        .build()));
+        bus.addListener(
+                (net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                        event.put(
+                                org.Azkerash.riftfall.association.AssociationEntities.PRIEST.get(),
+                                io.redspace.ironsspellbooks.entity.mobs.wizards.priest.PriestEntity
+                                        .prepareAttributes()
                                         .add(
                                                 net.minecraft.world.entity.ai.attributes.Attributes
                                                         .ATTACK_SPEED,

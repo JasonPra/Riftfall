@@ -48,6 +48,11 @@ public final class AssociationNpcRenderer
     }
 
     public static boolean helmeted(net.minecraft.world.entity.LivingEntity npc) {
+        if (npc instanceof ChurchPriest
+                && npc.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem()
+                        instanceof io.redspace.ironsspellbooks.item.armor.PriestArmorItem) {
+            return false; // The human cleric mesh supplies this item's cloth hood.
+        }
         return npc.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem()
                 instanceof net.minecraft.world.item.ArmorItem;
     }
@@ -59,6 +64,8 @@ public final class AssociationNpcRenderer
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(
+                AssociationEntities.PRIEST.get(), VillageResidentRenderer::new);
         event.registerEntityRenderer(AssociationEntities.STAFF.get(), AssociationNpcRenderer::new);
         event.registerEntityRenderer(
                 AssociationEntities.RESIDENT.get(), VillageResidentRenderer::new);

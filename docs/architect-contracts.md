@@ -33,3 +33,13 @@ Door opening, chest occupancy, lighting and neighbour-derived connection propert
 Village explosions record the actual original building, road and ground blocks before destruction. Repair work restores those blocks using supplied materials; it does not restore copied container contents. A player is responsible when the explosion has their ownership, they ignited the creeper, or the creeper was pursuing them. Merely being nearby does not create guilt. Attributed public-property damage creates a warrant and reputation loss; unattributed damage can still generate repair work.
 
 Melee and crossbow guards patrol loaded native village streets. Melee guards reject creeper targets. Crossbow guards engage from range and retreat when creepers are close. Existing villages with multiple loaded guards can assign a ranged guard. Both guard roles participate in theft response and surrender.
+
+## Workstation ownership and relocation
+
+Unused architects follow the normal workstation lifecycle: they claim a reachable replacement drafting table or return to being jobless when their table is removed. A completed trade or an accepted/supplied construction project locks the profession. Project and quest records are never cleared by workstation loss.
+
+Construction can reuse a resident's claimed workstation when the blueprint calls for the same workstation block. This is shared by profession types, including drafting tables, composters and barrels; it does not add new farm-building blueprints. The architect fetches the actual block, stores its contents and functional state in persistent project cargo, then installs it at the blueprint location. Blueprint orientation is retained; functional properties such as a full composter or a lectern holding a book are preserved. The destination POI ticket is reserved before its owner is rebound. The owner keeps the profession during transit and receives the new job-site claim. That block is excluded from material orders. Existing outstanding orders are discounted without replacing their claim identifiers.
+
+If the carrier dies, each carried workstation drops once as an item, including container contents. The associated owner loses an unlocked job, while a trained or committed owner retains their profession. A replacement order covers the lost construction material. Transfer records outlive the project until an unloaded owner can acknowledge the new or lost job site.
+
+Releasing a contract removes matching ledger items from the player's inventory only after the provider accepts the release. Other contracts and failed releases are unaffected. A completed, previously released or otherwise stale ledger can also be discarded with its Release button without changing quest state.

@@ -65,6 +65,7 @@ public final class NpcAccounts {
         paid = Math.min(paid, Long.MAX_VALUE - balance(npc));
         town.putLong("Reserve", reserve(town) - paid);
         balance(npc, balance(npc) + paid);
+        org.Azkerash.riftfall.association.CivicParticles.paid(npc, paid);
         VillageConstructionData.get((ServerLevel) npc.level()).setDirty();
         return paid;
     }

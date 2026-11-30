@@ -194,13 +194,6 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
                     0xff050d17);
             g.fill(leftPos + imageWidth - 11, y, leftPos + imageWidth - 5, y + thumb, 0xffa4c9dc);
         }
-        g.drawWordWrap(
-                font,
-                Component.translatable("gui.riftfall.inventory_trade"),
-                leftPos + 10,
-                topPos + 199,
-                imageWidth - 20,
-                0xff9eb1bc);
     }
 
     private void drawBalance(GuiGraphics g, String owner, long amount, int x, int y, int color) {
@@ -214,6 +207,7 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
     private static void coin(GuiGraphics g, int x, int y) {
         int index = dev.kubas.playersystem.panel.PanelIcons.COIN;
         int grid = dev.kubas.playersystem.panel.PanelIcons.GRID;
+        g.setColor(1f, .82f, .25f, 1f);
         g.blit(
                 net.minecraft.resources.ResourceLocation.parse(
                         "player_system:textures/gui/icons.png"),
@@ -227,6 +221,7 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
                 16,
                 64,
                 64);
+        g.setColor(1f, 1f, 1f, 1f);
     }
 
     @Override

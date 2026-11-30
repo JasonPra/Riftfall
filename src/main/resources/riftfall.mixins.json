@@ -4,6 +4,7 @@
   "package": "org.Azkerash.riftfall.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "PriestStateAccess",
     "PlayerSystemAtlasTitlesMixin",
     "AtlasTitleSyncMixin",
     "AtlasTitleNameMixin",
@@ -81,6 +82,7 @@
     "PrisonSleepStatusMixin"
   ],
   "client": [
+    "ChurchPriestRobesMixin",
     "CameraAccess",
     "ThirdPersonCameraMixin",
     "GoblinBurrowLockOnMixin",
