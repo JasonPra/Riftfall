@@ -336,7 +336,8 @@ public final class BlueprintBinding {
 
     static void spatialReferences(
             Mob npc, BoundingBox bounds, BlockPos from, BlockPos to, Rotation rotation) {
-        for (String key : List.of("BuilderChest", "MerchantStockPos", "QuarryDepot"))
+        for (String key :
+                List.of("BuilderChest", "MerchantStockPos", "QuarryDepot", "DeliveryStock"))
             if (npc.getPersistentData().contains(key)) {
                 var old = BlockPos.of(npc.getPersistentData().getLong(key));
                 if (bounds.isInside(old))

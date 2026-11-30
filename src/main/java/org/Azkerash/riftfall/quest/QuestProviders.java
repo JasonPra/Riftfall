@@ -10,6 +10,10 @@ public final class QuestProviders {
     public interface Provider {
         Task resolve(QuestActor actor, CompoundTag locator);
 
+        default List<SupplyOffer> supplies(QuestActor actor, long village) {
+            return List.of();
+        }
+
         default QuestMarkers.Marker marker(
                 net.minecraft.world.entity.Mob npc,
                 net.minecraft.server.level.ServerPlayer viewer) {
@@ -17,7 +21,24 @@ public final class QuestProviders {
         }
     }
 
+    public record SupplyOffer(
+            CompoundTag locator,
+            net.minecraft.core.BlockPos destination,
+            List<QuestRequirement> requirements,
+            java.util.function.BooleanSupplier reserve) {}
+
+    public static List<SupplyOffer> supplies(QuestActor actor, long village) {
+        if (actor.kind() != QuestClaims.Kind.NPC) return List.of();
+        var offers = new ArrayList<SupplyOffer>();
+        for (var p : PROVIDERS.values()) offers.addAll(p.supplies(actor, village));
+        return offers;
+    }
+
     public interface Task {
+        default net.minecraft.core.BlockPos destination() {
+            return null;
+        }
+
         List<QuestRequirement> requirements();
 
         default CompoundTag progress() {

@@ -17,6 +17,44 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
     public static final ResourceLocation ID = ResourceLocation.parse("riftfall:construction");
 
     @Override
+    public List<QuestProviders.SupplyOffer> supplies(QuestActor actor, long village) {
+        if (!(actor.entity().level() instanceof ServerLevel level)) return List.of();
+        var out = new ArrayList<QuestProviders.SupplyOffer>();
+        var root = VillageConstructionData.get(level).village(village);
+        for (var record : ConstructionSites.records(root)) {
+            var project = record.getCompound("Project");
+            if (project.getString("Id").isEmpty() || !project.contains("MaterialStore")) continue;
+            var pos = net.minecraft.core.BlockPos.of(project.getLong("MaterialStore"));
+            if (!level.hasChunkAt(pos)
+                    || !(level.getBlockEntity(pos)
+                            instanceof org.Azkerash.riftfall.economy.StockChest)) continue;
+            for (var tag : project.getList("Orders", Tag.TAG_COMPOUND)) {
+                var order = (CompoundTag) tag;
+                if (order.getBoolean("Done") || order.hasUUID("Claimant")) continue;
+                var token = new CompoundTag();
+                token.putString("Provider", ID.toString());
+                token.putString("Owner", actor.id().toString());
+                token.putString("Dimension", level.dimension().location().toString());
+                token.putLong("Village", village);
+                token.putString("Project", project.getString("Id"));
+                token.putString("Order", order.getString("Id"));
+                out.add(
+                        new QuestProviders.SupplyOffer(
+                                token,
+                                pos,
+                                MaterialOrders.requirements(order),
+                                () -> {
+                                    if (!QuestClaims.claim(order, actor.id(), QuestClaims.Kind.NPC))
+                                        return false;
+                                    VillageConstructionData.get(level).setDirty();
+                                    return true;
+                                }));
+            }
+        }
+        return out;
+    }
+
+    @Override
     public QuestMarkers.Marker marker(Mob npc, ServerPlayer viewer) {
         if (!ArchitectConstruction.isArchitect(npc)
                 || !npc.getPersistentData().contains("BuilderVillage")) {
@@ -115,6 +153,11 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                     && !order.getBoolean("Done")
                     && QuestClaims.owns(order, actor.id(), actor.kind())) {
                 return new QuestProviders.Task() {
+                    public net.minecraft.core.BlockPos destination() {
+                        var chest = stock();
+                        return chest == null ? null : chest.getBlockPos();
+                    }
+
                     private Mob issuer() {
                         if (r.hasUUID("Architect")
                                 && level.getEntity(r.getUUID("Architect")) instanceof Mob npc
@@ -189,7 +232,8 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                                         && QuestClaims.owns(order, subject.id(), subject.kind())
                                         && subject.entity().level() == level
                                         && (nearStock(subject)
-                                                || npc != null
+                                                || subject.kind() == QuestClaims.Kind.PLAYER
+                                                        && npc != null
                                                         && BlueprintBinding.distanceSquared(
                                                                         npc, subject.entity())
                                                                 < 64

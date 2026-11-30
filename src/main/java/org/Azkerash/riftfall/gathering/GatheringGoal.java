@@ -37,7 +37,8 @@ public final class GatheringGoal extends Goal {
     }
 
     public static boolean working(VillageResident n) {
-        return ACTIVE.contains(n)
+        return DeliveryGoal.working(n)
+                || ACTIVE.contains(n)
                 || MiningGoal.working(n)
                 || MasonryGoal.working(n)
                 || QuarryGoal.working(n)

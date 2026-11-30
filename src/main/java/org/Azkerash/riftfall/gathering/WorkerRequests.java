@@ -131,7 +131,7 @@ public final class WorkerRequests implements QuestProviders.Provider {
         return false;
     }
 
-    private static List<QuestRequirement> requirements(CompoundTag order) {
+    static List<QuestRequirement> requirements(CompoundTag order) {
         if (order.contains("Parcel"))
             return List.of(new QuestRequirement.Counter(Items.GRASS_BLOCK, "Prepared", 1));
         var item =
@@ -141,6 +141,42 @@ public final class WorkerRequests implements QuestProviders.Provider {
                 item instanceof DiggerItem
                         ? new QuestRequirement.Equipment(item, item instanceof AxeItem ? 32 : 16)
                         : new QuestRequirement.ItemsOf(item, order.getInt("Count")));
+    }
+
+    @Override
+    public List<QuestProviders.SupplyOffer> supplies(QuestActor actor, long village) {
+        if (!(actor.entity().level() instanceof ServerLevel level)) return List.of();
+        var out = new ArrayList<QuestProviders.SupplyOffer>();
+        for (var entity : level.getAllEntities())
+            if (entity instanceof VillageResident npc
+                    && npc.isAlive()
+                    && npc != actor.entity()
+                    && npc.getPersistentData().contains("WorkerVillage")
+                    && npc.getPersistentData().getLong("WorkerVillage") == village) {
+                var stock = ResidentStock.get(npc);
+                if (stock == null) continue;
+                for (String key : orders(npc).getAllKeys()) {
+                    var order = orders(npc).getCompound(key);
+                    if (order.getBoolean("Done")
+                            || order.hasUUID("Claimant")
+                            || order.contains("Parcel")) continue;
+                    var token = new CompoundTag();
+                    token.putString("Provider", ID.toString());
+                    token.putString("Owner", actor.id().toString());
+                    token.putString("Dimension", level.dimension().location().toString());
+                    token.putUUID("Issuer", npc.getUUID());
+                    token.putString("Order", order.getString("Id"));
+                    out.add(
+                            new QuestProviders.SupplyOffer(
+                                    token,
+                                    stock.getBlockPos(),
+                                    requirements(order),
+                                    () ->
+                                            QuestClaims.claim(
+                                                    order, actor.id(), QuestClaims.Kind.NPC)));
+                }
+            }
+        return out;
     }
 
     @Override
@@ -184,6 +220,33 @@ public final class WorkerRequests implements QuestProviders.Provider {
                     || o.getBoolean("Done")
                     || !QuestClaims.owns(o, actor.id(), actor.kind())) continue;
             return new QuestProviders.Task() {
+                public BlockPos destination() {
+                    var stock = ResidentStock.get(npc);
+                    return stock == null ? null : stock.getBlockPos();
+                }
+
+                private boolean nearStock(QuestActor a) {
+                    var chest = ResidentStock.get(npc);
+                    if (chest == null
+                            || a.entity().level() != level
+                            || a.entity()
+                                            .distanceToSqr(
+                                                    net.minecraft.world.phys.Vec3.atCenterOf(
+                                                            chest.getBlockPos()))
+                                    > 12.25) return false;
+                    var hit =
+                            level.clip(
+                                    new net.minecraft.world.level.ClipContext(
+                                            a.entity().getEyePosition(),
+                                            net.minecraft.world.phys.Vec3.atCenterOf(
+                                                    chest.getBlockPos()),
+                                            net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                                            net.minecraft.world.level.ClipContext.Fluid.NONE,
+                                            a.entity()));
+                    return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
+                            || hit.getBlockPos().equals(chest.getBlockPos());
+                }
+
                 public List<QuestRequirement> requirements() {
                     return WorkerRequests.requirements(o);
                 }
@@ -201,11 +264,14 @@ public final class WorkerRequests implements QuestProviders.Provider {
                             && QuestClaims.owns(o, a.id(), a.kind())
                             && npc.isAlive()
                             && a.entity().level() == level
-                            && org.Azkerash.riftfall.construction.binding.BlueprintBinding
-                                            .distanceSquared(npc, a.entity())
-                                    < 64
-                            && org.Azkerash.riftfall.construction.binding.BlueprintBinding.sight(
-                                    npc, a.entity());
+                            && (nearStock(a)
+                                    || a.kind() == QuestClaims.Kind.PLAYER
+                                            && org.Azkerash.riftfall.construction.binding
+                                                            .BlueprintBinding.distanceSquared(
+                                                            npc, a.entity())
+                                                    < 64
+                                            && org.Azkerash.riftfall.construction.binding
+                                                    .BlueprintBinding.sight(npc, a.entity()));
                 }
 
                 public boolean submit(QuestActor a) {
@@ -218,7 +284,11 @@ public final class WorkerRequests implements QuestProviders.Provider {
                                     a.inventory(),
                                     chest,
                                     progress(),
-                                    s -> s.getCount());
+                                    s ->
+                                            (long)
+                                                            org.Azkerash.riftfall.construction
+                                                                    .ConstructionMaterials.value(s)
+                                                    * s.getCount());
                     if (transfer.isEmpty() || !transfer.get().commit()) return false;
                     o.putBoolean("Done", true);
                     if (o.contains("Parcel")) {
@@ -227,10 +297,21 @@ public final class WorkerRequests implements QuestProviders.Provider {
                         site.remove("Parcel");
                         Worksites.get(level).setDirty();
                     }
+                    if (a.kind() == QuestClaims.Kind.NPC && a.entity() instanceof Mob supplier) {
+                        long value = transfer.get().effort();
+                        org.Azkerash.riftfall.construction.NpcAccounts.contribution(
+                                supplier,
+                                org.Azkerash.riftfall.construction.ContributionPayments
+                                        .employeeTotal(value));
+                    }
                     if (a.entity() instanceof ServerPlayer player) {
                         long coins =
                                 Math.min(
-                                        8,
+                                        o.contains("Parcel")
+                                                ? 8
+                                                : org.Azkerash.riftfall.construction
+                                                        .ContributionPayments.playerTotal(
+                                                        transfer.get().effort()),
                                         org.Azkerash.riftfall.construction.NpcAccounts.balance(
                                                 npc));
                         if (AssociationReputation.award(

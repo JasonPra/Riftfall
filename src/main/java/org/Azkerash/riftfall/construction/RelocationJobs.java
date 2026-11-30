@@ -616,7 +616,8 @@ public final class RelocationJobs {
         }
         for (var entity : level.getAllEntities())
             if (entity instanceof Mob npc)
-                for (String key : List.of("BuilderChest", "MerchantStockPos", "QuarryDepot"))
+                for (String key :
+                        List.of("BuilderChest", "MerchantStockPos", "QuarryDepot", "DeliveryStock"))
                     if (npc.getPersistentData().contains(key)
                             && old.isInside(BlockPos.of(npc.getPersistentData().getLong(key))))
                         npc.getPersistentData()

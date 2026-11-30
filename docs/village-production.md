@@ -2,7 +2,7 @@
 
 ## Current delivery status
 
-Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; architect AI and contract adapters use it to pause/resume shared sites and preserve contribution payments. Forestry is now integrated with designated huts, physical stock, finite tools/cargo, replanting and movable five-chunk-radius survey markers; see [forestry.md](forestry.md). Dedicated underground miners are integrated with required lodges, real tools/cargo and physical stockroom deliveries; see [mining.md](mining.md). Mason/quarry production and real miner/fisherman bucket collection are integrated; see [masonry.md](masonry.md). The workshop-integrated cobblestone crusher and gravel sieve are integrated. NPC contract delivery and meteor recovery are next.
+Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; architect AI and contract adapters use it to pause/resume shared sites and preserve contribution payments. Forestry is now integrated with designated huts, physical stock, finite tools/cargo, replanting and movable five-chunk-radius survey markers; see [forestry.md](forestry.md). Dedicated underground miners are integrated with required lodges, real tools/cargo and physical stockroom deliveries; see [mining.md](mining.md). Mason/quarry production and real miner/fisherman bucket collection are integrated; see [masonry.md](masonry.md). The workshop-integrated cobblestone crusher and gravel sieve are integrated. NPC physical supply delivery is integrated; see [supply-deliveries.md](supply-deliveries.md). Warehouse/courier design is next, ahead of meteor salvage; see [warehouse-design.md](warehouse-design.md).
 
 The guard/recruitment and shared sprint batch is documented in [village-guards.md](village-guards.md). Resource production remains separate from that combat batch.
 
@@ -43,7 +43,7 @@ The mason hires unemployed citizens temporarily as **quarry workers**, not addit
 
 ## Deferred design session
 
-A central warehouse and its distribution system are explicitly deferred until the current production batches are complete. Design that system with the user before implementation. Current storage remains physical, workplace-owned stockrooms. Foresters are limited to tree felling and sapling planting; broader forest habitat/undergrowth management is outside their role.
+The warehouse and courier batch now follows supply delivery, before meteor salvage. Design its layout and access rules with the user before implementation. Current storage remains physical, workplace-owned stockrooms. Foresters are limited to tree felling and sapling planting; broader forest habitat/undergrowth management is outside their role.
 
 ## Blueprint binding and relocation
 

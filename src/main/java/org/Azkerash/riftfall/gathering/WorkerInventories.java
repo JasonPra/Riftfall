@@ -14,6 +14,19 @@ public final class WorkerInventories {
     public static void drops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof VillageResident npc)
                 || !(npc.level() instanceof ServerLevel level)) return;
+        DeliveryGoal.release(npc);
+        var delivery = new DeliveryCargo(npc);
+        for (int i = 0; i < 9; i++)
+            if (!delivery.getItem(i).isEmpty())
+                event.getDrops()
+                        .add(
+                                new ItemEntity(
+                                        level,
+                                        npc.getX(),
+                                        npc.getY(),
+                                        npc.getZ(),
+                                        delivery.getItem(i).copy()));
+        npc.getPersistentData().remove("DeliveryCargo");
         var stock = org.Azkerash.riftfall.economy.ResidentStock.get(npc);
         if (stock != null) stock.claim(null);
         var cargo = new WorkerCargo(npc);

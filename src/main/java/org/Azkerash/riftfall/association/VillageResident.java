@@ -136,6 +136,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(1, new org.Azkerash.riftfall.gathering.DeliveryGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.GatheringGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MiningGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MasonryGoal(this));
