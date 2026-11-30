@@ -5,6 +5,7 @@ import net.neoforged.bus.api.IEventBus;
 /** Deferred content and attribute registrations, in dependency order. */
 final class RiftfallContent {
     static void register(IEventBus bus) {
+        org.Azkerash.riftfall.construction.VillageSurface.TYPES.register(bus);
         org.Azkerash.riftfall.economy.VillageEconomy.register(bus);
         org.Azkerash.riftfall.association.GuardStations.register(bus);
         org.Azkerash.riftfall.gathering.GatheringContent.register(bus);

@@ -83,7 +83,9 @@
     "NoiseGeneratorFluidAccess",
     "PrisonSleepStatusMixin",
     "TempestCraterRecoveryMixin",
-    "QuintessenceCraterRecoveryMixin"
+    "QuintessenceCraterRecoveryMixin",
+    "VillageSurfaceChangesMixin",
+    "VillageWorkContextMixin"
   ],
   "client": [
     "ChurchPriestRobesMixin",

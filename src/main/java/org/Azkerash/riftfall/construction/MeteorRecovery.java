@@ -130,6 +130,26 @@ public final class MeteorRecovery {
         }
     }
 
+    /** Mining a last deposit must not commit its empty cell as the new terrain blueprint. */
+    public static boolean preservesGround(
+            ServerLevel level, long village, BlockPos pos, BlockState now) {
+        var root = VillageConstructionData.get(level).village(village);
+        var original = root.getCompound("Damage").getCompound(Long.toString(pos.asLong()));
+        if (original.isEmpty()) return false;
+        var state =
+                NbtUtils.readBlockState(
+                        level.holderLookup(net.minecraft.core.registries.Registries.BLOCK),
+                        original.getCompound("State"));
+        if (ConstructionMaterials.matches(now, state)) return false;
+        for (String id : root.getCompound("MeteorImpacts").getAllKeys())
+            for (var key :
+                    root.getCompound("MeteorImpacts")
+                            .getCompound(id)
+                            .getList("Repairs", Tag.TAG_STRING))
+                if (key.getAsString().equals(Long.toString(pos.asLong()))) return true;
+        return false;
+    }
+
     public static boolean blocksRepair(ServerLevel level, long village, BlockPos pos) {
         var all = impacts(VillageConstructionData.get(level).village(village));
         String key = Long.toString(pos.asLong());
@@ -155,7 +175,10 @@ public final class MeteorRecovery {
                 var d = impact.getCompound("Deposits").getCompound(key);
                 if (!d.isEmpty()) d.putBoolean("Done", true);
                 for (var t : impact.getList("Repairs", Tag.TAG_STRING))
-                    if (t.getAsString().equals(key)) root.getCompound("Damage").remove(key);
+                    if (t.getAsString().equals(key)
+                            && (VillageProperty.playerLand(level, event.getPos())
+                                    || VillageSurface.workstation(level, event.getPlacedBlock())))
+                        root.getCompound("Damage").remove(key);
                 VillageConstructionData.get(level).setDirty();
             }
     }

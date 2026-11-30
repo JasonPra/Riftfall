@@ -251,6 +251,7 @@ public class MeteorVerification {
                 initialDeposits > 4 && initialDamage > initialDeposits,
                 "Missing debris/ground provenance");
         // A nearby player-style ore is not a meteor deposit and must be untouched.
+        VillageProperty.registerPlayerLand((world, pos) -> world == l && pos.equals(protectedOre));
         l.setBlock(protectedOre, Blocks.DIAMOND_ORE.defaultBlockState(), 3);
         original.remove(protectedOre.asLong());
         for (String k : root.getCompound("Damage").getAllKeys())
@@ -259,7 +260,7 @@ public class MeteorVerification {
                     "Architect repair not gated");
         System.out.println(
                 "METEOR_LAYOUT prepared=true actualTempest=true actualQuintessence=true"
-                    + " trackedImpacts=2 deposits="
+                        + " trackedImpacts=2 deposits="
                         + initialDeposits
                         + " originalGround="
                         + initialDamage
@@ -307,7 +308,7 @@ public class MeteorVerification {
                     "Miner cannot reach its stock");
             System.out.println(
                     "METEOR_SETUP passed=true supportedWorkers=true stockAccess=true"
-                        + " salvageGatesRepair=true");
+                            + " salvageGatesRepair=true");
         }
         check(l.getBlockState(protectedOre).is(Blocks.DIAMOND_ORE), "Unrelated ore was mined");
         int left = pending(l);
@@ -333,7 +334,7 @@ public class MeteorVerification {
                 stage = 1;
                 System.out.println(
                         "METEOR_SALVAGE_RESULT passed=true realLoot=true physicalDelivery=true"
-                            + " toolWear=true protectedOre=true exitRoute=true");
+                                + " toolWear=true protectedOre=true exitRoute=true");
             }
         }
         if (stage == 1 && root.getCompound("Damage").isEmpty()) {
@@ -347,8 +348,8 @@ public class MeteorVerification {
             check(dirt < 256, "Ground repair was free");
             System.out.println(
                     "METEOR_RESULT passed=true trackedBothGenerators=true minerSalvage=true"
-                        + " originalGroundRestored=true actualRepairMaterials=true"
-                        + " noOreRegeneration=true");
+                            + " originalGroundRestored=true actualRepairMaterials=true"
+                            + " noOreRegeneration=true");
             e.getServer().halt(false);
             return;
         }

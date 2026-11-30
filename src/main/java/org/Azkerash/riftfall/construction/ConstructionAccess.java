@@ -91,9 +91,14 @@ final class ConstructionAccess {
                             .getBlockState(p.above())
                             .getCollisionShape(npc.level(), p.above())
                             .isEmpty()
-                    || Vec3.atBottomCenterOf(p).add(0, npc.getEyeHeight(), 0).distanceToSqr(center)
-                            > 4.1 * 4.1) continue;
-            if (!visible(npc, Vec3.atBottomCenterOf(p).add(0, npc.getEyeHeight(), 0), target))
+                    || standing(p, target).add(0, npc.getEyeHeight(), 0).distanceToSqr(center)
+                            > 4.5 * 4.5) continue;
+            if (!npc.level()
+                            .noCollision(
+                                    npc,
+                                    npc.getBoundingBox()
+                                            .move(standing(p, target).subtract(npc.position())))
+                    || !visible(npc, standing(p, target).add(0, npc.getEyeHeight(), 0), target))
                 continue;
             candidates.add(p.immutable());
         }
@@ -114,7 +119,8 @@ final class ConstructionAccess {
                 // target.
                 if (npc.distanceToSqr(Vec3.atBottomCenterOf(p)) < 2.25) {
                     npc.getMoveControl()
-                            .setWantedPosition(p.getX() + .5, p.getY(), p.getZ() + .5, .7);
+                            .setWantedPosition(
+                                    standing(p, target).x, p.getY(), standing(p, target).z, .7);
                 }
                 return false;
             }
@@ -162,6 +168,19 @@ final class ConstructionAccess {
             }
         }
         return false;
+    }
+
+    /**
+     * Keep most of the feet on a verified support block while looking into a narrow repair hole.
+     */
+    private static Vec3 standing(BlockPos support, BlockPos target) {
+        var feet = Vec3.atBottomCenterOf(support);
+        if (target.getY() < support.getY() - 1)
+            return feet.add(
+                    Math.signum(target.getX() - support.getX()) * .25,
+                    0,
+                    Math.signum(target.getZ() - support.getZ()) * .25);
+        return feet;
     }
 
     static boolean safe(net.minecraft.world.level.pathfinder.Path path) {

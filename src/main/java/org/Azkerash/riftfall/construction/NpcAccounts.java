@@ -41,7 +41,7 @@ public final class NpcAccounts {
                 : null;
     }
 
-    private static long reserve(CompoundTag town) {
+    static long reserve(CompoundTag town) {
         if (!town.getBoolean("ReserveInitialized")) {
             town.putBoolean("ReserveInitialized", true);
             town.putLong("Reserve", 2500);

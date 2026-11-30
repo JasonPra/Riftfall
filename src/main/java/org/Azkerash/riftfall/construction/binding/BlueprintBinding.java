@@ -90,8 +90,10 @@ public final class BlueprintBinding {
             throw new IllegalArgumentException("Dismount seated occupants before binding");
         var anchor = BlueprintGrid.anchor(blueprint);
         var body =
-                SubLevelAssemblyHelper.assembleBlocks(
-                        level, anchor, blocks, new BoundingBox3i(blueprint));
+                org.Azkerash.riftfall.construction.VillageSurface.authorized(
+                        () ->
+                                SubLevelAssemblyHelper.assembleBlocks(
+                                        level, anchor, blocks, new BoundingBox3i(blueprint)));
         var r = new CompoundTag();
         r.putUUID("Job", job);
         r.putLong("SourceAnchor", anchor.asLong());
@@ -275,7 +277,11 @@ public final class BlueprintBinding {
         // blueprint.
         SubLevelAssemblyHelper.moveOtherStuff(
                 level, transform, blocks, new BoundingBox3i(expected));
-        SubLevelAssemblyHelper.moveBlocks(level, transform, blocks);
+        org.Azkerash.riftfall.construction.VillageSurface.authorized(
+                () -> {
+                    SubLevelAssemblyHelper.moveBlocks(level, transform, blocks);
+                    return null;
+                });
         SubLevelAssemblyHelper.moveTrackingPoints(
                 level, new BoundingBox3i(expected), null, transform);
         var sourceAnchor = BlockPos.of(r.getLong("SourceAnchor"));
