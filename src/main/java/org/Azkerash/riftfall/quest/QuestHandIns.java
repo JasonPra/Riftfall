@@ -111,8 +111,7 @@ public final class QuestHandIns {
                     remaining -= moved;
                     value += Math.max(0, effort.applyAsLong(goods));
                 } else if (requirement instanceof QuestRequirement.Equipment equipment
-                        && stack.is(equipment.icon())
-                        && QuestRequirement.usable(stack) >= equipment.minimumDurability()) {
+                        && equipment.accepts(stack)) {
                     var goods = stack.copyWithCount(1);
                     if (!InventoryTransactions.add(storage, goods)) return Optional.empty();
                     stack.shrink(1);

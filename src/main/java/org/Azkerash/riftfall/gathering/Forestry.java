@@ -126,8 +126,10 @@ final class Forestry {
                 || !new HashSet<>(actual.logs()).equals(new HashSet<>(expected.logs())))
             return false;
         var tool = cargo.getItem(0);
-        if (!(tool.getItem() instanceof AxeItem)
-                || tool.getMaxDamage() - tool.getDamageValue() < actual.logs().size()) return false;
+        if (!tool.isEmpty()
+                && (!(tool.getItem() instanceof AxeItem)
+                        || tool.getMaxDamage() - tool.getDamageValue() < actual.logs().size()))
+            return false;
         var destination = InventoryTransactions.copy(cargo, cargo.getContainerSize());
         int seed = -1;
         for (int i = 1; i < destination.size(); i++)
@@ -144,11 +146,12 @@ final class Forestry {
         for (var p : actual.logs()) level.removeBlock(p, false);
         level.setBlock(actual.root(), actual.sapling().defaultBlockState(), 3);
         InventoryTransactions.commit(cargo, destination);
-        cargo.getItem(0)
-                .hurtAndBreak(
-                        actual.logs().size(),
-                        npc,
-                        net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        if (!tool.isEmpty())
+            cargo.getItem(0)
+                    .hurtAndBreak(
+                            actual.logs().size(),
+                            npc,
+                            net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         cargo.setChanged();
         npc.setVillagerXp(Math.max(1, npc.getVillagerXp()));
         org.Azkerash.riftfall.construction.NpcAccounts.worked(npc);

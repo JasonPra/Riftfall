@@ -32,6 +32,25 @@ public interface QuestRequirement {
                 throw new IllegalArgumentException("Minimum durability must be positive");
         }
 
+        public boolean accepts(ItemStack stack) {
+            if (usable(stack) < minimumDurability) return false;
+            if (stack.is(icon)) return true;
+            if (icon == Items.WOODEN_AXE) return stack.getItem() instanceof AxeItem;
+            if (!(stack.getItem() instanceof PickaxeItem)) return false;
+            var block =
+                    icon == Items.WOODEN_PICKAXE
+                            ? net.minecraft.world.level.block.Blocks.STONE
+                            : icon == Items.STONE_PICKAXE
+                                    ? net.minecraft.world.level.block.Blocks.IRON_ORE
+                                    : icon == Items.IRON_PICKAXE
+                                            ? net.minecraft.world.level.block.Blocks.DIAMOND_ORE
+                                            : icon == Items.DIAMOND_PICKAXE
+                                                    ? net.minecraft.world.level.block.Blocks
+                                                            .OBSIDIAN
+                                                    : null;
+            return block != null && stack.isCorrectToolForDrops(block.defaultBlockState());
+        }
+
         public int required() {
             return 1;
         }
@@ -39,7 +58,7 @@ public interface QuestRequirement {
         public int current(Container inventory, CompoundTag progress) {
             for (int i = 0; i < slots(inventory); i++) {
                 var s = inventory.getItem(i);
-                if (s.is(icon) && usable(s) >= minimumDurability) return 1;
+                if (accepts(s)) return 1;
             }
             return 0;
         }

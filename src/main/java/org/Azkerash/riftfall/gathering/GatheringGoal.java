@@ -334,8 +334,15 @@ public final class GatheringGoal extends Goal {
             return;
         }
         var tool = cargo.getItem(0);
-        if (!(tool.getItem() instanceof AxeItem)
-                || tool.getMaxDamage() - tool.getDamageValue() < 32) {
+        if ((!(tool.getItem() instanceof AxeItem)
+                        || tool.getMaxDamage() - tool.getDamageValue() < 32)
+                && (!tool.isEmpty()
+                        || npc.distanceToSqr(
+                                        net.minecraft.world.phys.Vec3.atCenterOf(
+                                                chest.getBlockPos()))
+                                <= 9
+                        || npc.level().getGameTime()
+                                >= npc.getPersistentData().getLong("ForesterToolCheck"))) {
             if (!approach(chest.getBlockPos(), 3)) return;
             var stock = InventoryTransactions.copy(chest, chest.getContainerSize());
             int replacement = -1;
@@ -346,21 +353,32 @@ public final class GatheringGoal extends Goal {
                     break;
                 }
             if (replacement < 0) {
-                WorkerRequests.need(npc, Items.IRON_AXE, 1);
-                pause("axe");
+                WorkerRequests.need(npc, Items.WOODEN_AXE, 1);
+                npc.getPersistentData()
+                        .putLong("ForesterToolCheck", npc.level().getGameTime() + 1200);
+                if (!tool.isEmpty()) {
+                    if (!InventoryTransactions.add(stock, tool)) {
+                        pause("stockroom_full");
+                        return;
+                    }
+                    InventoryTransactions.commit(chest, stock);
+                    cargo.setItem(0, ItemStack.EMPTY);
+                }
+            } else {
+                var next = stock.get(replacement).copyWithCount(1);
+                stock.get(replacement).shrink(1);
+                if (!tool.isEmpty() && !InventoryTransactions.add(stock, tool)) {
+                    pause("stockroom_full");
+                    return;
+                }
+                InventoryTransactions.commit(chest, stock);
+                cargo.setItem(0, next);
+                cargo.setChanged();
+                WorkerRequests.supplied(npc, Items.WOODEN_AXE);
+                WorkerRequests.supplied(npc, Items.IRON_AXE);
+                cutting = 0;
                 return;
             }
-            var next = stock.get(replacement).copyWithCount(1);
-            stock.get(replacement).shrink(1);
-            if (!tool.isEmpty() && !InventoryTransactions.add(stock, tool)) {
-                pause("stockroom_full");
-                return;
-            }
-            InventoryTransactions.commit(chest, stock);
-            cargo.setItem(0, next);
-            cargo.setChanged();
-            WorkerRequests.supplied(npc, Items.IRON_AXE);
-            return;
         }
         // Natural leaf decay supplies replacement saplings, never fabricated seeds.
         for (var item :
@@ -420,7 +438,9 @@ public final class GatheringGoal extends Goal {
         npc.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         npc.getPersistentData().putString("GatherStatus", "cutting");
         cutting += 10;
-        if (cutting < tree.logs().size() * 12) return;
+        if (cutting
+                < SmithingPolicy.treeWorkTicks(
+                        tree.logs().size(), cargo.getItem(0).getItem() instanceof AxeItem)) return;
         if (ProductionWorkplaces.stock(npc, anchor, "foresters_hut") == null) {
             pause("workplace");
             return;

@@ -132,15 +132,17 @@ public final class MiningGoal extends Goal {
         }
         boolean diamond = npc.getPersistentData().getBoolean("MineNeedsDiamond");
         var held = cargo.getItem(0);
-        if (!miningTool(held, diamond) || held.getMaxDamage() - held.getDamageValue() < 16) {
+        if (!miningTool(held, diamond)
+                || !adequate(held, requiredTool())
+                || held.getMaxDamage() - held.getDamageValue() < 16) {
             if (!depotTravel()
                     || !WorkerLogistics.tool(
                             npc,
                             cargo,
                             stock,
                             stock.getBlockPos(),
-                            s -> miningTool(s, diamond),
-                            diamond ? Items.DIAMOND_PICKAXE : Items.IRON_PICKAXE)) return;
+                            s -> miningTool(s, diamond) && adequate(s, requiredTool()),
+                            diamond ? Items.DIAMOND_PICKAXE : requiredTool())) return;
         }
         var permit = Worksites.get(level).site(station);
         var entrance = BlockPos.of(npc.getPersistentData().getLong("MineEntrance"));
@@ -195,6 +197,7 @@ public final class MiningGoal extends Goal {
             for (var p : BlockPos.betweenClosed(current.offset(-2, 0, -2), current.offset(2, 2, 2)))
                 if (level.getBlockState(p).is(net.neoforged.neoforge.common.Tags.Blocks.ORES)
                         && Mining.safe(level, p)
+                        && cargo.getItem(0).isCorrectToolForDrops(level.getBlockState(p))
                         && WorkerLogistics.visible(npc, p)
                         && npc.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(p)) < 16) {
                     target = p.immutable();
@@ -217,8 +220,25 @@ public final class MiningGoal extends Goal {
         var tool = cargo.getItem(0);
         if (level.getBlockState(target).requiresCorrectToolForDrops()
                 && !tool.isCorrectToolForDrops(level.getBlockState(target))) {
-            npc.getPersistentData().putBoolean("MineNeedsDiamond", true);
-            WorkerRequests.need(npc, Items.DIAMOND_PICKAXE, 1);
+            Item upgrade = Items.DIAMOND_PICKAXE;
+            for (Item candidate :
+                    new Item[] {
+                        Items.WOODEN_PICKAXE,
+                        Items.STONE_PICKAXE,
+                        Items.IRON_PICKAXE,
+                        Items.DIAMOND_PICKAXE
+                    })
+                if (new ItemStack(candidate).isCorrectToolForDrops(level.getBlockState(target))) {
+                    upgrade = candidate;
+                    break;
+                }
+            npc.getPersistentData()
+                    .putString(
+                            "MineRequiredPickaxe",
+                            net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                    .getKey(upgrade)
+                                    .toString());
+            WorkerRequests.need(npc, upgrade, 1);
             WorkerLogistics.pause(npc, "better_pickaxe");
             return;
         }
@@ -244,8 +264,29 @@ public final class MiningGoal extends Goal {
 
     private static boolean miningTool(ItemStack tool, boolean diamond) {
         return tool.getItem() instanceof PickaxeItem
-                && tool.isCorrectToolForDrops(
-                        (diamond ? Blocks.OBSIDIAN : Blocks.DIAMOND_ORE).defaultBlockState());
+                && (!diamond || tool.isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()));
+    }
+
+    private Item requiredTool() {
+        var id =
+                net.minecraft.resources.ResourceLocation.tryParse(
+                        npc.getPersistentData().getString("MineRequiredPickaxe"));
+        return id == null
+                ? Items.WOODEN_PICKAXE
+                : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id);
+    }
+
+    private static boolean adequate(ItemStack actual, Item requested) {
+        var state =
+                (requested == Items.DIAMOND_PICKAXE
+                                ? Blocks.OBSIDIAN
+                                : requested == Items.IRON_PICKAXE
+                                        ? Blocks.DIAMOND_ORE
+                                        : requested == Items.STONE_PICKAXE
+                                                ? Blocks.IRON_ORE
+                                                : Blocks.STONE)
+                        .defaultBlockState();
+        return actual.getItem() instanceof PickaxeItem && actual.isCorrectToolForDrops(state);
     }
 
     private boolean depotTravel() {
