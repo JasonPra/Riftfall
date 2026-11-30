@@ -3,12 +3,9 @@ package org.Azkerash.riftfall.construction;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.*;
-import net.minecraft.world.*;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 public final class DraftingTable extends Block {
@@ -36,14 +33,4 @@ public final class DraftingTable extends Block {
         return SHAPE;
     }
 
-    @Override
-    protected InteractionResult useWithoutItem(
-            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide) {
-            player.sendSystemMessage(
-                    net.minecraft.network.chat.Component.translatable(
-                            "message.riftfall.drafting_table"));
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
-    }
 }
