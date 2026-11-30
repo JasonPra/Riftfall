@@ -58,7 +58,8 @@ final class WorkerLogistics {
             npc.getNavigation().stop();
             return true;
         }
-        if (npc.level().getBlockState(p).getCollisionShape(npc.level(), p).isEmpty()) {
+        if (npc.level().getFluidState(p).isEmpty()
+                && npc.level().getBlockState(p).getCollisionShape(npc.level(), p).isEmpty()) {
             var path = npc.getNavigation().createPath(p, 0);
             if (path != null && path.canReach()) {
                 npc.getNavigation().moveTo(path, 1);
@@ -70,6 +71,7 @@ final class WorkerLogistics {
             var point = q.immutable();
             var feet = Vec3.atBottomCenterOf(point);
             if (point.equals(p)
+                    || !npc.level().getFluidState(point).isEmpty()
                     || feet.distanceToSqr(Vec3.atCenterOf(p))
                             > Math.pow(Math.max(.25, range - .75), 2)
                     || !npc.level()
@@ -136,6 +138,17 @@ final class WorkerLogistics {
             BlockPos pos,
             Predicate<ItemStack> allowed,
             Item requested) {
+        return tool(npc, cargo, chest, pos, allowed, requested, npc);
+    }
+
+    static boolean tool(
+            VillageResident npc,
+            WorkerCargo cargo,
+            Container chest,
+            BlockPos pos,
+            Predicate<ItemStack> allowed,
+            Item requested,
+            VillageResident issuer) {
         var tool = cargo.getItem(0);
         if (allowed.test(tool) && tool.getMaxDamage() - tool.getDamageValue() >= 16) return true;
         if (!approach(npc, pos, 3)) return false;
@@ -148,7 +161,7 @@ final class WorkerLogistics {
                 break;
             }
         if (index < 0) {
-            WorkerRequests.need(npc, requested, 1);
+            WorkerRequests.need(issuer, requested, 1);
             pause(npc, "pickaxe");
             return false;
         }
@@ -161,7 +174,7 @@ final class WorkerLogistics {
         InventoryTransactions.commit(chest, stock);
         cargo.setItem(0, next);
         cargo.setChanged();
-        WorkerRequests.supplied(npc, requested);
+        WorkerRequests.supplied(issuer, requested);
         return false;
     }
 

@@ -66,6 +66,10 @@ public final class Worksites extends SavedData {
         setDirty();
     }
 
+    public static boolean playerPlaced(ServerLevel level, BlockPos pos) {
+        return get(level).placed.contains(Long.toString(pos.asLong()));
+    }
+
     public static boolean protectedBlock(ServerLevel level, BlockPos pos) {
         if (get(level).placed.contains(Long.toString(pos.asLong()))) return true;
         if (level.structureManager()

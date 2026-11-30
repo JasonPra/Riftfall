@@ -150,14 +150,25 @@ public final class WorkerRequests implements QuestProviders.Provider {
             var o = orders(npc).getCompound(key);
             if (!QuestClaims.visible(o, viewer.getUUID(), QuestClaims.Kind.PLAYER)) continue;
             return new QuestMarkers.Marker(
-                    o.hasUUID("Claimant")
-                            ? o.getString("Item").contains("axe")
-                                    ? QuestMarkers.Icon.TOOL
-                                    : QuestMarkers.Icon.WOOD
-                            : QuestMarkers.Icon.AVAILABLE,
+                    o.hasUUID("Claimant") ? supplyIcon(o) : QuestMarkers.Icon.AVAILABLE,
                     o.hasUUID("Claimant"));
         }
         return null;
+    }
+
+    private static QuestMarkers.Icon supplyIcon(CompoundTag order) {
+        if (order.contains("Parcel")) return QuestMarkers.Icon.WOOD;
+        var id = ResourceLocation.tryParse(order.getString("Item"));
+        if (id == null) return QuestMarkers.Icon.FURNISHINGS;
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id);
+        if (item instanceof DiggerItem) return QuestMarkers.Icon.TOOL;
+        return switch (org.Azkerash.riftfall.construction.MaterialOrders.category(item)) {
+            case WOOD -> QuestMarkers.Icon.WOOD;
+            case MASONRY -> QuestMarkers.Icon.STONE;
+            case METAL -> QuestMarkers.Icon.METAL;
+            case TOOLS -> QuestMarkers.Icon.TOOL;
+            default -> QuestMarkers.Icon.FURNISHINGS;
+        };
     }
 
     @Override
@@ -225,9 +236,11 @@ public final class WorkerRequests implements QuestProviders.Provider {
                         if (AssociationReputation.award(
                                 player,
                                 "worker:" + o.getString("Id"),
-                                MiningGoal.profession(npc)
-                                        ? AssociationReputation.Branch.MINING
-                                        : AssociationReputation.Branch.FORESTRY,
+                                MasonryGoal.profession(npc)
+                                        ? AssociationReputation.Branch.MASONRY
+                                        : MiningGoal.profession(npc)
+                                                ? AssociationReputation.Branch.MINING
+                                                : AssociationReputation.Branch.FORESTRY,
                                 new AssociationReputation.Reward(coins, 1, 1)))
                             org.Azkerash.riftfall.construction.NpcAccounts.balance(
                                     npc,

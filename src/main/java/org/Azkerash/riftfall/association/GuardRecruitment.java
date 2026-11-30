@@ -75,6 +75,7 @@ public final class GuardRecruitment {
         var level = (ServerLevel) citizen.level();
         var roster = GuardRoster.get(level);
         if (citizen.isBaby()
+                || org.Azkerash.riftfall.gathering.QuarryStaff.employed(citizen)
                 || citizen.hurtTime > 0
                 || citizen.isRemoved()
                 || citizen.getVillagerData().getProfession() != GuardStations.RECRUIT.get()

@@ -29,6 +29,8 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     }
 
     public AssociationNpc.Role role() {
+        if (org.Azkerash.riftfall.gathering.QuarryStaff.employed(this))
+            return AssociationNpc.Role.MASON;
         var id =
                 net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
                         .getKey(getVillagerData().getProfession())
@@ -55,6 +57,9 @@ public final class VillageResident extends Villager implements ResidentAppearanc
 
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (org.Azkerash.riftfall.gathering.QuarryStaff.employed(this))
+            return net.minecraft.network.chat.Component.translatable(
+                    "entity.riftfall.quarry_worker");
         var job =
                 net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(
                         getVillagerData().getProfession());
@@ -131,7 +136,10 @@ public final class VillageResident extends Villager implements ResidentAppearanc
         super.registerGoals();
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.GatheringGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MiningGoal(this));
+        goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MasonryGoal(this));
+        goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.QuarryGoal(this));
         goalSelector.addGoal(0, new DoorYieldGoal(this));
+        goalSelector.addGoal(1, new org.Azkerash.riftfall.gathering.FluidCollectionGoal(this));
         // Construction pauses the villager brain, including its InteractWithDoor behavior.
         // Keep doors usable on construction paths without competing with the normal brain.
         goalSelector.addGoal(
@@ -175,7 +183,19 @@ public final class VillageResident extends Villager implements ResidentAppearanc
         if (org.Azkerash.riftfall.gathering.GatheringGoal.profession(this)
                 && hand == net.minecraft.world.InteractionHand.MAIN_HAND
                 && player instanceof net.minecraft.server.level.ServerPlayer server) {
-            if (!org.Azkerash.riftfall.gathering.WorkerRequests.interact(this, server))
+            if (org.Azkerash.riftfall.gathering.MasonryGoal.profession(this)
+                    && !player.isShiftKeyDown()
+                    && org.Azkerash.riftfall.gathering.MasonryGoal.workplace(this) != null) {
+                if (!server.getPersistentData().getBoolean("RiftfallMasonSupplyHint")) {
+                    server.sendSystemMessage(
+                            net.minecraft.network.chat.Component.translatable(
+                                    "message.riftfall.mason_supplies"));
+                    server.getPersistentData().putBoolean("RiftfallMasonSupplyHint", true);
+                }
+                return super.mobInteract(player, hand);
+            }
+            boolean offered = org.Azkerash.riftfall.gathering.WorkerRequests.interact(this, server);
+            if (!offered)
                 server.displayClientMessage(
                         net.minecraft.network.chat.Component.translatable(
                                 "worker.riftfall.status."

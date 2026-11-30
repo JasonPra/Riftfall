@@ -31,11 +31,17 @@ public final class GatheringGoal extends Goal {
 
     public static boolean profession(VillageResident n) {
         return n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get()
-                || MiningGoal.profession(n);
+                || MiningGoal.profession(n)
+                || MasonryGoal.profession(n)
+                || QuarryStaff.employed(n);
     }
 
     public static boolean working(VillageResident n) {
-        return ACTIVE.contains(n) || MiningGoal.working(n);
+        return ACTIVE.contains(n)
+                || MiningGoal.working(n)
+                || MasonryGoal.working(n)
+                || QuarryGoal.working(n)
+                || FluidCollectionGoal.working(n);
     }
 
     private Optional<BlockPos> station() {

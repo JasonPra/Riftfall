@@ -37,7 +37,7 @@ public final class MaterialOrders {
             return Category.METAL;
         }
         if (id.matches(
-                ".*(stone|brick|sand|dirt|grass|path|gravel|plaster|calcite|deepslate|granite|andesite|diorite|terracotta).*")) {
+                ".*(stone|brick|glass|clay|quartz|basalt|obsidian|prismarine|purpur|amethyst|concrete|sand|dirt|grass|path|gravel|plaster|calcite|deepslate|granite|andesite|diorite|terracotta).*")) {
             return Category.MASONRY;
         }
         return Category.FURNISHINGS;

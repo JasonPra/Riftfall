@@ -15,7 +15,7 @@ public final class WorkerInventories {
         if (!(event.getEntity() instanceof VillageResident npc)
                 || !(npc.level() instanceof ServerLevel level)) return;
         var stock = org.Azkerash.riftfall.economy.ResidentStock.get(npc);
-        if (stock != null && GatheringGoal.profession(npc)) stock.claim(null);
+        if (stock != null) stock.claim(null);
         var cargo = new WorkerCargo(npc);
         for (int i = 0; i < cargo.getContainerSize(); i++) {
             var s = cargo.getItem(i);

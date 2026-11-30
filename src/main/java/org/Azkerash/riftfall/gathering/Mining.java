@@ -37,10 +37,15 @@ final class Mining {
     }
 
     static boolean harvest(VillageResident npc, BlockPos p, WorkerCargo cargo) {
+        return harvestApproved(npc, p, cargo, safe((ServerLevel) npc.level(), p));
+    }
+
+    static boolean harvestApproved(
+            VillageResident npc, BlockPos p, WorkerCargo cargo, boolean approved) {
         var level = (ServerLevel) npc.level();
         var state = level.getBlockState(p);
         var tool = cargo.getItem(0);
-        if (!safe(level, p)
+        if (!approved
                 || !(tool.getItem() instanceof PickaxeItem)
                 || tool.getMaxDamage() - tool.getDamageValue() < 1
                 || state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state)

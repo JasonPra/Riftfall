@@ -78,6 +78,10 @@ public final class ResidentStock {
                 || resident.getVillagerData().getProfession() == VillagerProfession.NITWIT) {
             return null;
         }
+        if (resident.getVillagerData().getProfession() == VillagerProfession.FISHERMAN) {
+            var existing = org.Azkerash.riftfall.gathering.FishingWorkplace.claimChest(resident);
+            if (existing != null) return existing;
+        }
         var level = (ServerLevel) resident.level();
         for (var memory : List.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE)) {
             var home = resident.getBrain().getMemory(memory);

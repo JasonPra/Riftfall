@@ -380,5 +380,18 @@
   "worker.riftfall.status.mining": "Excavating the mine and collecting exposed ores.",
   "worker.riftfall.status.mine_exhausted": "This mining drift is complete.",
   "worker.riftfall.status.mining_blocked": "The mine is blocked or unsafe; I will not dig through it.",
-  "faction.riftfall.mining": "Miners Guild"
+  "faction.riftfall.mining": "Miners Guild",
+  "entity.riftfall.quarry_worker": "Quarry Worker",
+  "faction.riftfall.masonry": "Masons Guild",
+  "worker.riftfall.status.masonry": "Cutting and refining stone.",
+  "worker.riftfall.status.masonry_idle": "Our current stone orders are supplied.",
+  "worker.riftfall.status.generator_blocked": "The generator basin needs clearing or repairs.",
+  "worker.riftfall.status.generator_supplies": "The quarry needs real water and lava buckets.",
+  "worker.riftfall.status.buckets": "I need an empty bucket and room to carry it.",
+  "worker.riftfall.status.fuel": "The furnace needs fuel.",
+  "worker.riftfall.status.generator_wait": "Waiting for the cobblestone generator.",
+  "worker.riftfall.status.stone_surplus": "We have enough stone for now.",
+  "worker.riftfall.status.quarrying": "Quarrying cobblestone.",
+  "worker.riftfall.status.masonry_materials": "Waiting for materials for the stone and glass orders.",
+  "message.riftfall.mason_supplies": "Sneak-use a mason to ask about supply work."
 }
