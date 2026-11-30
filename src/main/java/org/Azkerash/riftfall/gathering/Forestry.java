@@ -7,6 +7,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 
 import org.Azkerash.riftfall.association.VillageResident;
+import org.Azkerash.riftfall.compat.treechop.TreeChopCompat;
 import org.Azkerash.riftfall.inventory.InventoryTransactions;
 
 import java.util.*;
@@ -32,11 +33,11 @@ final class Forestry {
 
     static Tree tree(
             ServerLevel level, BlockPos root, WorkArea area, net.minecraft.nbt.CompoundTag permit) {
-        var log = level.getBlockState(root).getBlock();
+        var log = TreeChopCompat.original(level, root).getBlock();
         var sapling = SAPLINGS.get(log);
         if (sapling == null || !level.getBlockState(root.below()).is(BlockTags.DIRT)) return null;
         for (var d : Direction.Plane.HORIZONTAL)
-            if (level.getBlockState(root.relative(d)).is(log)) return null;
+            if (TreeChopCompat.original(level, root.relative(d)).is(log)) return null;
         var queue = new ArrayDeque<BlockPos>();
         var seen = new HashSet<BlockPos>();
         queue.add(root);
@@ -48,14 +49,15 @@ final class Forestry {
                     || !area.contains(p.getX(), p.getY(), p.getZ())
                     || !level.hasChunkAt(p)
                     || Worksites.protectedBlock(level, p)
-                    || level.getBlockEntity(p) != null) return null;
+                    || level.getBlockEntity(p) != null && !TreeChopCompat.chopped(level, p))
+                return null;
             if (level.structureManager()
                     .getStructureWithPieceAt(p, net.minecraft.tags.StructureTags.VILLAGE)
                     .isValid()) return null;
             for (var d : Direction.values()) {
                 var next = p.relative(d);
                 if (!level.hasChunkAt(next)) return null;
-                var state = level.getBlockState(next);
+                var state = TreeChopCompat.original(level, next);
                 if (state.is(log) && !seen.contains(next)) queue.add(next);
                 if (state.is(BlockTags.LEAVES)
                         && state.hasProperty(LeavesBlock.PERSISTENT)
@@ -100,7 +102,7 @@ final class Forestry {
             // Walk down a candidate trunk; never scan a full world's vertical height.
             for (int y = top; y >= Math.max(area.minY(), top - 32); y--) {
                 var p = new BlockPos(x, y, z);
-                if (!SAPLINGS.containsKey(level.getBlockState(p).getBlock())) continue;
+                if (!SAPLINGS.containsKey(TreeChopCompat.original(level, p).getBlock())) continue;
                 if (!level.getBlockState(p.below()).is(BlockTags.DIRT)) continue;
                 var tree = tree(level, p, area, permit);
                 if (tree != null) {
@@ -111,6 +113,45 @@ final class Forestry {
         }
         permit.putLong("ScanCursor", cursor);
         return null;
+    }
+
+    static TreeChopCompat.Result chop(
+            VillageResident npc,
+            WorkerCargo cargo,
+            Tree expected,
+            WorkArea area,
+            net.minecraft.nbt.CompoundTag permit) {
+        var level = (ServerLevel) npc.level();
+        var actual = tree(level, expected.root(), area, permit);
+        if (actual == null
+                || actual.log() != expected.log()
+                || !new HashSet<>(actual.logs()).equals(new HashSet<>(expected.logs())))
+            return TreeChopCompat.Result.BLOCKED;
+        var tool = cargo.getItem(0);
+        if (!tool.isEmpty()
+                && (!(tool.getItem() instanceof AxeItem)
+                        || tool.getMaxDamage() - tool.getDamageValue() < 1))
+            return TreeChopCompat.Result.BLOCKED;
+        int seed = -1;
+        for (int i = 1; i < 9; i++)
+            if (cargo.getItem(i).is(actual.sapling().asItem())) {
+                seed = i;
+                break;
+            }
+        if (seed < 0) return TreeChopCompat.Result.BLOCKED;
+        var space = InventoryTransactions.copy(cargo, 9);
+        if (!InventoryTransactions.add(
+                space, new ItemStack(actual.log().asItem(), actual.logs().size()), 1))
+            return TreeChopCompat.Result.BLOCKED;
+        var result = TreeChopCompat.chop(npc, cargo, actual.root(), new HashSet<>(actual.logs()));
+        if (result == TreeChopCompat.Result.FELLED) {
+            cargo.getItem(seed).shrink(1);
+            level.setBlock(actual.root(), actual.sapling().defaultBlockState(), 3);
+            cargo.setChanged();
+            npc.setVillagerXp(Math.max(1, npc.getVillagerXp()));
+            org.Azkerash.riftfall.construction.NpcAccounts.worked(npc);
+        }
+        return result;
     }
 
     static boolean fell(

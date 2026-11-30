@@ -120,3 +120,11 @@ type="required"
 versionRange="[2.0.6,2.1)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional progressive forestry; Riftfall still runs without TreeChop.
+[[dependencies."${mod_id}"]]
+modId="treechop"
+type="optional"
+versionRange="[0.19.3,)"
+ordering="AFTER"
+side="BOTH"

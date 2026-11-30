@@ -20,8 +20,7 @@ public final class GatheringGoal extends Goal {
     private final VillageResident npc;
     private Forestry.Tree tree;
     private int cutting;
-    private long revision, failedSince;
-    private Vec3 progressPosition;
+    private long revision;
     private org.Azkerash.riftfall.economy.StockChest workplace;
 
     public GatheringGoal(VillageResident npc) {
@@ -108,8 +107,6 @@ public final class GatheringGoal extends Goal {
         WorkerLogistics.shift(npc, true);
         tree = null;
         cutting = 0;
-        failedSince = 0;
-        progressPosition = npc.position();
     }
 
     @Override
@@ -126,60 +123,29 @@ public final class GatheringGoal extends Goal {
         npc.getPersistentData().putLong("GatherRetry", npc.level().getGameTime() + 200);
     }
 
-    private boolean visible(BlockPos p) {
-        var hit =
-                npc.level()
-                        .clip(
-                                new net.minecraft.world.level.ClipContext(
-                                        npc.getEyePosition(),
-                                        Vec3.atCenterOf(p),
-                                        net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                                        net.minecraft.world.level.ClipContext.Fluid.NONE,
-                                        npc));
-        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
-                || hit.getBlockPos().equals(p);
-    }
-
     private boolean approach(BlockPos p, double range) {
-        if (npc.distanceToSqr(p.getX() + .5, npc.getY(), p.getZ() + .5) <= range * range
-                && Math.abs(npc.getY() - p.getY()) <= 4
-                && visible(p)) {
-            failedSince = 0;
-            npc.getNavigation().stop();
-            return true;
-        }
-        if (failedSince == 0
-                || progressPosition == null
-                || npc.position().distanceToSqr(progressPosition) > 4) {
-            failedSince = npc.level().getGameTime();
-            progressPosition = npc.position();
-        }
-        if (npc.level().getGameTime() - failedSince > 200) {
-            pause("path_blocked");
-            return false;
-        }
         var destination = Vec3.atBottomCenterOf(p);
         var delta = destination.subtract(npc.position());
         if (delta.horizontalDistanceSqr() > 28 * 28) {
-            destination = npc.position().add(delta.normalize().scale(24));
-            var probe = BlockPos.containing(destination);
+            var probe = BlockPos.containing(npc.position().add(delta.normalize().scale(24)));
             if (!npc.level().hasChunkAt(probe)) {
                 pause("marker_unloaded");
                 return false;
             }
-            destination =
-                    new Vec3(
-                            destination.x,
+            probe =
+                    probe.atY(
                             npc.level()
                                     .getHeight(
                                             net.minecraft.world.level.levelgen.Heightmap.Types
                                                     .MOTION_BLOCKING_NO_LEAVES,
                                             probe.getX(),
-                                            probe.getZ()),
-                            destination.z);
+                                            probe.getZ()));
+            WorkerLogistics.approach(npc, probe, range);
+            return false;
         }
-        npc.getNavigation().moveTo(destination.x, destination.y, destination.z, 1);
-        return false;
+        // Choose supported, visible standing positions, rather than asking navigation to
+        // walk into the tree/chest itself. This also preserves physical stockroom access.
+        return WorkerLogistics.approach(npc, p, range);
     }
 
     private boolean survey(
@@ -390,8 +356,9 @@ public final class GatheringGoal extends Goal {
             var pos = item.blockPosition();
             var s = item.getItem();
             if (!area.contains(pos.getX(), pos.getY(), pos.getZ())
-                    || !(s.getItem() instanceof BlockItem b)
-                    || !Forestry.SAPLINGS.containsValue(b.getBlock())
+                    || (!(s.getItem() instanceof BlockItem b)
+                                    || !Forestry.SAPLINGS.containsValue(b.getBlock()))
+                            && !npc.getUUID().equals(item.getTarget())
                     || item.getTarget() != null && !item.getTarget().equals(npc.getUUID()))
                 continue;
             var pack = InventoryTransactions.copy(cargo, 9);
@@ -433,18 +400,33 @@ public final class GatheringGoal extends Goal {
             pause("sapling");
             return;
         }
-        if (!approach(tree.root().above(), 2.5)) return;
+        if (!approach(tree.root().above(), 3)) return;
         npc.getLookControl()
                 .setLookAt(
                         tree.root().getX() + .5, tree.root().getY() + 1, tree.root().getZ() + .5);
         npc.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         npc.getPersistentData().putString("GatherStatus", "cutting");
         cutting += 10;
-        if (cutting
-                < SmithingPolicy.treeWorkTicks(
-                        tree.logs().size(), cargo.getItem(0).getItem() instanceof AxeItem)) return;
+        boolean axe = cargo.getItem(0).getItem() instanceof AxeItem;
+        // This goal runs every ten ticks; use whole cadence intervals to retain a real
+        // tenfold bare-hand delay for each progressive TreeChop action.
+        int required =
+                org.Azkerash.riftfall.compat.treechop.TreeChopCompat.active()
+                        ? (axe ? 20 : 200)
+                        : SmithingPolicy.treeWorkTicks(tree.logs().size(), axe);
+        if (cutting < required) return;
         if (ProductionWorkplaces.stock(npc, anchor, "foresters_hut") == null) {
             pause("workplace");
+            return;
+        }
+        if (org.Azkerash.riftfall.compat.treechop.TreeChopCompat.active()) {
+            var result = Forestry.chop(npc, cargo, tree, area, permit);
+            cutting = 0;
+            if (result == org.Azkerash.riftfall.compat.treechop.TreeChopCompat.Result.PROGRESS)
+                return;
+            if (result == org.Azkerash.riftfall.compat.treechop.TreeChopCompat.Result.BLOCKED)
+                pause("tree_changed_or_cargo_full");
+            tree = null;
             return;
         }
         if (!Forestry.fell(npc, cargo, tree, area, permit)) pause("tree_changed_or_cargo_full");
