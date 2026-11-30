@@ -23,6 +23,11 @@ public final class AssociationCombatPatch extends HumanoidMobPatch<AssociationNp
 
     @Override
     public void updateMotion(boolean considerInaction) {
+        if (original.isSleeping() && original.isAlive()) {
+            currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.SLEEP;
+            currentCompositeMotion = yesman.epicfight.api.animation.LivingMotions.NONE;
+            return;
+        }
         commonAggressiveMobUpdateMotion(considerInaction);
         if (NpcSprint.running(original, getEntityState().inaction()))
             currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.RUN;

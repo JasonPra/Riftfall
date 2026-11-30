@@ -10,6 +10,24 @@ public final class WanderingMerchant extends WanderingTrader implements Resident
         super(type, level);
     }
 
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(-3, new CivicRestGoal(this));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        CivicRestGoal.maintain(this);
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        CivicRestGoal.releaseReservation(this);
+        super.die(source);
+    }
+
     public AssociationAppearance appearance() {
         return AssociationAppearance.seeded(getUUID().hashCode());
     }

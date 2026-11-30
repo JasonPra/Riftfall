@@ -115,8 +115,30 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     }
 
     @Override
+    protected net.minecraft.world.entity.ai.Brain<?> makeBrain(
+            com.mojang.serialization.Dynamic<?> dynamic) {
+        var brain = brainProvider().makeBrain(dynamic);
+        ResidentRoutine.configure(this, brain);
+        return brain;
+    }
+
+    @Override
+    public void refreshBrain(ServerLevel level) {
+        getBrain().stopAll(level, this);
+        brain = getBrain().copyWithoutBehaviors();
+        ResidentRoutine.configure(this, getBrain());
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        CivicRestGoal.releaseReservation(this);
+        super.die(source);
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        CivicRestGoal.maintain(this);
         if (getPersistentData()
                 .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY)) return;
         if (!level().isClientSide && !appearanceChosen) {
@@ -137,6 +159,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(-3, new CivicRestGoal(this));
         goalSelector.addGoal(1, new org.Azkerash.riftfall.gathering.MeteorSalvageGoal(this));
         goalSelector.addGoal(1, new org.Azkerash.riftfall.gathering.DeliveryGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.GatheringGoal(this));
@@ -153,11 +176,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                 new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true) {
                     @Override
                     public boolean canUse() {
-                        return (org.Azkerash.riftfall.construction.ArchitectProjects.busy(
-                                                VillageResident.this)
-                                        || org.Azkerash.riftfall.gathering.GatheringGoal.working(
-                                                VillageResident.this))
-                                && super.canUse();
+                        return super.canUse();
                     }
                 });
         goalSelector.addGoal(
@@ -166,6 +185,8 @@ public final class VillageResident extends Villager implements ResidentAppearanc
 
     @Override
     protected void customServerAiStep() {
+        if (CivicRestGoal.resting(this)) return;
+        ResidentRoutine.activity(this);
         if (DoorYieldGoal.waiting(this)
                 || org.Azkerash.riftfall.gathering.GatheringGoal.working(this)) return;
         if (org.Azkerash.riftfall.construction.WorkstationMoves.holdProfession(this)) {

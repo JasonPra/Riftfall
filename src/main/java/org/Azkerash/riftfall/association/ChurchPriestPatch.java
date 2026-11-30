@@ -27,6 +27,11 @@ public final class ChurchPriestPatch extends HumanoidMobPatch<ChurchPriest> {
 
     @Override
     public void updateMotion(boolean inaction) {
+        if (original.isSleeping() && original.isAlive()) {
+            currentLivingMotion = yesman.epicfight.api.animation.LivingMotions.SLEEP;
+            currentCompositeMotion = yesman.epicfight.api.animation.LivingMotions.NONE;
+            return;
+        }
         commonMobUpdateMotion(inaction);
         if (NpcSprint.running(original, getEntityState().inaction()))
             currentLivingMotion = LivingMotions.RUN;

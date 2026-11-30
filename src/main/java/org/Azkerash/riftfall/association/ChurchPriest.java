@@ -21,6 +21,7 @@ public final class ChurchPriest extends PriestEntity implements ResidentAppearan
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(-3, new CivicRestGoal(this));
         goalSelector.addGoal(0, new DoorYieldGoal(this));
     }
 
@@ -39,8 +40,20 @@ public final class ChurchPriest extends PriestEntity implements ResidentAppearan
     }
 
     @Override
+    protected void customServerAiStep() {
+        if (!CivicRestGoal.resting(this)) super.customServerAiStep();
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        CivicRestGoal.releaseReservation(this);
+        super.die(source);
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        CivicRestGoal.maintain(this);
         if (getPersistentData()
                 .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY)) return;
         if (!level().isClientSide && !appearanceChosen) {

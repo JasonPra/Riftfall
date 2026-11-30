@@ -3,7 +3,7 @@ package org.Azkerash.riftfall.association;
 import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.world.capabilities.entitypatch.*;
 
-/** Keep the native village brain; Epic Fight supplies biped animation and damage reactions. */
+/** Epic Fight biped animation and damage reactions for residents with profession routines. */
 public final class VillageResidentPatch extends HumanoidMobPatch<VillageResident> {
     public VillageResidentPatch(VillageResident resident) {
         super(resident, Factions.VILLAGER);
@@ -20,9 +20,6 @@ public final class VillageResidentPatch extends HumanoidMobPatch<VillageResident
         super.initAnimator(animator);
         commonAggresiveMobAnimatorInit(animator);
         NpcSprint.animations(animator);
-        animator.addLivingAnimation(
-                yesman.epicfight.api.animation.LivingMotions.SLEEP,
-                yesman.epicfight.gameasset.Animations.BIPED_SLEEPING);
     }
 
     @Override

@@ -24,6 +24,7 @@ public final class NpcSprint {
 
     public static void animations(Animator animator) {
         animator.addLivingAnimation(LivingMotions.RUN, Animations.BIPED_RUN);
+        animator.addLivingAnimation(LivingMotions.SLEEP, Animations.BIPED_SLEEPING);
     }
 
     public static boolean running(Mob npc, boolean inaction) {

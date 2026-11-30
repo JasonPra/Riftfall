@@ -174,6 +174,7 @@ public final class AssociationNpc extends PathfinderMob
 
     @Override
     protected void registerGoals() {
+        goalSelector.addGoal(-3, new CivicRestGoal(this));
         goalSelector.addGoal(0, new DoorYieldGoal(this));
         goalSelector.addGoal(-2, new GuardFlankGoal(this));
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -199,7 +200,16 @@ public final class AssociationNpc extends PathfinderMob
         goalSelector.addGoal(4, new GuardCrossbowGoal(this));
         goalSelector.addGoal(5, new VillageGuardPatrol(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1));
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .65));
+        goalSelector.addGoal(
+                6,
+                new WaterAvoidingRandomStrollGoal(this, .65) {
+                    @Override
+                    public boolean canUse() {
+                        return isGuard()
+                                && !CivicRestGoal.due(AssociationNpc.this)
+                                && super.canUse();
+                    }
+                });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(
@@ -271,8 +281,15 @@ public final class AssociationNpc extends PathfinderMob
     }
 
     @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        CivicRestGoal.releaseReservation(this);
+        super.die(source);
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        CivicRestGoal.maintain(this);
         if (getPersistentData()
                 .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY)) return;
         if (!level().isClientSide && !appearanceChosen) {
