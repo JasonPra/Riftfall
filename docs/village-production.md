@@ -1,5 +1,9 @@
 # Village production: implementation batches
 
+## Current delivery status
+
+Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; the architect AI and existing contract adapters are not connected to that queue yet. The production professions, dedicated workplaces and movable forestry surveyors below are pending implementation, not released gameplay features.
+
 ## Order and dependencies
 
 1. Player-activated region loading: saved chunk borders, dynamic growth, ticking worksite annexes and last-player cleanup. A nation can use the same region API later.
@@ -24,3 +28,7 @@ The designated structure is a real prerequisite, not a cosmetic association with
 ## Verification
 
 Exercise actual server AI and physical inventories as well as pure policy tests: chunk activation, multiple players, disconnects, border changes, crop and entity ticking; job priority/preemption and crew caps; no production before workplace completion; tool wear, real drops, replanting, inventory limits and transport; surveyor relocation/failed-site requests; fluid-generator output and exclusive contract hand-ins. Temporary native verification classes must be removed from release jars.
+
+## Meteor recovery dependency
+
+Record village meteor impact footprints and the original terrain before changes. A staffed, eligible village miner gets a salvage job for actual impact-created ores and blocks; the architect's crater repair job waits for that salvage phase. Repairs restore original ground and managed structures, never recreate mined meteor resources or container contents. Recovery must not treat unrelated player-placed ores as meteor deposits. The meteor adapter depends on implemented miners, impact provenance and the multi-site job scheduler.

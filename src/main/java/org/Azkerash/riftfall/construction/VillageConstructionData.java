@@ -31,6 +31,14 @@ public final class VillageConstructionData extends SavedData {
         return villages.getCompound(key);
     }
 
+    /** Saved backing for the priority scheduler; active-site integration is a separate adapter. */
+    public CompoundTag jobBoard(long village) {
+        var record = village(village);
+        if (!record.contains("ConstructionJobs")) record.put("ConstructionJobs", new CompoundTag());
+        setDirty();
+        return record.getCompound("ConstructionJobs");
+    }
+
     public java.util.Map<Long, CompoundTag> records() {
         var result = new java.util.HashMap<Long, CompoundTag>();
         for (String key : villages.getAllKeys()) {
