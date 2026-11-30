@@ -169,6 +169,13 @@ public final class Demolition {
             return true;
         }
         if (!teardown(p)) return false;
+        if (!VillagePlanner.canProceed(npc, p)) {
+            missing(
+                    npc,
+                    p,
+                    "the replacement must remain complete and the condemned site must be unused");
+            return true;
+        }
         var level = (ServerLevel) npc.level();
         var cargo = new DemolitionCargo(npc);
         if (load(cargo) >= 32) {

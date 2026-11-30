@@ -285,7 +285,49 @@ public class DemolitionVerification {
                 root.getCompound("Damage").isEmpty(),
                 "Unauthorized changes in fixture setup: " + root.getCompound("Damage").size());
         check(!Demolition.request(architect, "builders_hut"), "Active workshop demolition allowed");
-        check(Demolition.request(architect, "manual"), "Manual request rejected");
+        if (Boolean.getBoolean("riftfall.condemnationQA")) {
+            var old = root.getCompound("Buildings").getCompound("manual");
+            old.putString("Kind", "warehouse");
+            var replacement = root.getCompound("Buildings").getCompound("charge").copy();
+            replacement.putString("Kind", "warehouse");
+            root.getCompound("Buildings").put("warehouse", replacement);
+            miner.getBrain()
+                    .setMemory(
+                            MemoryModuleType.HOME,
+                            GlobalPos.of(l.dimension(), new BlockPos(102, -59, 102)));
+            VillagePlanner.tick(architect);
+            check(!old.contains("Condemnation"), "Occupied home condemned");
+            miner.getBrain().eraseMemory(MemoryModuleType.HOME);
+            root.remove("NextCondemnationCheck");
+            VillagePlanner.tick(architect);
+            check(old.contains("Condemnation"), "Obsolete warehouse not noticed");
+            check(!Demolition.pending(l, 7, new BlockPos(102, -59, 102)), "Grace period ignored");
+            old.getCompound("Condemnation")
+                    .putLong("Since", l.getGameTime() - VillagePlanner.GRACE);
+            root.remove("NextCondemnationCheck");
+            VillagePlanner.tick(architect);
+            var automatic = find("manual");
+            check(
+                    automatic.getCompound("Demolition").getBoolean("Automatic"),
+                    "Command-free shared job missing");
+            miner.getBrain()
+                    .setMemory(
+                            MemoryModuleType.JOB_SITE,
+                            GlobalPos.of(l.dimension(), new BlockPos(102, -59, 102)));
+            check(
+                    !VillagePlanner.canProceed(architect, automatic),
+                    "New job assignment did not pause demolition");
+            miner.getBrain()
+                    .setMemory(
+                            MemoryModuleType.JOB_SITE,
+                            GlobalPos.of(l.dimension(), mo.offset(3, 1, 3)));
+            check(
+                    VillagePlanner.canProceed(architect, automatic),
+                    "Unused replaced site did not resume");
+            System.out.println(
+                    "CONDEMNATION_POLICY passed=true homeProtected=true grace=true commandFree=true"
+                        + " reusePauses=true");
+        } else check(Demolition.request(architect, "manual"), "Manual request rejected");
         job = find("manual");
         System.out.println(
                 "DEMOLITION_LAYOUT prepared=true nativeVillage=true twoCompletedWorkshops=true"
@@ -398,6 +440,16 @@ public class DemolitionVerification {
             System.out.println(
                     "DEMOLITION_MANUAL passed=true twoWorkers=true scaffolding=true"
                             + " physicalSalvage=true containersPreserved=true noTntRequired=true");
+            if (Boolean.getBoolean("riftfall.condemnationQA")) {
+                check(root.getCompound("Buildings").contains("warehouse"), "Replacement removed");
+                check(!root.getCompound("RetiredPlots").isEmpty(), "Condemned plot not retired");
+                System.out.println(
+                        "CONDEMNATION_RESULT passed=true automaticSharedDemolition=true"
+                            + " twoArchitects=true salvage=true restoredGround=true"
+                            + " replacementPreserved=true");
+                e.getServer().halt(false);
+                return;
+            }
             var chargePack =
                     org.Azkerash.riftfall.inventory.InventoryTransactions.copy(
                             buildStock, buildStock.getContainerSize());

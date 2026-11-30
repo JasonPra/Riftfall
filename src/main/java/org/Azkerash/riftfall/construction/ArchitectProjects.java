@@ -250,6 +250,7 @@ public final class ArchitectProjects {
 
     public static void tick(Mob npc) {
         if (!link(npc)) return;
+        VillagePlanner.tick(npc);
         ConstructionSites.schedule(npc);
         ConstructionSites.plan(npc);
         ConstructionSites.schedule(npc);
