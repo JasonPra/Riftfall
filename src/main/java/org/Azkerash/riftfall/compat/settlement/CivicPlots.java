@@ -66,13 +66,10 @@ public final class CivicPlots {
         java.util.function.ToIntFunction<BlockPos> surface =
                 new TerrainSurvey(
                         context.chunkGenerator(), context.heightAccessor(), context.randomState());
-        for (var kind : Kind.values()) {
-            if (kind == Kind.FORESTER
-                    || kind == Kind.MINER
-                    || kind == Kind.MASON
-                    || kind == Kind.WAREHOUSE
-                    || kind == Kind.SMITHY)
-                continue; // Production workplaces are requested by recruited workers.
+        // Required institutions get first choice of land. Production plots are optional:
+        // unsuitable terrain must not suppress an otherwise valid village.
+        for (var kind :
+                List.of(Kind.ASSOCIATION, Kind.JAIL, Kind.BUILDER, Kind.FORESTER, Kind.WAREHOUSE)) {
             boolean added = false;
             var element =
                     StructurePoolElement.single(kind.id(style).toString())
@@ -186,7 +183,7 @@ public final class CivicPlots {
                     }
                 }
             }
-            if (!added) {
+            if (!added && kind != Kind.FORESTER && kind != Kind.WAREHOUSE) {
                 return false;
             }
         }
