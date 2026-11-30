@@ -91,6 +91,11 @@ public final class NpcAccounts {
         pay(npc, Math.min(60, 10 + Math.max(0, placed) / 30));
     }
 
+    static void completionShare(Mob npc, int amount) {
+        worked(npc);
+        pay(npc, amount);
+    }
+
     public static void tick(Mob npc) {
         if (npc.level().isClientSide || npc.tickCount % 200 != 0) {
             return;

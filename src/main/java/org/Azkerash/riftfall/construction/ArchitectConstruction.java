@@ -144,8 +144,7 @@ public final class ArchitectConstruction {
                     && npc.getPersistentData().contains("BuilderVillage")
                     && record(npc).contains("Project")
                     && record(npc).getCompound("Project").getBoolean("Approved")
-                    && record(npc).hasUUID("Architect")
-                    && record(npc).getUUID("Architect").equals(npc.getUUID());
+                    && ArchitectTeam.member(npc);
         }
 
         @Override
@@ -187,33 +186,16 @@ public final class ArchitectConstruction {
         var project = record.getCompound("Project");
         var template = ArchitectProjects.template(npc, project);
         var blocks = blocks(template);
-        int cursor = project.getInt("Cursor");
-        var rotation = Rotation.valueOf(project.getString("Rotation"));
-        var origin = BlockPos.of(project.getLong("Origin"));
-        int skipped = 0;
-        while (cursor < blocks.size() && skipped++ < 128) {
-            var candidate = blocks.get(cursor);
-            var location = ArchitectProjects.position(project, candidate.pos());
-            if (!level.hasChunkAt(location)) {
-                return;
-            }
-            if ((!project.getBoolean("Renovation") && candidate.state().isAir())
-                    || ArchitectProjects.matches(npc, project, candidate, location)) {
-                cursor++;
-                project.putInt("Cursor", cursor);
-                data.setDirty();
-            } else {
-                break;
-            }
-        }
-        if (cursor >= blocks.size()) {
-            if (ArchitectScaffolding.dismantle(npc, project, chest))
+        int cursor = WorkProgress.next(npc, project, template);
+        if (cursor == WorkProgress.COMPLETE) {
+            if ((ArchitectTeam.leader(npc) || ArchitectTeam.other(npc) == null)
+                    && ArchitectScaffolding.dismantle(npc, project, chest))
                 ArchitectProjects.finished(npc);
             return;
         }
-        if (skipped > 128) {
-            return;
-        }
+        if (cursor < 0) return;
+        var rotation = Rotation.valueOf(project.getString("Rotation"));
+        var origin = BlockPos.of(project.getLong("Origin"));
         var entry = blocks.get(cursor);
         var pos = ArchitectProjects.position(project, entry.pos());
         if (!ArchitectScaffolding.build(npc, project, chest, pos.getY())) return;
@@ -268,7 +250,7 @@ public final class ArchitectConstruction {
         int materialSlot = needed.isEmpty() || relocating ? -1 : slot(chest, needed);
         if (!needed.isEmpty() && !relocating && materialSlot < 0) {
             project.putString("Missing", needed.getHoverName().getString());
-            project.putBoolean("Approved", false);
+            if (ArchitectTeam.other(npc) == null) project.putBoolean("Approved", false);
             data.setDirty();
             return;
         }
@@ -331,7 +313,7 @@ public final class ArchitectConstruction {
                         StructureTemplate.transform(
                                         entry.pos(), Mirror.NONE, rotation, BlockPos.ZERO)
                                 .offset(origin))) {
-            project.putInt("Cursor", cursor + 1);
+            WorkProgress.placed(npc, project, cursor);
         }
         data.setDirty();
     }

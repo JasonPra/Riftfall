@@ -108,16 +108,7 @@ public final class ArchitectProjects {
         }
         var data = VillageConstructionData.get(level);
         var r = data.village(start.getChunkPos().toLong());
-        if (r.hasUUID("Architect") && !r.getUUID("Architect").equals(npc.getUUID())) {
-            var other = level.getEntity(r.getUUID("Architect"));
-            if (other == null
-                    || other.isAlive()
-                            && other instanceof Mob mob
-                            && ArchitectConstruction.isArchitect(mob)) {
-                return false;
-            }
-        }
-        r.putUUID("Architect", npc.getUUID());
+        if (!ArchitectTeam.join(level, r, npc)) return false;
         npc.getPersistentData().putLong("BuilderVillage", start.getChunkPos().toLong());
         var buildings = r.getCompound("Buildings");
         for (var piece : start.getPieces()) {
@@ -222,12 +213,13 @@ public final class ArchitectProjects {
 
     public static boolean busy(Mob npc) {
         return npc.getPersistentData().contains("BuilderVillage")
+                && ArchitectTeam.member(npc)
                 && record(npc).contains("Project")
                 && record(npc).getCompound("Project").getBoolean("Approved");
     }
 
     public static void tick(Mob npc) {
-        if (!link(npc)) {
+        if (!link(npc) || !ArchitectTeam.leader(npc)) {
             return;
         }
         var r = record(npc);
@@ -467,7 +459,9 @@ public final class ArchitectProjects {
         var blocks = ArchitectConstruction.blocks(t);
         var costs = new LinkedHashMap<Item, Integer>();
         int wear = 0;
+        var completed = WorkProgress.done(p);
         for (int i = p.getInt("Cursor"); i < blocks.size(); i++) {
+            if (completed.get(i)) continue;
             var e = blocks.get(i);
             var pos = position(p, e.pos());
             var target = e.state().rotate(Rotation.valueOf(p.getString("Rotation")));
@@ -594,6 +588,8 @@ public final class ArchitectProjects {
         saved.remove("Approved");
         saved.remove("Scaffold");
         saved.remove("ScaffoldCursor");
+        saved.remove("WorkDone");
+        saved.remove("CrewWork");
         saved.remove("Cursor");
         saved.remove("Missing");
         saved.remove("Renovation");
@@ -626,7 +622,11 @@ public final class ArchitectProjects {
             r.putLong("Hut", position(p, new BlockPos(6, 1, 6)).asLong());
             supplies(npc);
             var workstation = position(p, new BlockPos(3, 1, 3));
-            if (npc instanceof VillageResident resident) {
+            var moved =
+                    p.getCompound("WorkstationMoves")
+                            .getCompound(Long.toString(workstation.asLong()));
+            if (npc instanceof VillageResident resident
+                    && (!moved.hasUUID("Owner") || moved.getUUID("Owner").equals(npc.getUUID()))) {
                 resident.releasePoi(MemoryModuleType.JOB_SITE);
                 resident.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
                 var level = (ServerLevel) npc.level();
@@ -649,7 +649,7 @@ public final class ArchitectProjects {
         if (!renovation && !kind.equals("builders_hut")) {
             spawnStaff(npc, p);
         }
-        NpcAccounts.completed(npc, p.getInt("WorkPlaced"));
+        ArchitectTeam.completed(npc, p);
         if (r.contains("Quest")) {
             var q = r.getCompound("Quest");
             QuestChains.advance(q, kind);
@@ -792,10 +792,7 @@ public final class ArchitectProjects {
                 && npc.getPersistentData().contains("BuilderVillage")
                 && npc.level() instanceof ServerLevel) {
             var r = record(npc);
-            if (r.hasUUID("Architect") && r.getUUID("Architect").equals(npc.getUUID())) {
-                r.remove("Architect");
-                dirty(npc);
-            }
+            ArchitectTeam.death(npc);
         }
     }
 
