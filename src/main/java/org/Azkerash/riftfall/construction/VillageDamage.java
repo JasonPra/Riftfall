@@ -203,9 +203,21 @@ public final class VillageDamage {
         }
         int x = Integer.MAX_VALUE, y = x, z = x;
         var selected = new ArrayList<CompoundTag>();
+        var reserved = new HashSet<String>();
+        var root =
+                VillageConstructionData.get((ServerLevel) npc.level())
+                        .village(npc.getPersistentData().getLong("BuilderVillage"));
+        for (var site : ConstructionSites.records(root))
+            for (var key : site.getCompound("Project").getList("DamageKeys", Tag.TAG_STRING))
+                reserved.add(key.getAsString());
         for (String key : new ArrayList<>(damage.getAllKeys())) {
+            if (reserved.contains(key)) continue;
             var entry = damage.getCompound(key);
             var pos = BlockPos.of(entry.getLong("Pos"));
+            if (MeteorRecovery.blocksRepair(
+                    (ServerLevel) npc.level(),
+                    npc.getPersistentData().getLong("BuilderVillage"),
+                    pos)) continue;
             if (!npc.level().hasChunkAt(pos)) {
                 continue;
             }

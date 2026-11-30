@@ -81,7 +81,9 @@
     "VillageCivicPlotsMixin",
     "VillageCarvingMixin",
     "NoiseGeneratorFluidAccess",
-    "PrisonSleepStatusMixin"
+    "PrisonSleepStatusMixin",
+    "TempestCraterRecoveryMixin",
+    "QuintessenceCraterRecoveryMixin"
   ],
   "client": [
     "ChurchPriestRobesMixin",

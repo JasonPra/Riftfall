@@ -63,6 +63,7 @@ final class WorkerLogistics {
             var path = npc.getNavigation().createPath(p, 0);
             if (path != null && path.canReach()) {
                 npc.getNavigation().moveTo(path, 1);
+                finishApproach(npc, p);
                 return false;
             }
         }
@@ -70,11 +71,21 @@ final class WorkerLogistics {
             var path = npc.getNavigation().createPath(point, 0);
             if (path != null && path.canReach()) {
                 npc.getNavigation().moveTo(path, 1);
+                finishApproach(npc, point);
                 return false;
             }
         }
         pause(npc, "path_blocked");
         return false;
+    }
+
+    // A path can finish at the edge of its last node while that edge still hides the chest/block.
+    // Complete the last short step to the validated, visible access point instead of retrying
+    // forever.
+    private static void finishApproach(VillageResident npc, BlockPos point) {
+        if (npc.distanceToSqr(Vec3.atBottomCenterOf(point)) < 2.25)
+            npc.getMoveControl()
+                    .setWantedPosition(point.getX() + .5, point.getY(), point.getZ() + .5, .7);
     }
 
     static boolean reachable(VillageResident npc, BlockPos p) {
@@ -94,6 +105,9 @@ final class WorkerLogistics {
             var feet = Vec3.atBottomCenterOf(point);
             if (point.equals(p)
                     || !npc.level().getFluidState(point).isEmpty()
+                    || npc.level()
+                            .getBlockState(point.below())
+                            .is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
                     || feet.distanceToSqr(Vec3.atCenterOf(p))
                             > Math.pow(Math.max(.25, range - .75), 2)
                     || !npc.level()

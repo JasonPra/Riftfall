@@ -34,6 +34,8 @@ public final class CivicTemplateGeneration {
                     continue;
                 if (Boolean.getBoolean("riftfall.warehouseTemplates")
                         && kind != CivicPlots.Kind.WAREHOUSE) continue;
+                if (Boolean.getBoolean("riftfall.builderTemplates")
+                        && kind != CivicPlots.Kind.BUILDER) continue;
                 var layout = new LinkedHashMap<BlockPos, BlockState>();
                 BlockPos base;
                 int width, height, depth;

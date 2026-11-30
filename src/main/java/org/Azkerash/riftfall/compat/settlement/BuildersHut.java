@@ -96,6 +96,7 @@ public final class BuildersHut {
         b.set(-2, 0, -3, Blocks.LECTERN);
         b.set(-4, 0, -3, Blocks.SPRUCE_PLANKS);
         b.set(-4, 1, -3, Blocks.LANTERN);
+        for (int y = 3; y <= 5; y++) b.set(0, y, -4, Blocks.CHAIN);
         b.set(0, 2, -4, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         for (int x : new int[] {-4, 4}) {
             for (int y = 0; y <= 2; y++) {

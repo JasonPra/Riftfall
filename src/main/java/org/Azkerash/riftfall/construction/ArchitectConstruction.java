@@ -212,6 +212,12 @@ public final class ArchitectConstruction {
         var origin = BlockPos.of(project.getLong("Origin"));
         var entry = blocks.get(cursor);
         var pos = ArchitectProjects.position(project, entry.pos());
+        if (project.getString("Kind").equals("village_repairs")
+                && MeteorRecovery.blocksRepair(
+                        level, npc.getPersistentData().getLong("BuilderVillage"), pos)) {
+            project.putString("Missing", "meteor salvage");
+            return;
+        }
         if (!ArchitectScaffolding.build(npc, project, chest, pos.getY())) return;
         var target = entry.state().rotate(rotation);
         if (target.is(Blocks.JIGSAW)) {

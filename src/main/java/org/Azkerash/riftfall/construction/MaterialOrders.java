@@ -76,7 +76,7 @@ public final class MaterialOrders {
             WorkstationMoves.plan(npc, p);
             ensureToolOrder(npc, p);
             if (!p.getBoolean("Approved")
-                    && r.contains("Quest")
+                    && (r.contains("Quest") || p.getString("Kind").equals("village_repairs"))
                     && ArchitectProjects.canBegin(npc)) {
                 p.putBoolean("Approved", true);
                 ArchitectProjects.dirty(npc);

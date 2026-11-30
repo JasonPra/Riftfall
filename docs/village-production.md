@@ -66,3 +66,7 @@ On reassignment, issue a persistent contribution-payment record for already deli
 ## Courier routing for the warehouse batch
 
 Couriers will be the preferred physical carriers for village supply orders and stock redistribution. Workers retain delivery only as a fallback when no courier is available or the courier crew cannot cover a request. Use the same exclusively reserved delivery jobs for both roles, so a shortage cannot trigger duplicate pickups. Couriers need actual source/destination access, finite cargo and destination capacity. Their profession and warehouse design belong to the deferred warehouse design session; delivery groundwork must allow this handoff without creating a second contract system.
+
+## Added repair batch: chunk surface blueprints
+
+After meteor salvage, before demolition TNT: persist a surface/ground blueprint within each village chunk, including paths and enough depth for ordinary creeper holes. Authorized villager/architect terrain and building work updates the blueprint immediately. Unapproved changes, Enderman removals and explosions create physical repair jobs. Registered buildings keep their structure blueprints, and meteor repair remains gated on actual debris salvage. Do not snapshot damaged ground as a new valid target while a pending repair already records the original surface.

@@ -12,7 +12,8 @@ import java.util.function.BiConsumer;
 public final class ForestersHut {
     public static void plan(BiConsumer<BlockPos, BlockState> sink, BlockPos base) {
         BuildersHut.plan(sink, base);
-        sink.accept(base.offset(0, 2, -4), Blocks.AIR.defaultBlockState());
+        for (int y = 2; y <= 4; y++)
+            sink.accept(base.offset(0, y, -4), Blocks.AIR.defaultBlockState());
         sink.accept(
                 base.offset(0, 5, -4),
                 Blocks.LANTERN
