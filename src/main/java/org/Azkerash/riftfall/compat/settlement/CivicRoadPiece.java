@@ -29,7 +29,7 @@ public final class CivicRoadPiece extends StructurePiece {
                         Math.min(from.getY(), to.getY()) - 8,
                         Math.min(from.getZ(), to.getZ()) - 1,
                         Math.max(from.getX(), to.getX()) + 1,
-                        Math.max(from.getY(), to.getY()) + 3,
+                        Math.max(from.getY(), to.getY()) + 4,
                         Math.max(from.getZ(), to.getZ()) + 1));
         this.from = from;
         this.to = to;
@@ -79,7 +79,7 @@ public final class CivicRoadPiece extends StructurePiece {
                 var p = center.relative(direction.getClockWise(), width);
                 if (clip.isInside(p)) {
                     level.setBlock(p, Blocks.DIRT_PATH.defaultBlockState(), 2);
-                    for (int clear = 1; clear <= 2; clear++) {
+                    for (int clear = 1; clear <= 3; clear++) {
                         if (clip.isInside(p.above(clear))) {
                             level.setBlock(p.above(clear), Blocks.AIR.defaultBlockState(), 2);
                         }
@@ -102,12 +102,23 @@ public final class CivicRoadPiece extends StructurePiece {
                                                 + (to.getY() - from.getY())
                                                         * (double) Math.min(length, i + 1)
                                                         / Math.max(1, length));
-                if (next == y + 1 && clip.isInside(p.above())) {
+                int previous =
+                        (int)
+                                Math.round(
+                                        from.getY()
+                                                + (to.getY() - from.getY())
+                                                        * (double) Math.max(0, i - 1)
+                                                        / Math.max(1, length));
+                var ascent =
+                        next == y + 1
+                                ? direction
+                                : previous == y + 1 ? direction.getOpposite() : null;
+                if (ascent != null && clip.isInside(p.above())) {
                     level.setBlock(
                             p.above(),
                             Blocks.COBBLESTONE_STAIRS
                                     .defaultBlockState()
-                                    .setValue(StairBlock.FACING, direction),
+                                    .setValue(StairBlock.FACING, ascent),
                             2);
                 }
             }

@@ -63,11 +63,12 @@ public final class VillageRoads {
                 if (!clip.isInside(p)
                         || !natural(level.getBlockState(p))
                         || !natural(level.getBlockState(p.above()))
-                        || !natural(level.getBlockState(p.above(2)))) {
+                        || !natural(level.getBlockState(p.above(2)))
+                        || !natural(level.getBlockState(p.above(3)))) {
                     continue;
                 }
                 level.setBlock(p, Blocks.DIRT_PATH.defaultBlockState(), 2);
-                for (int clear = 1; clear <= 2; clear++) {
+                for (int clear = 1; clear <= 3; clear++) {
                     level.setBlock(p.above(clear), Blocks.AIR.defaultBlockState(), 2);
                 }
                 for (int depth = 1; depth <= 8; depth++) {
@@ -108,7 +109,8 @@ public final class VillageRoads {
                         || state.is(BlockTags.BASE_STONE_OVERWORLD)
                         || state.is(BlockTags.SAND)
                         || state.is(Blocks.GRAVEL)
-                        || state.is(Blocks.DIRT_PATH));
+                        || state.is(Blocks.DIRT_PATH)
+                        || state.is(Blocks.COBBLESTONE_STAIRS));
     }
 
     private VillageRoads() {}
