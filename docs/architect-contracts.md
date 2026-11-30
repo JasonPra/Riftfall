@@ -45,3 +45,9 @@ Construction work receives every required AI tick, independent of the residentâ€
 If the carrier dies, each carried workstation drops once as an item, including container contents. The associated owner loses an unlocked job, while a trained or committed owner retains their profession. A replacement order covers the lost construction material. Transfer records outlive the project until an unloaded owner can acknowledge the new or lost job site.
 
 Releasing a contract removes matching ledger items from the player's inventory only after the provider accepts the release. Other contracts and failed releases are unaffected. A completed, previously released or otherwise stale ledger can also be discarded with its Release button without changing quest state.
+
+## Temporary scaffold access
+
+Architects erect a temporary frame outside the blueprint, adding stepped access and working decks in lifts as construction reaches higher layers. Placement uses reachable standing positions and vertical reach; high blocks cannot be placed from ground level across the whole building. Scaffolding is the sole free construction block: it has no item form or loot drops, needs no bamboo or material ledger, and is removed after construction rather than converted into stock. Permanent structure materials still come from project supplies.
+
+The frame records only its own placed blocks and preserves the original natural ground state beneath them. It will not overwrite buildings, containers or water to make room. Completion includes dismantling the frame; changed blocks belonging to someone else are left alone. Partial scaffold progress persists with the project.

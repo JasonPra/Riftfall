@@ -23,6 +23,17 @@ public final class ConstructionContent {
             DeferredRegister.create(Registries.VILLAGER_PROFESSION, "riftfall");
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, "riftfall");
+    // NPC-owned temporary access equipment: no item form and no loot table.
+    public static final Supplier<Block> SCAFFOLD =
+            BLOCKS.register(
+                    "construction_scaffold",
+                    () ->
+                            new Block(
+                                    net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                                            .ofFullCopy(Blocks.OAK_PLANKS)
+                                            .noOcclusion()
+                                            .noLootTable()
+                                            .sound(SoundType.SCAFFOLDING)));
     public static final Supplier<DraftingTable> TABLE =
             BLOCKS.register(
                     "drafting_table",

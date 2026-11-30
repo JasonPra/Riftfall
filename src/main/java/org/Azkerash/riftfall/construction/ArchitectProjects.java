@@ -592,6 +592,8 @@ public final class ArchitectProjects {
         var buildings = r.getCompound("Buildings");
         var saved = p.copy();
         saved.remove("Approved");
+        saved.remove("Scaffold");
+        saved.remove("ScaffoldCursor");
         saved.remove("Cursor");
         saved.remove("Missing");
         saved.remove("Renovation");
