@@ -131,11 +131,28 @@ public final class ConstructionSites {
         var root = root(npc);
         var owners = shared(root, "WorkshopOwners");
         if (owners.contains(npc.getStringUUID())) return owners.getString(npc.getStringUUID());
-        if (root.getCompound("Buildings").contains("builders_hut")
-                && root.hasUUID("Architect")
-                && root.getUUID("Architect").equals(npc.getUUID())) {
-            owners.putString(npc.getStringUUID(), "builders_hut");
-            return "builders_hut";
+        var buildings = root.getCompound("Buildings");
+        var candidates = new ArrayList<>(buildings.getAllKeys());
+        candidates.sort(
+                Comparator.comparingDouble(
+                        key ->
+                                ArchitectProjects.position(
+                                                buildings.getCompound(key), new BlockPos(9, 1, 4))
+                                        .distSqr(npc.blockPosition())));
+        for (String key : candidates) {
+            var building = buildings.getCompound(key);
+            if (!building.getString("Kind").equals("builders_hut")
+                    || owners.getAllKeys().stream()
+                            .anyMatch(id -> owners.getString(id).equals(key))) continue;
+            var pos = ArchitectProjects.position(building, new BlockPos(9, 1, 4));
+            if (!npc.level().hasChunkAt(pos)
+                    || !(npc.level().getBlockEntity(pos)
+                            instanceof org.Azkerash.riftfall.economy.StockChest chest)
+                    || chest.owner() != null && !chest.owner().equals(npc.getUUID())) continue;
+            owners.putString(npc.getStringUUID(), key);
+            chest.claim(npc.getUUID());
+            VillageConstructionData.get((ServerLevel) npc.level()).setDirty();
+            return key;
         }
         return "builders_hut:" + npc.getStringUUID();
     }
@@ -346,6 +363,31 @@ public final class ConstructionSites {
             }
         }
 
+        if (hasWorkshop(npc)) {
+            for (String key : ConstructionJobQueue.keys(b)) {
+                var state = ConstructionJobQueue.state(b, key);
+                var project = state.getCompound("Project");
+                if (!project.getBoolean("OwnWorkshop")
+                        || !project.hasUUID("WorkshopOwner")
+                        || !project.getUUID("WorkshopOwner").equals(npc.getUUID())
+                        || project.getInt("WorkPlaced") > 0) continue;
+                // Keep claimed receipts and supplied goods intact; stop redundant construction.
+                ConstructionJobQueue.blocked(b, key, true);
+                boolean claimed =
+                        project.getList("Orders", Tag.TAG_COMPOUND).stream()
+                                .map(CompoundTag.class::cast)
+                                .anyMatch(
+                                        order ->
+                                                order.hasUUID("Claimant")
+                                                        || order.getBoolean("Done"));
+                if (!project.getBoolean("Approved")
+                        && !claimed
+                        && !state.contains("ConstructionSupplies")) {
+                    ConstructionJobQueue.complete(b, key);
+                    state.remove("Project");
+                }
+            }
+        }
         if (!hasWorkshop(npc)
                 && ConstructionJobQueue.keys(b).stream()
                         .noneMatch(
@@ -493,6 +535,17 @@ public final class ConstructionSites {
         ConstructionJobQueue.release(b, npc.getUUID());
         if (!key.isEmpty()) crew(root, key);
         shared(root, "ArchitectRoster").remove(npc.getStringUUID());
+        var owners = shared(root, "WorkshopOwners");
+        String workshop = owners.getString(npc.getStringUUID());
+        owners.remove(npc.getStringUUID());
+        var building = root.getCompound("Buildings").getCompound(workshop);
+        if (!building.isEmpty()) {
+            var pos = ArchitectProjects.position(building, new BlockPos(9, 1, 4));
+            if (npc.level().hasChunkAt(pos)
+                    && npc.level().getBlockEntity(pos)
+                            instanceof org.Azkerash.riftfall.economy.StockChest chest
+                    && npc.getUUID().equals(chest.owner())) chest.claim(null);
+        }
         for (String player : root.getCompound("PendingRewards").getAllKeys())
             for (var tag : root.getCompound("PendingRewards").getList(player, Tag.TAG_COMPOUND)) {
                 var receipt = (CompoundTag) tag;
