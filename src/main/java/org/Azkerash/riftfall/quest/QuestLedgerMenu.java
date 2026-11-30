@@ -8,7 +8,7 @@ import net.minecraft.world.item.*;
 
 public final class QuestLedgerMenu extends AbstractContainerMenu {
     public static final int ROWS = 80;
-    private final ContainerData data = new SimpleContainerData(4 + ROWS * 3);
+    private final ContainerData data = new SimpleContainerData(4 + ROWS * 5);
     private final CompoundTag locator;
     private final Player viewer;
 
@@ -20,6 +20,27 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
         super(QuestContent.LEDGER_MENU.get(), id);
         viewer = inv.player;
         this.locator = locator.copy();
+        // Keep the visible hotbar/backpack synchronized with the inventory used by progress.
+        // The ledger is a checklist, so these slots are neither drawn nor interactive.
+        for (int i = 0; i < 36; i++) {
+            addSlot(
+                    new Slot(inv, i, -10000, -10000) {
+                        @Override
+                        public boolean isActive() {
+                            return false;
+                        }
+
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+                            return false;
+                        }
+
+                        @Override
+                        public boolean mayPickup(Player player) {
+                            return false;
+                        }
+                    });
+        }
         addDataSlots(data);
     }
 
@@ -29,7 +50,19 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
 
     public ItemStack item(int i) {
         return new ItemStack(
-                net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(value(4 + i * 3)));
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(value(4 + i * 5)));
+    }
+
+    public boolean isDurability(int row) {
+        return value(7 + row * 5) == 1;
+    }
+
+    public boolean isTool(int row) {
+        return value(7 + row * 5) == 2;
+    }
+
+    public int minimumToolDurability(int row) {
+        return value(8 + row * 5);
     }
 
     @Override
@@ -43,11 +76,19 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
                 for (int i = 0; i < Math.min(ROWS, needs.size()); i++) {
                     var n = needs.get(i);
                     data.set(
-                            4 + i * 3,
+                            4 + i * 5,
                             net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(n.icon()));
-                    data.set(5 + i * 3, Math.min(32767, n.required()));
                     data.set(
-                            6 + i * 3,
+                            7 + i * 5,
+                            n instanceof QuestRequirement.Durability
+                                    ? 1
+                                    : n instanceof QuestRequirement.Tool ? 2 : 0);
+                    data.set(
+                            8 + i * 5,
+                            n instanceof QuestRequirement.Tool tool ? tool.minimumDurability() : 0);
+                    data.set(5 + i * 5, Math.min(32767, n.required()));
+                    data.set(
+                            6 + i * 5,
                             Math.min(32767, n.current(player.getInventory(), task.progress())));
                 }
                 data.set(

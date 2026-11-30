@@ -73,6 +73,7 @@ public final class MaterialOrders {
         }
         var p = r.getCompound("Project");
         if (p.contains("Orders")) {
+            ensureToolOrder(npc, p);
             return;
         }
         p.putString("Id", UUID.randomUUID().toString());
@@ -144,19 +145,50 @@ public final class MaterialOrders {
                 add(orders, page, group.getKey() / 10, Category.values()[group.getKey() % 10]);
             }
         }
-        int durability =
-                Math.max(0, ArchitectProjects.bill(npc).tools() - ArchitectProjects.tools(stock));
-        while (durability > 0) {
+        p.put("Orders", orders);
+        ensureToolOrder(npc, p);
+        ArchitectProjects.dirty(npc);
+    }
+
+    public static final int TOOL_LOW_DURABILITY = 32;
+
+    /** Keep one replacement request active; preserve existing claims during migration. */
+    static void ensureToolOrder(Mob npc, CompoundTag project) {
+        var orders = project.getList("Orders", Tag.TAG_COMPOUND);
+        CompoundTag active = null;
+        boolean changed = false;
+        for (var tag : orders) {
+            var order = (CompoundTag) tag;
+            if (!order.getString("Category").equals(Category.TOOLS.name())
+                    || order.getBoolean("Done")) {
+                continue;
+            }
+            if (active != null) {
+                order.putBoolean("Done", true);
+                changed = true;
+                continue;
+            }
+            active = order;
+            if (order.contains("Durability") || !order.getBoolean("ReplacementTool")) {
+                order.remove("Durability");
+                order.putBoolean("ReplacementTool", true);
+                changed = true;
+            }
+        }
+        if (active == null
+                && ArchitectProjects.tools(ArchitectProjects.supplies(npc))
+                        <= TOOL_LOW_DURABILITY) {
             var order = new CompoundTag();
             order.putString("Id", UUID.randomUUID().toString());
             order.putString("Category", Category.TOOLS.name());
             order.putInt("Phase", 0);
-            order.putInt("Durability", Math.min(2000, durability));
-            durability -= Math.min(2000, durability);
+            order.putBoolean("ReplacementTool", true);
             orders.add(order);
+            changed = true;
         }
-        p.put("Orders", orders);
-        ArchitectProjects.dirty(npc);
+        if (changed) {
+            ArchitectProjects.dirty(npc);
+        }
     }
 
     static void add(ListTag orders, Map<Item, Integer> counts, int phase, Category category) {
@@ -205,8 +237,8 @@ public final class MaterialOrders {
         for (var n : needs(order)) {
             result.add(new QuestRequirement.ItemsOf(n.item(), n.required()));
         }
-        if (order.getInt("Durability") > 0) {
-            result.add(new QuestRequirement.Durability(order.getInt("Durability")));
+        if (order.getBoolean("ReplacementTool") || order.getInt("Durability") > 0) {
+            result.add(new QuestRequirement.Tool(TOOL_LOW_DURABILITY + 1));
         }
         return List.copyOf(result);
     }
@@ -262,10 +294,11 @@ public final class MaterialOrders {
         var label =
                 net.minecraft.network.chat.Component.translatable(
                         "order.riftfall." + order.getString("Category").toLowerCase());
-        if (order.getInt("Phase") == 0)
-            { label =
+        if (order.getInt("Phase") == 0) {
+            label =
                     net.minecraft.network.chat.Component.translatable(
-                            "gui.riftfall.architect.foundation_order", label); }
+                            "gui.riftfall.architect.foundation_order", label);
+        }
         stack.set(
                 net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                 net.minecraft.network.chat.Component.translatable(
@@ -312,7 +345,9 @@ public final class MaterialOrders {
             String projectId = ArchitectProjects.record(npc).getCompound("Project").getString("Id");
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 var receipt = player.getInventory().getItem(i);
-                if (!receipt.is(QuestContent.LEDGER.get())) { continue; }
+                if (!receipt.is(QuestContent.LEDGER.get())) {
+                    continue;
+                }
                 var token =
                         receipt.getOrDefault(
                                         net.minecraft.core.component.DataComponents.CUSTOM_DATA,

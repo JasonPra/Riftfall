@@ -232,6 +232,7 @@ public final class ArchitectProjects {
         }
         var r = record(npc);
         if (r.contains("Project")) {
+            MaterialOrders.ensure(npc);
             return;
         }
         if (r.contains("NextKind")) {

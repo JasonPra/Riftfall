@@ -92,13 +92,28 @@ public final class QuestLedgerScreen extends AbstractContainerScreen<QuestLedger
             g.renderItem(menu.item(i), leftPos + 12, yy);
             String name =
                     font.plainSubstrByWidth(
-                            menu.item(i).getHoverName().getString(), imageWidth - 130);
+                            (menu.isTool(i)
+                                            ? Component.translatable(
+                                                    "gui.riftfall.ledger.building_tool")
+                                            : menu.isDurability(i)
+                                                    ? Component.translatable(
+                                                            "gui.riftfall.ledger.tool_durability")
+                                                    : menu.item(i).getHoverName())
+                                    .getString(),
+                            imageWidth - 155);
             g.drawString(font, name, leftPos + 34, yy + 4, 0xff493c2e, false);
-            int have = menu.value(6 + i * 3), need = menu.value(5 + i * 3);
+            int have = menu.value(6 + i * 5), need = menu.value(5 + i * 5);
+            Component quantity =
+                    Component.translatable(
+                            menu.isDurability(i)
+                                    ? "gui.riftfall.ledger.durability_count"
+                                    : "gui.riftfall.ledger.item_count",
+                            have,
+                            need);
             g.drawString(
                     font,
-                    have + " / " + need,
-                    leftPos + imageWidth - 93,
+                    quantity,
+                    leftPos + imageWidth - 24 - font.width(quantity),
                     yy + 4,
                     have >= need ? 0xff2f7042 : 0xff97502e,
                     false);
@@ -130,6 +145,45 @@ public final class QuestLedgerScreen extends AbstractContainerScreen<QuestLedger
                 topPos + imageHeight - 62,
                 imageWidth - 24,
                 0xff604b35);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        super.render(g, mouseX, mouseY, partial);
+        int row = (mouseY - topPos - 40) / 20;
+        if (mouseY >= topPos + 40
+                && row >= 0
+                && row < rows()
+                && offset + row < menu.value(1)
+                && mouseX >= leftPos + 10
+                && mouseX < leftPos + imageWidth - 20
+                && (menu.isDurability(offset + row) || menu.isTool(offset + row))) {
+            if (menu.isTool(offset + row)) {
+                g.renderComponentTooltip(
+                        font,
+                        java.util.List.of(
+                                Component.translatable(
+                                        "gui.riftfall.ledger.replacement_help",
+                                        menu.minimumToolDurability(offset + row))),
+                        mouseX,
+                        mouseY);
+                return;
+            }
+            int needed = menu.value(5 + (offset + row) * 5);
+            int perPickaxe =
+                    new net.minecraft.world.item.ItemStack(
+                                    net.minecraft.world.item.Items.IRON_PICKAXE)
+                            .getMaxDamage();
+            g.renderComponentTooltip(
+                    font,
+                    java.util.List.of(
+                            Component.translatable("gui.riftfall.ledger.tool_help"),
+                            Component.translatable(
+                                    "gui.riftfall.ledger.tool_estimate",
+                                    (needed + perPickaxe - 1) / perPickaxe)),
+                    mouseX,
+                    mouseY);
+        }
     }
 
     @Override

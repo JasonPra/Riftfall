@@ -117,20 +117,15 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
                 topPos + 11,
                 0xf0e2bc,
                 false);
-        g.drawString(
-                font,
-                Component.translatable("gui.riftfall.wallet", menu.wallet()),
-                leftPos + 12,
-                topPos + 25,
-                0xffd76a,
-                false);
-        g.drawString(
-                font,
-                Component.translatable("gui.riftfall.merchant_purse", menu.purse()),
+        drawBalance(
+                g, "gui.riftfall.wallet_owner", menu.wallet(), leftPos + 12, topPos + 25, 0xffd76a);
+        drawBalance(
+                g,
+                "gui.riftfall.merchant_owner",
+                menu.purse(),
                 leftPos + imageWidth / 2,
                 topPos + 25,
-                0xb7c9d2,
-                false);
+                0xb7c9d2);
         for (int row = 0; row < ROWS; row++) {
             int index = scroll + row;
             if (index >= Math.min(CoinTradeMenu.MAX_OFFERS, menu.getOffers().size())) {
@@ -155,17 +150,16 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
                     y + 4,
                     0xe5e5d3,
                     false);
-            g.drawString(
-                    font,
+            Component price =
                     menu.price(index) == 0
                             ? Component.translatable("gui.riftfall.barter")
                             : Component.translatable(
-                                    sale ? "gui.riftfall.you_sell" : "gui.riftfall.you_buy",
-                                    menu.price(index)),
-                    leftPos + 34,
-                    y + 16,
-                    0xffd76a,
-                    false);
+                                    sale ? "gui.riftfall.sell_amount" : "gui.riftfall.buy_amount",
+                                    menu.price(index));
+            g.drawString(font, price, leftPos + 34, y + 16, 0xffd76a, false);
+            if (menu.price(index) != 0) {
+                coin(g, leftPos + 37 + font.width(price), y + 14);
+            }
             g.drawString(
                     font,
                     Component.translatable("gui.riftfall.stock", menu.stock(index)),
@@ -207,6 +201,32 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
                 topPos + 199,
                 imageWidth - 20,
                 0xff9eb1bc);
+    }
+
+    private void drawBalance(GuiGraphics g, String owner, long amount, int x, int y, int color) {
+        Component label = Component.translatable(owner);
+        g.drawString(font, label, x, y, color, false);
+        int iconX = x + font.width(label) + 3;
+        coin(g, iconX, y - 2);
+        g.drawString(font, Long.toString(amount), iconX + 14, y, color, false);
+    }
+
+    private static void coin(GuiGraphics g, int x, int y) {
+        int index = dev.kubas.playersystem.panel.PanelIcons.COIN;
+        int grid = dev.kubas.playersystem.panel.PanelIcons.GRID;
+        g.blit(
+                net.minecraft.resources.ResourceLocation.parse(
+                        "player_system:textures/gui/icons.png"),
+                x,
+                y,
+                12,
+                12,
+                (index % grid) * 16f,
+                (index / grid) * 16f,
+                16,
+                16,
+                64,
+                64);
     }
 
     @Override

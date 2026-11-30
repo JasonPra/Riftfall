@@ -25,6 +25,32 @@ public interface QuestRequirement {
         }
     }
 
+    /** A single replacement tool, rather than a project-wide durability budget. */
+    record Tool(int minimumDurability) implements QuestRequirement {
+        public Tool {
+            if (minimumDurability < 1) {
+                throw new IllegalArgumentException("Minimum durability must be positive");
+            }
+        }
+
+        public Item icon() {
+            return Items.IRON_PICKAXE;
+        }
+
+        public int required() {
+            return 1;
+        }
+
+        public int current(Container inventory, CompoundTag progress) {
+            for (int i = 0; i < slots(inventory); i++) {
+                if (usable(inventory.getItem(i)) >= minimumDurability) {
+                    return 1;
+                }
+            }
+            return 0;
+        }
+    }
+
     record Durability(int required) implements QuestRequirement {
         public Durability {
             if (required < 1) {
