@@ -2,7 +2,7 @@
 
 ## Current delivery status
 
-Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; architect AI and contract adapters use it to pause/resume shared sites and preserve contribution payments. Forestry is now integrated with designated huts, physical stock, finite tools/cargo, replanting and movable five-chunk-radius survey markers; see [forestry.md](forestry.md). Other production professions below remain pending.
+Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; architect AI and contract adapters use it to pause/resume shared sites and preserve contribution payments. Forestry is now integrated with designated huts, physical stock, finite tools/cargo, replanting and movable five-chunk-radius survey markers; see [forestry.md](forestry.md). Dedicated underground miners are integrated with required lodges, real tools/cargo and physical stockroom deliveries; see [mining.md](mining.md). Mason/quarry production, NPC contract delivery and meteor recovery remain pending.
 
 The guard/recruitment and shared sprint batch is documented in [village-guards.md](village-guards.md). Resource production remains separate from that combat batch.
 

@@ -24,7 +24,7 @@ public final class GatheringContent {
             BLOCKS.register(
                     "forester_workbench",
                     () ->
-                            new ForesterWorkbench(
+                            new WorkerWorkbench(
                                     net.minecraft.world.level.block.state.BlockBehaviour.Properties
                                             .ofFullCopy(Blocks.OAK_PLANKS)));
     public static final Supplier<Block> SURVEYOR =
@@ -61,8 +61,41 @@ public final class GatheringContent {
                                     ImmutableSet.of(),
                                     SoundEvents.VILLAGER_WORK_FLETCHER));
 
+    public static final Supplier<Block> MINER =
+            BLOCKS.register(
+                    "miners_bench",
+                    () ->
+                            new WorkerWorkbench(
+                                    net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                                            .ofFullCopy(Blocks.SMITHING_TABLE),
+                                    "mining"));
+    public static final ResourceKey<PoiType> MINE_SITE =
+            ResourceKey.create(
+                    Registries.POINT_OF_INTEREST_TYPE, ResourceLocation.parse("riftfall:miner"));
+    static final Supplier<PoiType> MINE_POI =
+            POIS.register(
+                    "miner",
+                    () ->
+                            new PoiType(
+                                    ImmutableSet.copyOf(
+                                            MINER.get().getStateDefinition().getPossibleStates()),
+                                    1,
+                                    1));
+    public static final Supplier<VillagerProfession> MINER_JOB =
+            JOBS.register(
+                    "miner",
+                    () ->
+                            new VillagerProfession(
+                                    "riftfall.miner",
+                                    h -> h.is(MINE_SITE),
+                                    h -> h.is(MINE_SITE),
+                                    ImmutableSet.of(),
+                                    ImmutableSet.of(),
+                                    SoundEvents.VILLAGER_WORK_TOOLSMITH));
+
     static {
         ITEMS.registerSimpleBlockItem("forester_workbench", FORESTER);
+        ITEMS.registerSimpleBlockItem("miners_bench", MINER);
         ITEMS.registerSimpleBlockItem("forestry_surveyor", SURVEYOR);
     }
 

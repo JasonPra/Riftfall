@@ -27,7 +27,7 @@ class AssociationReputationTest {
 
     @Test
     void everyBranchHasIndependentIdentityAndStandingThresholds() {
-        assertEquals(4, AssociationReputation.Branch.values().length);
+        assertEquals(5, AssociationReputation.Branch.values().length);
         assertNotEquals(
                 AssociationReputation.Branch.ARCHITECTS, AssociationReputation.Branch.FORESTRY);
         assertEquals("neutral", AssociationReputation.standing(24));

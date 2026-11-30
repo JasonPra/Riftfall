@@ -132,15 +132,15 @@ public final class WorkerRequests implements QuestProviders.Provider {
     }
 
     private static List<QuestRequirement> requirements(CompoundTag order) {
-        return order.contains("Parcel")
-                ? List.of(new QuestRequirement.Counter(Items.GRASS_BLOCK, "Prepared", 1))
-                : List.of(
-                        order.getString("Item").equals("minecraft:iron_axe")
-                                ? new QuestRequirement.Equipment(Items.IRON_AXE, 32)
-                                : new QuestRequirement.ItemsOf(
-                                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                                                ResourceLocation.parse(order.getString("Item"))),
-                                        order.getInt("Count")));
+        if (order.contains("Parcel"))
+            return List.of(new QuestRequirement.Counter(Items.GRASS_BLOCK, "Prepared", 1));
+        var item =
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                        ResourceLocation.parse(order.getString("Item")));
+        return List.of(
+                item instanceof DiggerItem
+                        ? new QuestRequirement.Equipment(item, item instanceof AxeItem ? 32 : 16)
+                        : new QuestRequirement.ItemsOf(item, order.getInt("Count")));
     }
 
     @Override
@@ -190,7 +190,11 @@ public final class WorkerRequests implements QuestProviders.Provider {
                             && QuestClaims.owns(o, a.id(), a.kind())
                             && npc.isAlive()
                             && a.entity().level() == level
-                            && npc.distanceToSqr(a.entity()) < 64;
+                            && org.Azkerash.riftfall.construction.binding.BlueprintBinding
+                                            .distanceSquared(npc, a.entity())
+                                    < 64
+                            && org.Azkerash.riftfall.construction.binding.BlueprintBinding.sight(
+                                    npc, a.entity());
                 }
 
                 public boolean submit(QuestActor a) {
@@ -221,7 +225,9 @@ public final class WorkerRequests implements QuestProviders.Provider {
                         if (AssociationReputation.award(
                                 player,
                                 "worker:" + o.getString("Id"),
-                                AssociationReputation.Branch.FORESTRY,
+                                MiningGoal.profession(npc)
+                                        ? AssociationReputation.Branch.MINING
+                                        : AssociationReputation.Branch.FORESTRY,
                                 new AssociationReputation.Reward(coins, 1, 1)))
                             org.Azkerash.riftfall.construction.NpcAccounts.balance(
                                     npc,

@@ -28,6 +28,8 @@ public final class CivicTemplateGeneration {
         if (!Boolean.getBoolean("riftfall.civicTemplates")) return;
         for (String style : VillageAssociations.STYLES)
             for (var kind : CivicPlots.Kind.values()) {
+                if (Boolean.getBoolean("riftfall.minerTemplates") && kind != CivicPlots.Kind.MINER)
+                    continue;
                 var layout = new LinkedHashMap<BlockPos, BlockState>();
                 BlockPos base;
                 int width, height, depth;
@@ -63,7 +65,8 @@ public final class CivicTemplateGeneration {
                     width = 13;
                     height = 9;
                     depth = 15;
-                    if (kind == CivicPlots.Kind.FORESTER) ForestersHut.plan(layout::put, base);
+                    if (kind == CivicPlots.Kind.MINER) MinersLodge.plan(layout::put, base);
+                    else if (kind == CivicPlots.Kind.FORESTER) ForestersHut.plan(layout::put, base);
                     else BuildersHut.plan(layout::put, base);
                 }
                 var root = new CompoundTag();
@@ -108,6 +111,9 @@ public final class CivicTemplateGeneration {
                         } else if (kind == CivicPlots.Kind.FORESTER) {
                             line1 = "FORESTER";
                             line2 = "WOODLAND & SUPPLIES";
+                        } else if (kind == CivicPlots.Kind.MINER) {
+                            line1 = "MINERS";
+                            line2 = "TOOLS & ORE";
                         } else {
                             line1 = "ARCHITECT";
                             line2 = "WORKSHOP";

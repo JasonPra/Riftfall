@@ -18,4 +18,4 @@ Policy tests cover negative-coordinate survey bounds and complete bounded column
 
 ## Separate pending work
 
-The multi-site construction scheduler adapter, miners, combined mason/quarry workplace, NPC contract deliveries and meteor recovery are separate batches. Foresters do not imply those systems are complete. The architect currently requests a hut through the active-project planner; scheduler preemption is still pending.
+The multi-site construction scheduler and dedicated miners are implemented in separate batches. The combined mason/quarry workplace, NPC contract deliveries and meteor recovery remain separate pending batches. Foresters do not imply those systems are complete. The architect requests the hut through the shared preemptible construction queue.

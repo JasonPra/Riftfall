@@ -7,9 +7,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Removing a workplace also releases its remote chunk-loading annex. */
-final class ForesterWorkbench extends Block {
-    ForesterWorkbench(Properties properties) {
+final class WorkerWorkbench extends Block {
+    private final String annex;
+
+    WorkerWorkbench(Properties properties) {
+        this(properties, "forestry");
+    }
+
+    WorkerWorkbench(Properties properties, String annex) {
         super(properties);
+        this.annex = annex;
     }
 
     @Override
@@ -26,7 +33,7 @@ final class ForesterWorkbench extends Block {
                         .removeAnnex(
                                 org.Azkerash.riftfall.territory.SettlementRegions.village(
                                         site.getLong("Village")),
-                                "forestry:" + pos.asLong());
+                                annex + ":" + pos.asLong());
             data.remove(pos);
         }
         super.onRemove(old, level, pos, next, moving);

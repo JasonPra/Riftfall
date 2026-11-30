@@ -29,6 +29,38 @@ public final class ProductionWorkplaces {
             npc.getPersistentData().putLong("MerchantStockPos", chestPos.asLong());
             npc.getPersistentData().putBoolean("MerchantStockSeeded", true);
             npc.getPersistentData().putLong("WorkerVillage", entry.getKey());
+            if (kind.equals("miners_lodge")) {
+                npc.getPersistentData()
+                        .putLong(
+                                "MineEntrance",
+                                ArchitectProjects.worldPosition(descriptor, new BlockPos(6, 1, -2))
+                                        .asLong());
+                npc.getPersistentData()
+                        .putInt(
+                                "MineFacing",
+                                net.minecraft.world.level.block.Rotation.valueOf(
+                                                descriptor.getString("Rotation"))
+                                        .rotate(Direction.NORTH)
+                                        .get2DDataValue());
+                var entrance = BlockPos.of(npc.getPersistentData().getLong("MineEntrance"));
+                var direction =
+                        Direction.from2DDataValue(npc.getPersistentData().getInt("MineFacing"));
+                var end = entrance.relative(direction, MineRoute.LENGTH);
+                org.Azkerash.riftfall
+                        .territory
+                        .SettlementRegions
+                        .get(level)
+                        .annex(
+                                org.Azkerash.riftfall.territory.SettlementRegions.village(
+                                        entry.getKey()),
+                                "mining:" + station.asLong(),
+                                org.Azkerash.riftfall.territory.RegionShape.rectangle(
+                                        Math.min(entrance.getX(), end.getX()) - 3,
+                                        Math.min(entrance.getZ(), end.getZ()) - 3,
+                                        Math.max(entrance.getX(), end.getX()) + 3,
+                                        Math.max(entrance.getZ(), end.getZ()) + 3));
+            }
+
             var sites = Worksites.get(level);
             var permit = sites.site(station);
             if (!permit.contains("Village") || permit.getLong("Village") != entry.getKey()) {

@@ -41,7 +41,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
             case "librarian" -> AssociationNpc.Role.RECEPTIONIST;
             case "armorer", "toolsmith", "weaponsmith" -> AssociationNpc.Role.BLACKSMITH;
             case "leatherworker" -> AssociationNpc.Role.LEATHERWORKER;
-            case "mason" -> AssociationNpc.Role.MASON;
+            case "miner", "quarry_worker", "mason" -> AssociationNpc.Role.MASON;
             case "cleric" -> AssociationNpc.Role.CLERIC;
             case "cartographer" -> AssociationNpc.Role.CARTOGRAPHER;
             case "fletcher" -> AssociationNpc.Role.FLETCHER;
@@ -130,6 +130,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     protected void registerGoals() {
         super.registerGoals();
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.GatheringGoal(this));
+        goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MiningGoal(this));
         goalSelector.addGoal(0, new DoorYieldGoal(this));
         // Construction pauses the villager brain, including its InteractWithDoor behavior.
         // Keep doors usable on construction paths without competing with the normal brain.

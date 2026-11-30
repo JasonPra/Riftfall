@@ -22,7 +22,8 @@ public final class CivicPlots {
         ASSOCIATION("association", new BlockPos(12, 0, 30)),
         JAIL("jailhouse", new BlockPos(10, 0, 25)),
         BUILDER("builders_hut", new BlockPos(6, 0, 14)),
-        FORESTER("foresters_hut", new BlockPos(6, 0, 14));
+        FORESTER("foresters_hut", new BlockPos(6, 0, 14)),
+        MINER("miners_lodge", new BlockPos(6, 0, 14));
         public final String path;
         public final BlockPos entrance;
 
@@ -63,7 +64,7 @@ public final class CivicPlots {
                 new TerrainSurvey(
                         context.chunkGenerator(), context.heightAccessor(), context.randomState());
         for (var kind : Kind.values()) {
-            if (kind == Kind.FORESTER)
+            if (kind == Kind.FORESTER || kind == Kind.MINER)
                 continue; // Production workplaces are requested by recruited workers.
             boolean added = false;
             var element =

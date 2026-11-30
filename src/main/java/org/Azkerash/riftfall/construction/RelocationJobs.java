@@ -658,6 +658,15 @@ public final class RelocationJobs {
                 if (a.size() > 1) {
                     list.add(a);
                     if (a.contains("Job")) {
+                        a.put(
+                                "Worksite",
+                                org.Azkerash.riftfall
+                                        .gathering
+                                        .Worksites
+                                        .get(level)
+                                        .site(BlockPos.of(a.getLong("Job")))
+                                        .copy());
+
                         var state = new CompoundTag();
                         state.putString("Status", "carried");
                         ConstructionSites.shared(
@@ -717,6 +726,11 @@ public final class RelocationJobs {
                                 .Worksites
                                 .get(level)
                                 .moveStation(BlockPos.of(a.getLong(key)), target);
+                        if (a.contains("Worksite")) {
+                            var sites = org.Azkerash.riftfall.gathering.Worksites.get(level);
+                            sites.site(target).merge(a.getCompound("Worksite"));
+                            sites.setDirty();
+                        }
                     }
                 }
         }

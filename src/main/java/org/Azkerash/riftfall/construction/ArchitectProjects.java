@@ -257,11 +257,13 @@ public final class ArchitectProjects {
             return;
         }
 
-        if (r.getCompound("WorkplaceRequests").getBoolean("foresters_hut")
-                && !r.getCompound("Buildings").contains("foresters_hut")
-                && !ConstructionSites.pending(npc, "foresters_hut")) {
-            planNew(npc, CivicPlots.Kind.FORESTER);
-            return;
+        for (var workplace : java.util.List.of(CivicPlots.Kind.FORESTER, CivicPlots.Kind.MINER)) {
+            if (r.getCompound("WorkplaceRequests").getBoolean(workplace.path)
+                    && !r.getCompound("Buildings").contains(workplace.path)
+                    && !ConstructionSites.pending(npc, workplace.path)) {
+                planNew(npc, workplace);
+                return;
+            }
         }
         if (r.contains("NextKind")) {
             if (planNew(npc, CivicPlots.Kind.ASSOCIATION)) {

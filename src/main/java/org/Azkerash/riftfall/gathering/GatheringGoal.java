@@ -30,11 +30,12 @@ public final class GatheringGoal extends Goal {
     }
 
     public static boolean profession(VillageResident n) {
-        return n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get();
+        return n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get()
+                || MiningGoal.profession(n);
     }
 
     public static boolean working(VillageResident n) {
-        return ACTIVE.contains(n);
+        return ACTIVE.contains(n) || MiningGoal.working(n);
     }
 
     private Optional<BlockPos> station() {
@@ -52,7 +53,7 @@ public final class GatheringGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!profession(npc)
+        if (npc.getVillagerData().getProfession() != GatheringContent.FORESTER_JOB.get()
                 || npc.isBaby()
                 || npc.hurtTime > 0
                 || npc.getTarget() != null
@@ -75,7 +76,7 @@ public final class GatheringGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return profession(npc)
+        return npc.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get()
                 && npc.isAlive()
                 && npc.hurtTime == 0
                 && npc.getTarget() == null
@@ -93,6 +94,7 @@ public final class GatheringGoal extends Goal {
     @Override
     public void start() {
         ACTIVE.add(npc);
+        WorkerLogistics.shift(npc, true);
         tree = null;
         cutting = 0;
         failedSince = 0;
@@ -102,6 +104,7 @@ public final class GatheringGoal extends Goal {
     @Override
     public void stop() {
         ACTIVE.remove(npc);
+        WorkerLogistics.shift(npc, false);
         npc.getNavigation().stop();
         tree = null;
         cutting = 0;

@@ -20,7 +20,8 @@ public final class AssociationReputation {
         ARCHITECTS,
         FORESTRY,
         HUNTING,
-        APPRAISAL
+        APPRAISAL,
+        MINING
     }
 
     public record Reward(long coins, int faction, int branch) {}

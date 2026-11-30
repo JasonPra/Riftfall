@@ -255,7 +255,8 @@ public final class ConstructionSites {
     static int priority(CompoundTag project) {
         return project.getBoolean("OwnWorkshop")
                 ? 10000
-                : project.getString("Kind").equals("foresters_hut")
+                : java.util.Set.of("foresters_hut", "miners_lodge", "masons_quarry")
+                                .contains(project.getString("Kind"))
                         ? ConstructionJobQueue.PRODUCTION
                         : project.getString("Kind").equals("village_repairs")
                                         || project.getBoolean("Renovation")

@@ -348,7 +348,7 @@
   "entity.minecraft.villager.riftfall.forester": "Forester",
   "quest.riftfall.prepare_woodland": "Prepare Woodland: clear a 3×3 parcel with level soil",
   "quest.riftfall.worker_supply": "Forester Supply Order",
-  "worker.riftfall.status.workplace": "Waiting for a completed, intact forester’s hut and its stockroom.",
+  "worker.riftfall.status.workplace": "Waiting for my completed workplace and its intact stockroom.",
   "worker.riftfall.status.stockroom": "My stockroom is unavailable.",
   "worker.riftfall.status.axe": "I need a replacement axe.",
   "worker.riftfall.status.sapling": "I need a sapling before felling and replanting this tree.",
@@ -372,5 +372,13 @@
   "gui.riftfall.architect.relocation.phase.0": "Preparing the destination",
   "gui.riftfall.architect.relocation.phase.1": "Binding the building",
   "gui.riftfall.architect.relocation.phase.2": "Moving the building",
-  "gui.riftfall.architect.relocation.phase.3": "Restoring the old site"
+  "gui.riftfall.architect.relocation.phase.3": "Restoring the old site",
+  "block.riftfall.miners_bench": "Miner’s Bench",
+  "entity.minecraft.villager.riftfall.miner": "Miner",
+  "worker.riftfall.status.pickaxe": "I need a replacement pickaxe.",
+  "worker.riftfall.status.better_pickaxe": "The rock face needs a stronger pickaxe.",
+  "worker.riftfall.status.mining": "Excavating the mine and collecting exposed ores.",
+  "worker.riftfall.status.mine_exhausted": "This mining drift is complete.",
+  "worker.riftfall.status.mining_blocked": "The mine is blocked or unsafe; I will not dig through it.",
+  "faction.riftfall.mining": "Miners Guild"
 }
