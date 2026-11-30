@@ -125,6 +125,18 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        // Construction pauses the villager brain, including its InteractWithDoor behavior.
+        // Keep doors usable on construction paths without competing with the normal brain.
+        goalSelector.addGoal(
+                1,
+                new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true) {
+                    @Override
+                    public boolean canUse() {
+                        return org.Azkerash.riftfall.construction.ArchitectProjects.busy(
+                                        VillageResident.this)
+                                && super.canUse();
+                    }
+                });
         goalSelector.addGoal(
                 2, new org.Azkerash.riftfall.construction.ArchitectConstruction.WorkGoal(this));
     }
