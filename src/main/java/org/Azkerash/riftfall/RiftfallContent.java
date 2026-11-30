@@ -7,6 +7,7 @@ final class RiftfallContent {
     static void register(IEventBus bus) {
         org.Azkerash.riftfall.economy.VillageEconomy.register(bus);
         org.Azkerash.riftfall.association.GuardStations.register(bus);
+        org.Azkerash.riftfall.gathering.GatheringContent.register(bus);
         org.Azkerash.riftfall.quest.QuestContent.register(bus);
         org.Azkerash.riftfall.construction.ConstructionContent.register(bus);
         org.Azkerash.riftfall.justice.JusticeContent.register(bus);

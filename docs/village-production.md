@@ -2,7 +2,7 @@
 
 ## Current delivery status
 
-Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; the architect AI and existing contract adapters are not connected to that queue yet. The production professions, dedicated workplaces and movable forestry surveyors below are pending implementation, not released gameplay features.
+Player-activated region loading is implemented and verified, including distant crop/entity ticking, multiple players, border updates and ticket release. `ConstructionJobQueue` provides saved scheduling policy and crew reservations through `VillageConstructionData.jobBoard`; the architect AI and existing contract adapters are not connected to that queue yet. Forestry is now integrated with designated huts, physical stock, finite tools/cargo, replanting and movable five-chunk-radius survey markers; see [forestry.md](forestry.md). Other production professions below remain pending.
 
 The guard/recruitment and shared sprint batch is documented in [village-guards.md](village-guards.md). Resource production remains separate from that combat batch.
 
@@ -34,3 +34,13 @@ Exercise actual server AI and physical inventories as well as pure policy tests:
 ## Meteor recovery dependency
 
 Record village meteor impact footprints and the original terrain before changes. A staffed, eligible village miner gets a salvage job for actual impact-created ores and blocks; the architect's crater repair job waits for that salvage phase. Repairs restore original ground and managed structures, never recreate mined meteor resources or container contents. Recovery must not treat unrelated player-placed ores as meteor deposits. The meteor adapter depends on implemented miners, impact provenance and the multi-site job scheduler.
+
+## Mason workshop and optional quarry crew
+
+A single designated workplace combines a mason's processing workshop with an attached, actual water/lava cobblestone-generator quarry yard. A dedicated miner remains a separate profession: miners extract underground materials and meteor salvage; masons consume stored inputs through recipes to produce requested stone derivatives, bricks and similar building components.
+
+The mason hires unemployed citizens temporarily as **quarry workers**, not additional masons, when stone demand exceeds timely miner supply. These are overflow jobs: excess stone automatically releases temporary crew, and a permanent profession vacancy takes priority over quarry staffing. Without an employed village miner, retain one quarry worker as the minimum raw-stone supply; additional crew still yield to surplus/permanent jobs. Hires need real tools, physical storage and finite wages, and the yard must be completed before operating. Use high/low stock thresholds to avoid repeatedly hiring and dismissing workers around a single count.
+
+## Deferred design session
+
+A central warehouse and its distribution system are explicitly deferred until the current production batches are complete. Design that system with the user before implementation. Current storage remains physical, workplace-owned stockrooms. Foresters are limited to tree felling and sapling planting; broader forest habitat/undergrowth management is outside their role.

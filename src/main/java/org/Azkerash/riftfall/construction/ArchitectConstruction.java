@@ -185,6 +185,19 @@ public final class ArchitectConstruction {
         }
         var project = record.getCompound("Project");
         var template = ArchitectProjects.template(npc, project);
+        if (org.Azkerash.riftfall
+                .gathering
+                .Worksites
+                .get(level)
+                .requestRelocation(
+                        template.getBoundingBox(
+                                new StructurePlaceSettings()
+                                        .setRotation(
+                                                Rotation.valueOf(project.getString("Rotation"))),
+                                BlockPos.of(project.getLong("Origin"))))) {
+            project.putString("Missing", "forester survey marker relocation");
+            return;
+        }
         var blocks = blocks(template);
         int cursor = WorkProgress.next(npc, project, template);
         if (cursor == WorkProgress.COMPLETE) {

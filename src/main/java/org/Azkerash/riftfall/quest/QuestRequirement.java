@@ -25,6 +25,26 @@ public interface QuestRequirement {
         }
     }
 
+    /** A profession-specific tool; worn-out or wrong tools do not satisfy supply orders. */
+    record Equipment(Item icon, int minimumDurability) implements QuestRequirement {
+        public Equipment {
+            if (minimumDurability < 1)
+                throw new IllegalArgumentException("Minimum durability must be positive");
+        }
+
+        public int required() {
+            return 1;
+        }
+
+        public int current(Container inventory, CompoundTag progress) {
+            for (int i = 0; i < slots(inventory); i++) {
+                var s = inventory.getItem(i);
+                if (s.is(icon) && usable(s) >= minimumDurability) return 1;
+            }
+            return 0;
+        }
+    }
+
     /** A single replacement tool, rather than a project-wide durability budget. */
     record Tool(int minimumDurability) implements QuestRequirement {
         public Tool {

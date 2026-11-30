@@ -106,6 +106,7 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                         case "association" -> 1;
                         case "jailhouse" -> 2;
                         case "village_repairs" -> 3;
+                        case "foresters_hut" -> 4;
                         default -> 0;
                     });
             if (player.tickCount % 10 == 0 || values.get(4) == 0) {

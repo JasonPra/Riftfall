@@ -57,6 +57,10 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
         return value(7 + row * 5) == 1;
     }
 
+    public boolean isEquipment(int row) {
+        return value(7 + row * 5) == 3;
+    }
+
     public boolean isTool(int row) {
         return value(7 + row * 5) == 2;
     }
@@ -82,10 +86,16 @@ public final class QuestLedgerMenu extends AbstractContainerMenu {
                             7 + i * 5,
                             n instanceof QuestRequirement.Durability
                                     ? 1
-                                    : n instanceof QuestRequirement.Tool ? 2 : 0);
+                                    : n instanceof QuestRequirement.Tool
+                                            ? 2
+                                            : n instanceof QuestRequirement.Equipment ? 3 : 0);
                     data.set(
                             8 + i * 5,
-                            n instanceof QuestRequirement.Tool tool ? tool.minimumDurability() : 0);
+                            n instanceof QuestRequirement.Tool tool
+                                    ? tool.minimumDurability()
+                                    : n instanceof QuestRequirement.Equipment equipment
+                                            ? equipment.minimumDurability()
+                                            : 0);
                     data.set(5 + i * 5, Math.min(32767, n.required()));
                     data.set(
                             6 + i * 5,

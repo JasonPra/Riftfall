@@ -179,6 +179,7 @@ public final class ArchitectQuestScreen extends AbstractContainerScreen<Architec
                     case 1 -> "association";
                     case 2 -> "jailhouse";
                     case 3 -> "repairs";
+                    case 4 -> "forester";
                     default -> "workshop";
                 };
         g.drawString(

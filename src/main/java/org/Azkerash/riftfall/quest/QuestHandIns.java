@@ -110,6 +110,14 @@ public final class QuestHandIns {
                     stack.shrink(moved);
                     remaining -= moved;
                     value += Math.max(0, effort.applyAsLong(goods));
+                } else if (requirement instanceof QuestRequirement.Equipment equipment
+                        && stack.is(equipment.icon())
+                        && QuestRequirement.usable(stack) >= equipment.minimumDurability()) {
+                    var goods = stack.copyWithCount(1);
+                    if (!InventoryTransactions.add(storage, goods)) return Optional.empty();
+                    stack.shrink(1);
+                    remaining--;
+                    value += Math.max(0, effort.applyAsLong(goods));
                 } else if (requirement instanceof QuestRequirement.Tool tool
                         && QuestRequirement.usable(stack) >= tool.minimumDurability()) {
                     var goods = stack.copyWithCount(1);

@@ -85,6 +85,12 @@ public final class RuntimePlots {
                                     level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)
                                             - 1;
                             var state = level.getBlockState(p.atY(y));
+                            if (state.is(
+                                    org.Azkerash.riftfall.gathering.GatheringContent.SURVEYOR
+                                            .get())) {
+                                y--;
+                                state = level.getBlockState(p.atY(y));
+                            }
                             if (!VillageRoads.natural(state)
                                     || state.isAir()
                                     || !state.getFluidState().isEmpty()) {
@@ -98,7 +104,11 @@ public final class RuntimePlots {
                                 break;
                             }
                             for (int yy = y + 1; yy <= y + size.getY(); yy++) {
-                                if (!VillageRoads.natural(level.getBlockState(p.atY(yy)))) {
+                                if (!VillageRoads.natural(level.getBlockState(p.atY(yy)))
+                                        && !level.getBlockState(p.atY(yy))
+                                                .is(
+                                                        org.Azkerash.riftfall.gathering
+                                                                .GatheringContent.SURVEYOR.get())) {
                                     safe = false;
                                     break;
                                 }

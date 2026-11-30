@@ -159,6 +159,15 @@ public final class ArchitectProjects {
                         .getOrCreate(ResourceLocation.parse(project.getString("Template")));
     }
 
+    public static BlockPos worldPosition(CompoundTag project, BlockPos local) {
+        return position(project, local);
+    }
+
+    public static java.util.List<StructureTemplate.StructureBlockInfo> blueprint(
+            StructureTemplate template) {
+        return ArchitectConstruction.blocks(template);
+    }
+
     static BlockPos position(CompoundTag p, BlockPos local) {
         return StructureTemplate.transform(
                         local,
@@ -227,6 +236,16 @@ public final class ArchitectProjects {
             MaterialOrders.ensure(npc);
             return;
         }
+        if (!r.getCompound("Buildings").contains("builders_hut")
+                && !r.getBoolean("Completed_builders_hut")) {
+            planNew(npc, CivicPlots.Kind.BUILDER);
+            return;
+        }
+        if (r.getCompound("WorkplaceRequests").getBoolean("foresters_hut")
+                && !r.getCompound("Buildings").contains("foresters_hut")) {
+            planNew(npc, CivicPlots.Kind.FORESTER);
+            return;
+        }
         if (r.contains("NextKind")) {
             if (planNew(npc, CivicPlots.Kind.ASSOCIATION)) {
                 r.remove("NextKind");
@@ -247,7 +266,8 @@ public final class ArchitectProjects {
                 return;
             }
         }
-        for (String kind : new String[] {"association", "builders_hut", "jailhouse"}) {
+        for (String kind :
+                new String[] {"association", "builders_hut", "jailhouse", "foresters_hut"}) {
             if (!buildings.contains(kind)) {
                 continue;
             }
@@ -646,7 +666,7 @@ public final class ArchitectProjects {
                 staff.setHome(workstation);
             }
         }
-        if (!renovation && !kind.equals("builders_hut")) {
+        if (!renovation && (kind.equals("association") || kind.equals("jailhouse"))) {
             spawnStaff(npc, p);
         }
         ArchitectTeam.completed(npc, p);

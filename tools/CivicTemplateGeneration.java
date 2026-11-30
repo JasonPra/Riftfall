@@ -63,7 +63,8 @@ public final class CivicTemplateGeneration {
                     width = 13;
                     height = 9;
                     depth = 15;
-                    BuildersHut.plan(layout::put, base);
+                    if (kind == CivicPlots.Kind.FORESTER) ForestersHut.plan(layout::put, base);
+                    else BuildersHut.plan(layout::put, base);
                 }
                 var root = new CompoundTag();
                 root.putInt(
@@ -104,6 +105,9 @@ public final class CivicTemplateGeneration {
                         } else if (kind == CivicPlots.Kind.JAIL) {
                             line1 = "TOWN WATCH";
                             line2 = "JAILHOUSE";
+                        } else if (kind == CivicPlots.Kind.FORESTER) {
+                            line1 = "FORESTER";
+                            line2 = "WOODLAND & SUPPLIES";
                         } else {
                             line1 = "ARCHITECT";
                             line2 = "WORKSHOP";
@@ -141,7 +145,8 @@ public final class CivicTemplateGeneration {
                 } else if (kind == CivicPlots.Kind.JAIL) {
                     entities.add(resident("GUARD", base.offset(-4, 0, 5), style));
                     entities.add(resident("RANGER", base.offset(4, 0, 5), style));
-                } else entities.add(resident("ARCHITECT", base, style));
+                } else if (kind == CivicPlots.Kind.BUILDER)
+                    entities.add(resident("ARCHITECT", base, style));
                 root.put("entities", entities);
                 var path =
                         Path.of(

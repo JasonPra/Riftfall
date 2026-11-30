@@ -18,6 +18,7 @@ public final class AssociationReputation {
 
     public enum Branch {
         ARCHITECTS,
+        FORESTRY,
         HUNTING,
         APPRAISAL
     }

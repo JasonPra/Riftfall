@@ -34,6 +34,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                         .getKey(getVillagerData().getProfession())
                         .getPath();
         return switch (id) {
+            case "forester" -> AssociationNpc.Role.FLETCHER;
             case "architect" -> AssociationNpc.Role.ARCHITECT;
             case "alchemist", "apothecary" -> AssociationNpc.Role.ALCHEMIST;
             case "mage", "wizard", "sorcerer" -> AssociationNpc.Role.MAGE;
@@ -114,7 +115,8 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                     RegionalAppearance.at(level(), blockPosition(), getUUID().hashCode()).packed());
             appearanceChosen = true;
         }
-        if (!org.Azkerash.riftfall.construction.ArchitectConstruction.isArchitect(this)) {
+        if (!org.Azkerash.riftfall.construction.ArchitectConstruction.isArchitect(this)
+                && !org.Azkerash.riftfall.gathering.GatheringGoal.profession(this)) {
             org.Azkerash.riftfall.economy.ResidentStock.tick(this);
         }
         org.Azkerash.riftfall.construction.ArchitectWorkstations.tick(this);
@@ -125,6 +127,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.GatheringGoal(this));
         goalSelector.addGoal(0, new DoorYieldGoal(this));
         // Construction pauses the villager brain, including its InteractWithDoor behavior.
         // Keep doors usable on construction paths without competing with the normal brain.
@@ -133,8 +136,10 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                 new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true) {
                     @Override
                     public boolean canUse() {
-                        return org.Azkerash.riftfall.construction.ArchitectProjects.busy(
-                                        VillageResident.this)
+                        return (org.Azkerash.riftfall.construction.ArchitectProjects.busy(
+                                                VillageResident.this)
+                                        || org.Azkerash.riftfall.gathering.GatheringGoal.working(
+                                                VillageResident.this))
                                 && super.canUse();
                     }
                 });
@@ -144,7 +149,8 @@ public final class VillageResident extends Villager implements ResidentAppearanc
 
     @Override
     protected void customServerAiStep() {
-        if (DoorYieldGoal.waiting(this)) return;
+        if (DoorYieldGoal.waiting(this)
+                || org.Azkerash.riftfall.gathering.GatheringGoal.working(this)) return;
         if (org.Azkerash.riftfall.construction.WorkstationMoves.holdProfession(this)) {
             return;
         }
@@ -162,6 +168,17 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                 org.Azkerash.riftfall.construction.ArchitectProjects.open(this, player);
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (org.Azkerash.riftfall.gathering.GatheringGoal.profession(this)
+                && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                && player instanceof net.minecraft.server.level.ServerPlayer server) {
+            if (!org.Azkerash.riftfall.gathering.WorkerRequests.interact(this, server))
+                server.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable(
+                                "worker.riftfall.status."
+                                        + getPersistentData().getString("GatherStatus")),
+                        false);
+            return net.minecraft.world.InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }

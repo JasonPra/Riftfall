@@ -32,6 +32,9 @@ public final class NpcAccounts {
             return VillageConstructionData.get(level)
                     .village(npc.getPersistentData().getLong("BuilderVillage"));
         }
+        if (npc.getPersistentData().contains("WorkerVillage"))
+            return VillageConstructionData.get(level)
+                    .village(npc.getPersistentData().getLong("WorkerVillage"));
         var start = ArchitectProjects.start(level, ArchitectConstruction.home(npc));
         return start.isValid()
                 ? VillageConstructionData.get(level).village(start.getChunkPos().toLong())

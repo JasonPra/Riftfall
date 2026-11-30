@@ -21,7 +21,8 @@ public final class CivicPlots {
     public enum Kind {
         ASSOCIATION("association", new BlockPos(12, 0, 30)),
         JAIL("jailhouse", new BlockPos(10, 0, 25)),
-        BUILDER("builders_hut", new BlockPos(6, 0, 14));
+        BUILDER("builders_hut", new BlockPos(6, 0, 14)),
+        FORESTER("foresters_hut", new BlockPos(6, 0, 14));
         public final String path;
         public final BlockPos entrance;
 
@@ -62,6 +63,8 @@ public final class CivicPlots {
                 new TerrainSurvey(
                         context.chunkGenerator(), context.heightAccessor(), context.randomState());
         for (var kind : Kind.values()) {
+            if (kind == Kind.FORESTER)
+                continue; // Production workplaces are requested by recruited workers.
             boolean added = false;
             var element =
                     StructurePoolElement.single(kind.id(style).toString())

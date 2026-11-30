@@ -157,13 +157,17 @@ public final class QuestLedgerScreen extends AbstractContainerScreen<QuestLedger
                 && offset + row < menu.value(1)
                 && mouseX >= leftPos + 10
                 && mouseX < leftPos + imageWidth - 20
-                && (menu.isDurability(offset + row) || menu.isTool(offset + row))) {
-            if (menu.isTool(offset + row)) {
+                && (menu.isDurability(offset + row)
+                        || menu.isTool(offset + row)
+                        || menu.isEquipment(offset + row))) {
+            if (menu.isTool(offset + row) || menu.isEquipment(offset + row)) {
                 g.renderComponentTooltip(
                         font,
                         java.util.List.of(
                                 Component.translatable(
-                                        "gui.riftfall.ledger.replacement_help",
+                                        menu.isEquipment(offset + row)
+                                                ? "gui.riftfall.ledger.equipment_help"
+                                                : "gui.riftfall.ledger.replacement_help",
                                         menu.minimumToolDurability(offset + row))),
                         mouseX,
                         mouseY);
