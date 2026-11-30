@@ -152,7 +152,7 @@ public final class WorkstationMoves {
 
     private static void status(Mob builder, CompoundTag move, String status) {
         var level = (ServerLevel) builder.level();
-        var record = ArchitectProjects.record(builder);
+        var record = ConstructionSites.root(builder);
         var state = new CompoundTag();
         state.putString("Status", status);
         state.putLong("Target", move.getLong("Target"));
@@ -275,11 +275,7 @@ public final class WorkstationMoves {
             lost(builder, project, move);
             return;
         }
-        if (builder.distanceToSqr(source.getX() + .5, source.getY(), source.getZ() + .5) > 16) {
-            builder.getNavigation()
-                    .moveTo(source.getX() + .5, source.getY(), source.getZ() + .5, 1);
-            return;
-        }
+        if (!ConstructionAccess.removal(builder, source)) return;
         var stack = new ItemStack(block.getBlock().asItem());
         var stateData = net.minecraft.world.item.component.BlockItemStateProperties.EMPTY;
         var placementProperties =

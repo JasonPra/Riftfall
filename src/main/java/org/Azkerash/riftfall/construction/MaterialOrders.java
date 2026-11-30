@@ -83,7 +83,7 @@ public final class MaterialOrders {
             }
             return;
         }
-        p.putString("Id", UUID.randomUUID().toString());
+        if (!p.contains("Id")) p.putString("Id", UUID.randomUUID().toString());
         WorkstationMoves.plan(npc, p);
         var grouped = new TreeMap<Integer, LinkedHashMap<Item, Integer>>();
         var t = ArchitectProjects.template(npc, p);

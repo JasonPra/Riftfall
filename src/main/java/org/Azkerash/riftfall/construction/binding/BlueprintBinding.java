@@ -135,6 +135,7 @@ public final class BlueprintBinding {
             var transform =
                     new SubLevelAssemblyHelper.AssemblyTransform(
                             anchor, plotAnchor, 0, Rotation.NONE, level);
+            spatialReferences(npc, blueprint, anchor, plotAnchor, Rotation.NONE);
             npc.setPos(transform.apply(npc.position()));
             dev.ryanhcode.sable.api.entity.EntitySubLevelUtil.setOldPosNoMovement(npc);
             passengers.add(a);
@@ -248,6 +249,8 @@ public final class BlueprintBinding {
         var r = data(body);
         var level = body.getLevel();
         var expected = box(r, "PlotBounds");
+        for (var passenger : r.getList("Passengers", Tag.TAG_COMPOUND))
+            if (level.getEntity(((CompoundTag) passenger).getUUID("Id")) == null) return false;
         var actual = body.getPlot().getBoundingBox();
         var blocks = new ArrayList<BlockPos>();
         for (var p :
@@ -280,6 +283,7 @@ public final class BlueprintBinding {
             var a = (CompoundTag) tag;
             var entity = level.getEntity(a.getUUID("Id"));
             if (!(entity instanceof Mob npc)) continue;
+            spatialReferences(npc, expected, plotAnchor, anchor, facing);
             npc.setPos(transform.apply(npc.position()));
             npc.setYRot(a.getFloat("Yaw") - BlueprintGrid.angle(facing) * 90);
             npc.yBodyRot = npc.getYRot();
@@ -328,6 +332,61 @@ public final class BlueprintBinding {
         r.putBoolean("Landed", true);
         container.removeSubLevel(body, SubLevelRemovalReason.REMOVED);
         return true;
+    }
+
+    static void spatialReferences(
+            Mob npc, BoundingBox bounds, BlockPos from, BlockPos to, Rotation rotation) {
+        for (String key : List.of("BuilderChest", "MerchantStockPos"))
+            if (npc.getPersistentData().contains(key)) {
+                var old = BlockPos.of(npc.getPersistentData().getLong(key));
+                if (bounds.isInside(old))
+                    npc.getPersistentData()
+                            .putLong(
+                                    key, BlueprintGrid.transform(old, from, to, rotation).asLong());
+            }
+    }
+
+    @SubscribeEvent
+    public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level)
+                || !event.getEntity().getPersistentData().hasUUID(KEY)) return;
+        var container = SubLevelContainer.getContainer(level);
+        if (container == null) return;
+        var found = container.getSubLevel(event.getEntity().getPersistentData().getUUID(KEY));
+        if (!(found instanceof ServerSubLevel body) || !bound(body)) return;
+        var list = data(body).getList("Passengers", Tag.TAG_COMPOUND);
+        for (int i = list.size() - 1; i >= 0; i--)
+            if (list.getCompound(i).getUUID("Id").equals(event.getEntity().getUUID()))
+                list.remove(i);
+    }
+
+    public static Vec3 worldPoint(ServerLevel level, Vec3 point) {
+        var container = SubLevelContainer.getContainer(level);
+        if (container == null || !container.inBounds(BlockPos.containing(point))) return point;
+        var plot =
+                container.getPlot(
+                        new net.minecraft.world.level.ChunkPos(BlockPos.containing(point)));
+        return plot == null ? point : plot.getSubLevel().logicalPose().transformPosition(point);
+    }
+
+    public static double distanceSquared(Entity a, Entity b) {
+        if (a.level() != b.level()) return Double.POSITIVE_INFINITY;
+        if (a.level() instanceof ServerLevel level)
+            return worldPoint(level, a.position()).distanceToSqr(worldPoint(level, b.position()));
+        return a.distanceToSqr(b);
+    }
+
+    public static boolean sight(Entity a, Entity b) {
+        if (a.level() != b.level() || !(a.level() instanceof ServerLevel level)) return false;
+        return level.clip(
+                                new net.minecraft.world.level.ClipContext(
+                                        worldPoint(level, a.getEyePosition()),
+                                        worldPoint(level, b.getEyePosition()),
+                                        net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                                        net.minecraft.world.level.ClipContext.Fluid.NONE,
+                                        a))
+                        .getType()
+                == HitResult.Type.MISS;
     }
 
     private BlueprintBinding() {}

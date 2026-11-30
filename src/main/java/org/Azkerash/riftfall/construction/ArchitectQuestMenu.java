@@ -1,5 +1,6 @@
 package org.Azkerash.riftfall.construction;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
@@ -10,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import org.Azkerash.riftfall.association.AssociationReputation;
 
 public final class ArchitectQuestMenu extends AbstractContainerMenu {
-    public static final int MAX_ITEMS = 80, HEADER = 20;
+    public static final int MAX_ITEMS = 80, HEADER = 21;
     private final ContainerData values = new SimpleContainerData(HEADER + MAX_ITEMS * 6);
     private boolean viewRewards = true;
     private final Mob actor;
@@ -82,8 +83,11 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
         return actor == null
                 || actor.isAlive()
                         && actor.level() == player.level()
-                        && actor.distanceToSqr(player) < 64
-                        && actor.hasLineOfSight(player)
+                        && org.Azkerash.riftfall.construction.binding.BlueprintBinding
+                                        .distanceSquared(actor, player)
+                                < 64
+                        && org.Azkerash.riftfall.construction.binding.BlueprintBinding.sight(
+                                actor, player)
                         && ArchitectConstruction.isArchitect(actor);
     }
 
@@ -114,6 +118,17 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                         case "foresters_hut" -> 4;
                         default -> 0;
                     });
+            if (RelocationJobs.active(p)) {
+                values.set(3, 5);
+                values.set(
+                        20,
+                        switch (RelocationJobs.phase(p)) {
+                            case "channel" -> 1;
+                            case "transport" -> 2;
+                            case "restore" -> 3;
+                            default -> 0;
+                        });
+            } else values.set(20, 0);
             if (player.tickCount % 10 == 0 || values.get(4) == 0) {
                 var bill =
                         r.contains("Project")
@@ -149,6 +164,32 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                             ? ArchitectConstruction.blocks(ArchitectProjects.template(actor, p))
                                     .size()
                             : 0);
+            if (RelocationJobs.active(p) && values.get(20) == 1) {
+                values.set(5, p.getCompound("Relocation").getInt("Channel"));
+                values.set(6, 60);
+            } else if (RelocationJobs.active(p) && values.get(20) == 2) {
+                var move = p.getCompound("Relocation");
+                values.set(5, move.getInt("Progress"));
+                values.set(
+                        6,
+                        move.getBoolean("Ritual")
+                                ? 80
+                                : Math.max(
+                                        160,
+                                        (int)
+                                                Math.ceil(
+                                                        Math.sqrt(
+                                                                        BlockPos.of(
+                                                                                        move
+                                                                                                .getLong(
+                                                                                                        "SourceAnchor"))
+                                                                                .distSqr(
+                                                                                        BlockPos.of(
+                                                                                                move
+                                                                                                        .getLong(
+                                                                                                                "DestinationAnchor"))))
+                                                                * 10)));
+            }
             var reward = ArchitectProjects.reward(actor, player);
             values.set(9, (int) Math.min(32767, reward.coins()));
             values.set(10, reward.faction());

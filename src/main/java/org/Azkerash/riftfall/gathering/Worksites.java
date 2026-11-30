@@ -52,6 +52,15 @@ public final class Worksites extends SavedData {
                         level.getMaxBuildHeight() - 1));
     }
 
+    public void moveStation(BlockPos from, BlockPos to) {
+        String old = Long.toString(from.asLong());
+        if (sites.contains(old)) {
+            sites.put(Long.toString(to.asLong()), sites.getCompound(old));
+            sites.remove(old);
+            setDirty();
+        }
+    }
+
     public void remove(BlockPos station) {
         sites.remove(Long.toString(station.asLong()));
         setDirty();
@@ -72,25 +81,9 @@ public final class Worksites extends SavedData {
             }
             for (var site : org.Azkerash.riftfall.construction.ConstructionSites.records(r)) {
                 var p = site.getCompound("Project");
-                if (p.contains("Template")) {
-                    var t =
-                            level.getStructureManager()
-                                    .get(
-                                            net.minecraft.resources.ResourceLocation.parse(
-                                                    p.getString("Template")));
-                    if (t.isPresent()
-                            && t.get()
-                                    .getBoundingBox(
-                                            new net.minecraft.world.level.levelgen.structure
-                                                            .templatesystem.StructurePlaceSettings()
-                                                    .setRotation(
-                                                            net.minecraft.world.level.block.Rotation
-                                                                    .valueOf(
-                                                                            p.getString(
-                                                                                    "Rotation"))),
-                                            BlockPos.of(p.getLong("Origin")))
-                                    .isInside(pos)) return true;
-                }
+                for (var bounds :
+                        org.Azkerash.riftfall.construction.ConstructionSites.footprints(level, p))
+                    if (bounds.isInside(pos)) return true;
             }
         }
         return false;

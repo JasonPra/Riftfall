@@ -144,28 +144,61 @@ public final class ConstructionSites {
         var b = root(npc).getCompound("Buildings").getCompound(workshopKey(npc));
         if (b.isEmpty()) return false;
         var p = ArchitectProjects.position(b, new BlockPos(9, 1, 4));
-        return npc.level().hasChunkAt(p)
+        if (npc.level().hasChunkAt(p)
                 && npc.level().getBlockEntity(p)
-                        instanceof org.Azkerash.riftfall.economy.StockChest;
+                        instanceof org.Azkerash.riftfall.economy.StockChest) return true;
+        for (var record : records(root(npc))) {
+            var project = record.getCompound("Project");
+            var move = project.getCompound(RelocationJobs.KEY);
+            if (move.getString("BuildingKey").equals(workshopKey(npc)) && move.hasUUID("Body"))
+                return true;
+        }
+        return false;
     }
 
-    public static boolean reserved(ServerLevel level, CompoundTag root, BoundingBox box) {
-        for (var r : records(root)) {
-            var p = r.getCompound("Project");
-            if (!p.contains("Template") || p.contains("Inline")) continue;
-            var t =
+    static boolean intersects(BoundingBox a, BoundingBox b) {
+        return a.minX() - 2 <= b.maxX()
+                && a.maxX() + 2 >= b.minX()
+                && a.minZ() - 2 <= b.maxZ()
+                && a.maxZ() + 2 >= b.minZ();
+    }
+
+    public static List<BoundingBox> footprints(ServerLevel level, CompoundTag p) {
+        var result = new ArrayList<BoundingBox>();
+        if (RelocationJobs.active(p)) {
+            var r = p.getCompound(RelocationJobs.KEY);
+            for (String key : List.of("SourceBounds", "TargetBounds", "TransitBounds"))
+                if (r.getIntArray(key).length == 6) result.add(RelocationJobs.box(r, key));
+            return result;
+        }
+        if (!p.contains("Template")) return result;
+        net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate t;
+        if (p.contains("Inline")) {
+            t = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
+            t.load(
+                    level.holderLookup(net.minecraft.core.registries.Registries.BLOCK),
+                    p.getCompound("Inline"));
+        } else {
+            var found =
                     level.getStructureManager()
                             .get(
                                     net.minecraft.resources.ResourceLocation.parse(
                                             p.getString("Template")));
-            if (t.isPresent()
-                    && t.get()
-                            .getBoundingBox(
-                                    new StructurePlaceSettings()
-                                            .setRotation(Rotation.valueOf(p.getString("Rotation"))),
-                                    BlockPos.of(p.getLong("Origin")))
-                            .intersects(box)) return true;
+            if (found.isEmpty()) return result;
+            t = found.get();
         }
+        result.add(
+                t.getBoundingBox(
+                        new StructurePlaceSettings()
+                                .setRotation(Rotation.valueOf(p.getString("Rotation"))),
+                        BlockPos.of(p.getLong("Origin"))));
+        return result;
+    }
+
+    public static boolean reserved(ServerLevel level, CompoundTag root, BoundingBox box) {
+        for (var r : records(root))
+            for (var footprint : footprints(level, r.getCompound("Project")))
+                if (intersects(footprint, box)) return true;
         return false;
     }
 
@@ -288,11 +321,21 @@ public final class ConstructionSites {
         for (String id : new ArrayList<>(shared(root, "ArchitectRoster").getAllKeys())) {
             var entity = ((ServerLevel) npc.level()).getEntity(UUID.fromString(id));
             if (entity instanceof Mob former
-                    && (!former.isAlive() || !ArchitectConstruction.isArchitect(former))) {
+                    && (!former.isAlive()
+                            || !ArchitectConstruction.isArchitect(former)
+                            || former.getPersistentData()
+                                    .hasUUID(
+                                            org.Azkerash.riftfall
+                                                    .construction
+                                                    .binding
+                                                    .BlueprintBinding
+                                                    .KEY))) {
                 String prior = ConstructionJobQueue.assigned(b, former.getUUID());
                 ConstructionJobQueue.release(b, former.getUUID());
                 if (!prior.isEmpty()) crew(root, prior);
-                shared(root, "ArchitectRoster").remove(id);
+                if (!former.getPersistentData()
+                        .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY))
+                    shared(root, "ArchitectRoster").remove(id);
             }
         }
 

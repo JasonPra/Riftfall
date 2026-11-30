@@ -160,6 +160,7 @@ public final class ArchitectConstruction {
 
         @Override
         public void tick() {
+            if (RelocationJobs.motion(npc)) return;
             if (npc.tickCount % 10 != 0 || npc.hurtTime > 0) {
                 return;
             }
@@ -203,7 +204,7 @@ public final class ArchitectConstruction {
         if (cursor == WorkProgress.COMPLETE) {
             if ((ArchitectTeam.leader(npc) || ArchitectTeam.other(npc) == null)
                     && ArchitectScaffolding.dismantle(npc, project, chest))
-                ArchitectProjects.finished(npc);
+                if (!RelocationJobs.completed(npc, project)) ArchitectProjects.finished(npc);
             return;
         }
         if (cursor < 0) return;

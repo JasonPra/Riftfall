@@ -114,12 +114,26 @@ public final class ArchitectProjects {
             if (piece instanceof PoolElementStructurePiece pool
                     && pool.getElement() instanceof SinglePoolElement single) {
                 var id = ((VillagePoolElementAccess) single).riftfall$template().left();
-                if (id.isEmpty() || !CivicPlots.civic(id.get())) {
+                if (id.isEmpty()
+                        || (!CivicPlots.civic(id.get()) && !id.get().getPath().contains("/houses/"))
+                        || RelocationJobs.retired(r, pool.getBoundingBox())) {
                     continue;
                 }
-                String kind = id.get().getPath().substring(id.get().getPath().lastIndexOf('/') + 1);
+                boolean nativeHouse = !CivicPlots.civic(id.get());
+                String kind =
+                        nativeHouse
+                                ? "native:" + pool.getPosition().asLong()
+                                : id.get()
+                                        .getPath()
+                                        .substring(id.get().getPath().lastIndexOf('/') + 1);
                 if (!buildings.contains(kind)) {
-                    var b = descriptor(id.get(), kind, pool.getPosition(), pool.getRotation());
+                    var b =
+                            descriptor(
+                                    id.get(),
+                                    nativeHouse ? "village_house" : kind,
+                                    pool.getPosition(),
+                                    pool.getRotation());
+                    b.putBoolean("Native", nativeHouse);
                     var box = pool.getBoundingBox();
                     b.putIntArray(
                             "Bounds",
@@ -278,7 +292,8 @@ public final class ArchitectProjects {
                 continue;
             }
             var b = buildings.getCompound(kind);
-            if (!b.contains("Template")
+            if (b.getBoolean("Native")
+                    || !b.contains("Template")
                     || ConstructionSites.records(ConstructionSites.root(npc)).stream()
                             .anyMatch(
                                     site ->
@@ -354,13 +369,14 @@ public final class ArchitectProjects {
                                                                                 b.getString(
                                                                                         "Rotation"))),
                                                         BlockPos.of(b.getLong("Origin")));
-                                if (other.intersects(box)) {
+                                if (ConstructionSites.intersects(other, box)) {
                                     return false;
                                 }
                             }
                             return true;
                         });
         if (site == null) {
+            RelocationJobs.makeRoom(npc, t);
             return false;
         }
         // Previously added civic plots are not native structure pieces; reserve those footprints
@@ -376,7 +392,7 @@ public final class ArchitectProjects {
                                     new StructurePlaceSettings()
                                             .setRotation(Rotation.valueOf(b.getString("Rotation"))),
                                     BlockPos.of(b.getLong("Origin")));
-            if (other.intersects(box)) {
+            if (ConstructionSites.intersects(other, box)) {
                 return false;
             }
         }
@@ -410,7 +426,7 @@ public final class ArchitectProjects {
                         || project.contains("MaterialStore")
                         || chest.owner() == null
                         || chest.owner().equals(npc.getUUID()))) {
-            chest.claim(npc.getUUID());
+            if (chest.owner() == null) chest.claim(npc.getUUID());
             npc.getPersistentData().putLong("BuilderChest", pos.asLong());
             var portable = new Escrow(npc);
             var destination = InventoryTransactions.copy(chest, chest.getContainerSize());
@@ -581,6 +597,7 @@ public final class ArchitectProjects {
             var stages = new ArrayList<String>();
             stages.add(kind);
             if (kind.equals("builders_hut")
+                    && !RelocationJobs.active(r.getCompound("Project"))
                     && !r.getCompound("Buildings").contains("association")
                     && !r.getBoolean("Completed_association")) {
                 stages.add("association");

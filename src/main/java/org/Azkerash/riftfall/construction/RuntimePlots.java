@@ -27,6 +27,15 @@ public final class RuntimePlots {
             StructureStart village,
             StructureTemplate template,
             java.util.function.Predicate<BoundingBox> available) {
+        return find(level, village, template, available, null);
+    }
+
+    public static Site find(
+            ServerLevel level,
+            StructureStart village,
+            StructureTemplate template,
+            java.util.function.Predicate<BoundingBox> available,
+            BoundingBox vacating) {
         var center = village.getBoundingBox().getCenter();
         var size = template.getSize();
         if (size.getX() == 0) {
@@ -58,15 +67,25 @@ public final class RuntimePlots {
                     if (village.getPieces().stream()
                             .anyMatch(
                                     p ->
-                                            p.getBoundingBox()
-                                                    .intersects(
-                                                            new BoundingBox(
-                                                                    box.minX() - 2,
-                                                                    p.getBoundingBox().minY(),
-                                                                    box.minZ() - 2,
-                                                                    box.maxX() + 2,
-                                                                    p.getBoundingBox().maxY(),
-                                                                    box.maxZ() + 2)))) {
+                                            (vacating == null
+                                                            || !p.getBoundingBox().equals(vacating))
+                                                    && !RelocationJobs.retired(
+                                                            VillageConstructionData.get(level)
+                                                                    .village(
+                                                                            village.getChunkPos()
+                                                                                    .toLong()),
+                                                            p.getBoundingBox())
+                                                    && p.getBoundingBox()
+                                                            .intersects(
+                                                                    new BoundingBox(
+                                                                            box.minX() - 2,
+                                                                            p.getBoundingBox()
+                                                                                    .minY(),
+                                                                            box.minZ() - 2,
+                                                                            box.maxX() + 2,
+                                                                            p.getBoundingBox()
+                                                                                    .maxY(),
+                                                                            box.maxZ() + 2)))) {
                         continue;
                     }
                     if (!available.test(box)) {
@@ -84,7 +103,17 @@ public final class RuntimePlots {
                             int y =
                                     level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)
                                             - 1;
-                            var state = level.getBlockState(p.atY(y));
+                            boolean cleared =
+                                    vacating != null
+                                            && x >= vacating.minX()
+                                            && x <= vacating.maxX()
+                                            && z >= vacating.minZ()
+                                            && z <= vacating.maxZ();
+                            if (cleared) y = vacating.minY();
+                            var state =
+                                    cleared
+                                            ? Blocks.GRASS_BLOCK.defaultBlockState()
+                                            : level.getBlockState(p.atY(y));
                             if (state.is(
                                     org.Azkerash.riftfall.gathering.GatheringContent.SURVEYOR
                                             .get())) {
@@ -104,6 +133,7 @@ public final class RuntimePlots {
                                 break;
                             }
                             for (int yy = y + 1; yy <= y + size.getY(); yy++) {
+                                if (cleared && vacating.isInside(p.atY(yy))) continue;
                                 if (!VillageRoads.natural(level.getBlockState(p.atY(yy)))
                                         && !level.getBlockState(p.atY(yy))
                                                 .is(

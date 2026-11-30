@@ -24,6 +24,31 @@ final class ConstructionAccess {
     }
 
     private static boolean approach(Mob npc, BlockPos target, boolean removing) {
+        double dx = target.getX() + .5 - npc.getX(), dz = target.getZ() + .5 - npc.getZ();
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance > 16) {
+            double direction = Math.atan2(dz, dx);
+            for (double angle : new double[] {0, .3, -.3, .6, -.6, 1, -1}) {
+                int x = (int) Math.floor(npc.getX() + Math.cos(direction + angle) * 12),
+                        z = (int) Math.floor(npc.getZ() + Math.sin(direction + angle) * 12);
+                var point = new BlockPos(x, 0, z);
+                if (!npc.level().hasChunkAt(point)) continue;
+                point =
+                        point.atY(
+                                npc.level()
+                                        .getHeight(
+                                                net.minecraft.world.level.levelgen.Heightmap.Types
+                                                        .MOTION_BLOCKING_NO_LEAVES,
+                                                x,
+                                                z));
+                var path = npc.getNavigation().createPath(point, 0);
+                if (safe(path)) {
+                    npc.getNavigation().moveTo(path, 1);
+                    return false;
+                }
+            }
+            return false;
+        }
         var center = Vec3.atCenterOf(target);
         if ((!removing || !npc.blockPosition().below().equals(target))
                 && !npc.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(target))
@@ -53,7 +78,7 @@ final class ConstructionAccess {
         }
         travel.blocked.entrySet().removeIf(e -> e.getValue() <= now);
         var candidates = new java.util.ArrayList<BlockPos>();
-        for (var p : BlockPos.betweenClosed(target.offset(-4, -4, -4), target.offset(4, 1, 4))) {
+        for (var p : BlockPos.betweenClosed(target.offset(-4, -4, -4), target.offset(4, 4, 4))) {
             if ((removing && p.below().equals(target))
                     || p.equals(target)
                     || p.above().equals(target)

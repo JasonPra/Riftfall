@@ -3,9 +3,7 @@ package org.Azkerash.riftfall.territory;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import org.Azkerash.riftfall.construction.*;
@@ -115,33 +113,15 @@ public final class SettlementRegions extends SavedData {
                 }
                 for (var site : ConstructionSites.records(record)) {
                     var project = site.getCompound("Project");
-                    if (project.contains("Template") && !project.contains("Inline")) {
-                        var idTemplate =
-                                net.minecraft.resources.ResourceLocation.tryParse(
-                                        project.getString("Template"));
-                        if (idTemplate != null) {
-                            var template = level.getStructureManager().get(idTemplate);
-                            if (template.isPresent()) {
-                                var bounds =
-                                        template.get()
-                                                .getBoundingBox(
-                                                        new StructurePlaceSettings()
-                                                                .setRotation(
-                                                                        Rotation.valueOf(
-                                                                                project.getString(
-                                                                                        "Rotation"))),
-                                                        BlockPos.of(project.getLong("Origin")));
-                                box.encapsulate(
-                                        new BoundingBox(
-                                                bounds.minX() - 3,
-                                                bounds.minY(),
-                                                bounds.minZ() - 3,
-                                                bounds.maxX() + 3,
-                                                bounds.maxY(),
-                                                bounds.maxZ() + 3));
-                            }
-                        }
-                    }
+                    for (var bounds : ConstructionSites.footprints(level, project))
+                        box.encapsulate(
+                                new BoundingBox(
+                                        bounds.minX() - 3,
+                                        bounds.minY(),
+                                        bounds.minZ() - 3,
+                                        bounds.maxX() + 3,
+                                        bounds.maxY(),
+                                        bounds.maxZ() + 3));
                 }
             }
             put(id, RegionShape.rectangle(box.minX(), box.minZ(), box.maxX(), box.maxZ()));

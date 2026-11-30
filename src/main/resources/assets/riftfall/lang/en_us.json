@@ -367,5 +367,10 @@
   "gui.riftfall.architect.kind.forester": "Forester’s Hut",
   "faction.riftfall.forestry": "Foresters Guild",
   "message.riftfall.architect_reassigned": "Quest update: %s appreciates your contribution and has moved to a more urgent project. Return to collect payment for your deliveries. Your outstanding orders remain valid.",
-  "gui.riftfall.architect.partial_reward": "Your contribution payment is ready: %s coins, %s Association reputation, %s Architects Guild reputation."
+  "gui.riftfall.architect.partial_reward": "Your contribution payment is ready: %s coins, %s Association reputation, %s Architects Guild reputation.",
+  "gui.riftfall.architect.kind.relocation": "Building relocation",
+  "gui.riftfall.architect.relocation.phase.0": "Preparing the destination",
+  "gui.riftfall.architect.relocation.phase.1": "Binding the building",
+  "gui.riftfall.architect.relocation.phase.2": "Moving the building",
+  "gui.riftfall.architect.relocation.phase.3": "Restoring the old site"
 }

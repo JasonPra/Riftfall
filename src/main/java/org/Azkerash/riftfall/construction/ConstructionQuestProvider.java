@@ -5,6 +5,7 @@ import net.minecraft.resources.*;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.Mob;
 
+import org.Azkerash.riftfall.construction.binding.BlueprintBinding;
 import org.Azkerash.riftfall.quest.*;
 
 import java.util.*;
@@ -124,7 +125,8 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                             if (entity instanceof Mob npc
                                     && npc.isAlive()
                                     && ArchitectConstruction.isArchitect(npc)
-                                    && npc.distanceToSqr(actor.entity()) < 64) return npc;
+                                    && BlueprintBinding.distanceSquared(npc, actor.entity()) < 64)
+                                return npc;
                         }
                         return null;
                     }
@@ -154,17 +156,24 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                         var chest = stock();
                         if (chest == null
                                 || subject.entity().level() != level
-                                || subject.entity()
+                                || BlueprintBinding.worldPoint(level, subject.entity().position())
                                                 .distanceToSqr(
-                                                        net.minecraft.world.phys.Vec3.atCenterOf(
-                                                                chest.getBlockPos()))
+                                                        BlueprintBinding.worldPoint(
+                                                                level,
+                                                                net.minecraft.world.phys.Vec3
+                                                                        .atCenterOf(
+                                                                                chest
+                                                                                        .getBlockPos())))
                                         > 12.25) return false;
                         var hit =
                                 level.clip(
                                         new net.minecraft.world.level.ClipContext(
-                                                subject.entity().getEyePosition(),
-                                                net.minecraft.world.phys.Vec3.atCenterOf(
-                                                        chest.getBlockPos()),
+                                                BlueprintBinding.worldPoint(
+                                                        level, subject.entity().getEyePosition()),
+                                                BlueprintBinding.worldPoint(
+                                                        level,
+                                                        net.minecraft.world.phys.Vec3.atCenterOf(
+                                                                chest.getBlockPos())),
                                                 net.minecraft.world.level.ClipContext.Block
                                                         .COLLIDER,
                                                 net.minecraft.world.level.ClipContext.Fluid.NONE,
@@ -181,8 +190,11 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                                         && subject.entity().level() == level
                                         && (nearStock(subject)
                                                 || npc != null
-                                                        && npc.distanceToSqr(subject.entity()) < 64
-                                                        && npc.hasLineOfSight(subject.entity()));
+                                                        && BlueprintBinding.distanceSquared(
+                                                                        npc, subject.entity())
+                                                                < 64
+                                                        && BlueprintBinding.sight(
+                                                                npc, subject.entity()));
                         if (!nearby) return false;
                         var chest = stock();
                         return chest == null
