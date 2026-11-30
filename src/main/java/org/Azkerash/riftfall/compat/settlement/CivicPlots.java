@@ -13,10 +13,7 @@ import org.Azkerash.riftfall.mixin.VillagePoolElementAccess;
 
 import java.util.*;
 
-/**
- * Independent civic plots attach after native houses/farms; no native building selection is
- * displaced.
- */
+/** Road-connected civic plots and designated replacements for vanilla production buildings. */
 public final class CivicPlots {
     public enum Kind {
         ASSOCIATION("association", new BlockPos(12, 0, 30)),
@@ -49,6 +46,17 @@ public final class CivicPlots {
                                                 && id.getPath().endsWith("/" + k.path));
     }
 
+    public static Optional<Kind> replacement(ResourceLocation id) {
+        if (!id.getNamespace().equals("minecraft")
+                || !id.getPath().startsWith("village/")
+                || !id.getPath().contains("/houses/")) return Optional.empty();
+        String name = id.getPath().substring(id.getPath().lastIndexOf('/') + 1);
+        if (name.matches("[a-z]+_(weapon_?smith|tool_smith|armorer(_house)?)_[0-9]+"))
+            return Optional.of(Kind.SMITHY);
+        if (name.matches("[a-z]+_masons?(_house)?_[0-9]+")) return Optional.of(Kind.MASON);
+        return Optional.empty();
+    }
+
     public static boolean attachAll(
             Structure.GenerationContext context,
             String style,
@@ -63,13 +71,32 @@ public final class CivicPlots {
         if (roads.isEmpty()) {
             return false;
         }
+        var required = EnumSet.of(Kind.ASSOCIATION, Kind.JAIL, Kind.BUILDER);
+        var retained = new ArrayList<StructurePiece>();
+        for (var piece : builder.build().pieces()) {
+            Optional<Kind> replacement = Optional.empty();
+            if (piece instanceof PoolElementStructurePiece pool
+                    && pool.getElement() instanceof SinglePoolElement single) {
+                replacement =
+                        ((VillagePoolElementAccess) single)
+                                .riftfall$template()
+                                .left()
+                                .flatMap(CivicPlots::replacement);
+            }
+            if (replacement.isPresent()) required.add(replacement.get());
+            else retained.add(piece);
+        }
+        builder.clear();
+        retained.forEach(builder::addPiece);
+        var plots = new ArrayList<>(required);
+        plots.add(Kind.FORESTER);
+        plots.add(Kind.WAREHOUSE);
         java.util.function.ToIntFunction<BlockPos> surface =
                 new TerrainSurvey(
                         context.chunkGenerator(), context.heightAccessor(), context.randomState());
         // Required institutions get first choice of land. Production plots are optional:
         // unsuitable terrain must not suppress an otherwise valid village.
-        for (var kind :
-                List.of(Kind.ASSOCIATION, Kind.JAIL, Kind.BUILDER, Kind.FORESTER, Kind.WAREHOUSE)) {
+        for (var kind : plots) {
             boolean added = false;
             var element =
                     StructurePoolElement.single(kind.id(style).toString())
@@ -183,7 +210,7 @@ public final class CivicPlots {
                     }
                 }
             }
-            if (!added && kind != Kind.FORESTER && kind != Kind.WAREHOUSE) {
+            if (!added && required.contains(kind)) {
                 return false;
             }
         }

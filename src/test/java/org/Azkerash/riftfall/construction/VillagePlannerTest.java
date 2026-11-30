@@ -26,13 +26,32 @@ class VillagePlannerTest {
     void vanillaForgePurposesCanBeReplacedByTheSharedWorkshop() {
         for (String name :
                 new String[] {
-                    "plains_weaponsmith_1", "taiga_tool_smith_1", "desert_armorer_house_2"
+                    "plains_weaponsmith_1",
+                    "taiga_tool_smith_1",
+                    "desert_armorer_1",
+                    "snowy_weapon_smith_1"
                 })
             assertEquals(
                     "smithing_workshop",
                     VillagePlanner.replacementKind(
                             descriptor(
                                     "minecraft:village/plains/houses/" + name, "village_house")));
+    }
+
+    @Test
+    void vanillaMasonsUseTheCombinedQuarryWhileOtherWorkshopsStayUntouched() {
+        assertEquals(
+                "masons_quarry",
+                VillagePlanner.replacementKind(
+                        descriptor(
+                                "minecraft:village/taiga/houses/taiga_masons_house_1",
+                                "village_house")));
+        assertEquals(
+                "",
+                VillagePlanner.replacementKind(
+                        descriptor(
+                                "minecraft:village/plains/houses/plains_fletcher_house_1",
+                                "village_house")));
     }
 
     @Test

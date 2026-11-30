@@ -28,13 +28,14 @@ public final class VillagePlanner {
         var kind = old.getString("Kind");
         if (PRODUCTION.contains(kind)) return kind;
         var id = ResourceLocation.tryParse(old.getString("Template"));
-        if (id != null
-                && id.getNamespace().equals("minecraft")
-                && id.getPath().contains("/houses/")) {
-            String name = id.getPath().substring(id.getPath().lastIndexOf('/') + 1);
-            if (name.matches("[a-z]+_(weaponsmith|tool_smith|armorer_house)_[0-9]+"))
-                return "smithing_workshop";
-        }
+        if (id != null)
+            return org.Azkerash.riftfall
+                    .compat
+                    .settlement
+                    .CivicPlots
+                    .replacement(id)
+                    .map(k -> k.path)
+                    .orElse("");
         return "";
     }
 
