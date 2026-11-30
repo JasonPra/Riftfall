@@ -82,6 +82,48 @@ public final class Smithing {
         return null;
     }
 
+    static final int IRON_RESERVE = 2 * 64;
+
+    /** One reserve across the room, not a reserve duplicated in every chest. */
+    static int reservedIron(StockChest stock) {
+        if (!(stock.getLevel() instanceof ServerLevel l) || stock.owner() == null) return -1;
+        for (var root : VillageConstructionData.get(l).records().values()) {
+            if (!root.hasUUID("SmithingStoresOwner")
+                    || !root.getUUID("SmithingStoresOwner").equals(stock.owner())) continue;
+            var b = root.getCompound("Buildings").getCompound("smithing_workshop");
+            if (b.getIntArray("Bounds").length != 6) continue;
+            int remaining = IRON_RESERVE;
+            for (var local : SmithingWorkshop.BINS) {
+                var pos = ArchitectProjects.worldPosition(b, local);
+                if (pos.equals(stock.getBlockPos()))
+                    return Math.min(remaining, count(stock, Items.IRON_INGOT));
+                if (l.hasChunkAt(pos)
+                        && l.getBlockEntity(pos) instanceof StockChest bin
+                        && stock.owner().equals(bin.owner()))
+                    remaining = Math.max(0, remaining - count(bin, Items.IRON_INGOT));
+            }
+        }
+        return -1;
+    }
+
+    static boolean usesSharedStore(VillageResident n, StockChest stock) {
+        if (!profession(n) || !(n.level() instanceof ServerLevel l)) return false;
+        var root =
+                VillageConstructionData.get(l)
+                        .village(n.getPersistentData().getLong("WorkerVillage"));
+        if (!root.hasUUID("SmithingStoresOwner")
+                || !root.getUUID("SmithingStoresOwner").equals(stock.owner())) return false;
+        var job = n.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+        var a =
+                root.getCompound("Buildings")
+                        .getCompound("smithing_workshop")
+                        .getIntArray("Bounds");
+        return a.length == 6
+                && job.isPresent()
+                && job.get().dimension() == l.dimension()
+                && new BoundingBox(a[0], a[1], a[2], a[3], a[4], a[5]).isInside(job.get().pos());
+    }
+
     static int count(Container c, Item item) {
         int n = 0;
         for (int i = 0; i < c.getContainerSize(); i++)

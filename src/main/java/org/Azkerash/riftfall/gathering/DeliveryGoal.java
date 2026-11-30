@@ -327,7 +327,10 @@ public final class DeliveryGoal extends Goal {
                 var transfer =
                         QuestHandIns.plan(
                                 task.requirements(), stock, cargo, task.progress(), v -> 0);
-                taken = transfer.isPresent() && transfer.get().commit();
+                taken =
+                        HaulReservations.canReserve(npc, stock, task.requirements())
+                                && transfer.isPresent()
+                                && transfer.get().commit();
             }
             if (!taken) {
                 release(npc);

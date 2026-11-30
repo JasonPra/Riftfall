@@ -189,26 +189,28 @@ public class SmithingVerification {
             courier = AssociationEntities.RESIDENT.get().create(l);
             courier.getPersistentData().putLong("WorkerVillage", 818);
             check(
-                    HaulReservations.reserve(
+                    !HaulReservations.reserve(
                             courier,
                             house.room().bins().getFirst(),
                             List.of(
                                     new org.Azkerash.riftfall.quest.QuestRequirement.ItemsOf(
                                             Items.IRON_INGOT, 3))),
-                    "Reservation failed");
+                    "Courier could reserve protected workshop iron");
             check(Smithing.request(tool, Items.IRON_PICKAXE, 1), "Exact iron request failed");
             check(Smithing.request(tool, Items.WOODEN_AXE, 1), "Exact wood request failed");
             phase = 4;
             System.out.println(
                     "SMITH_RESUME savedWorkshop=true ironConserved=5 exactRequests=true"
-                            + " courierReserved=3");
+                            + " protectedWorkshopIron=true");
         }
         if (phase == 4 && resumeTicks >= 600) {
             check(
-                    Smithing.count(house.sales(), Items.IRON_PICKAXE) == 0,
-                    "Craft consumed a courier's reserved iron");
-            check(house.room().count(Items.IRON_INGOT) >= 3, "Reserved ingots consumed");
-            HaulReservations.release(courier);
+                    Smithing.count(
+                                    HaulReservations.available(
+                                            courier, house.room().bins().getFirst()),
+                                    Items.IRON_INGOT)
+                            == 0,
+                    "Courier can export protected iron");
             phase = 5;
         }
         if (phase == 5
@@ -230,7 +232,7 @@ public class SmithingVerification {
         }
         if (resumeTicks > 10000)
             throw new AssertionError(
-                    "Exact request/reservation stalled " + tool.getPersistentData());
+                    "Exact request/protected stock stalled " + tool.getPersistentData());
     }
 
     @SubscribeEvent

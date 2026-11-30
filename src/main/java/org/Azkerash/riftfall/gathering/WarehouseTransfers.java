@@ -82,8 +82,8 @@ final class WarehouseTransfers implements QuestProviders.Provider {
                     || !(target instanceof StockChest to)
                     || r.getString("Kind").equals("SURPLUS")
                             && FluidCollectionGoal.count(from, item) <= 128
-                    || FluidCollectionGoal.count(from, item) < r.getInt("Count"))
-                r.putBoolean("Done", true);
+                    || FluidCollectionGoal.count(from, item) - WarehouseService.keep(from, item)
+                            < r.getInt("Count")) r.putBoolean("Done", true);
         }
         for (var store : WarehouseService.producerStores(level, h.village())) {
             var counts = new LinkedHashMap<Item, Integer>();
@@ -92,8 +92,13 @@ final class WarehouseTransfers implements QuestProviders.Provider {
                 if (!s.isEmpty()) counts.merge(s.getItem(), s.getCount(), Integer::sum);
             }
             for (var entry : counts.entrySet())
-                if (entry.getValue() > 128) {
-                    int amount = Math.min(64, entry.getValue() - 64);
+                if (entry.getValue() - WarehouseService.keep(store, entry.getKey()) > 128) {
+                    int amount =
+                            Math.min(
+                                    64,
+                                    entry.getValue()
+                                            - WarehouseService.keep(store, entry.getKey())
+                                            - 64);
                     for (var bin : h.bins())
                         if (room(bin, entry.getKey(), amount)) {
                             post(

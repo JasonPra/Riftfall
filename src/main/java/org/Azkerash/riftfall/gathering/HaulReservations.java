@@ -43,7 +43,8 @@ final class HaulReservations {
         return count == 0;
     }
 
-    static SimpleContainer available(VillageResident npc, StockChest stock) {
+    private static List<ItemStack> exportable(
+            VillageResident npc, StockChest stock, boolean production) {
         var items = InventoryTransactions.copy(stock, stock.getContainerSize());
         var kept = new HashSet<Item>();
         for (var s : items)
@@ -51,6 +52,9 @@ final class HaulReservations {
                 var item = s.getItem();
                 int keep =
                         npc.getUUID().equals(stock.owner())
+                                        || production
+                                                && item == Items.IRON_INGOT
+                                                && Smithing.usesSharedStore(npc, stock)
                                 ? 0
                                 : WarehouseService.keep(stock, item);
                 for (var q : items)
@@ -61,6 +65,20 @@ final class HaulReservations {
                         if (keep == 0) break;
                     }
             }
+        return items;
+    }
+
+    static SimpleContainer productionAvailable(VillageResident npc, StockChest stock) {
+        return available(npc, stock, true);
+    }
+
+    static SimpleContainer available(VillageResident npc, StockChest stock) {
+        return available(npc, stock, false);
+    }
+
+    private static SimpleContainer available(
+            VillageResident npc, StockChest stock, boolean production) {
+        var items = exportable(npc, stock, production);
         var all = board(npc);
         boolean changed = false;
         for (String k : new ArrayList<>(all.getAllKeys())) {
@@ -118,6 +136,10 @@ final class HaulReservations {
                 || r.getLong("Source") != stock.getBlockPos().asLong()
                 || !r.hasUUID("Owner")
                 || !r.getUUID("Owner").equals(stock.owner())) return false;
+        // A reserved load can become unavailable while the courier is walking, e.g. a smith
+        // has used some of the room's protected iron. Never dip into the live reserve at pickup.
+        var free = exportable(npc, stock, false);
+        for (var s : stacks(npc, r)) if (!s.isEmpty() && !take(free, s)) return false;
         var contents = InventoryTransactions.copy(stock, stock.getContainerSize());
         var pack = InventoryTransactions.copy(cargo, 9);
         for (var s : stacks(npc, r))

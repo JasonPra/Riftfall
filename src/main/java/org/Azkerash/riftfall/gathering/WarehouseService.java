@@ -125,6 +125,10 @@ public final class WarehouseService {
     }
 
     static int keep(StockChest stock, Item item) {
+        if (item == Items.IRON_INGOT) {
+            int protectedIron = Smithing.reservedIron(stock);
+            if (protectedIron >= 0) return protectedIron;
+        }
         if (!(stock.getLevel() instanceof ServerLevel level)
                 || stock.owner() == null
                 || !(level.getEntity(stock.owner()) instanceof VillageResident n)

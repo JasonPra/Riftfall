@@ -106,7 +106,7 @@ public final class SmithingGoal extends Goal {
         status("smith_collecting");
         StockChest bin = null;
         for (var candidate : h.room().bins()) {
-            var free = HaulReservations.available(n, candidate);
+            var free = HaulReservations.productionAvailable(n, candidate);
             for (int i = 0; i < free.getContainerSize(); i++)
                 if (ItemStack.isSameItemSameComponents(free.getItem(i), wanted)
                         && free.getItem(i).getCount() >= wanted.getCount()) {
@@ -449,7 +449,7 @@ public final class SmithingGoal extends Goal {
                         new net.minecraft.world.SimpleContainer(h.room().view().getContainerSize());
                 int offset = 0;
                 for (var bin : h.room().bins()) {
-                    var free = HaulReservations.available(n, bin);
+                    var free = HaulReservations.productionAvailable(n, bin);
                     for (int k = 0; k < free.getContainerSize(); k++)
                         aggregate.setItem(offset++, free.getItem(k));
                 }
@@ -555,7 +555,8 @@ public final class SmithingGoal extends Goal {
                     }
                 }
             }
-            if (h.room().count(Items.IRON_INGOT) < 32) need(Items.RAW_IRON, 32);
+            int ironShortage = Smithing.IRON_RESERVE - h.room().count(Items.IRON_INGOT);
+            if (ironShortage > 0) need(Items.RAW_IRON, Math.min(32, ironShortage));
         }
         status("smith_idle");
     }
