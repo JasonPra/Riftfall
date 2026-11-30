@@ -118,6 +118,9 @@ public class SieveVerification {
                         Items.COBBLESTONE, Boolean.getBoolean("riftfall.sievePayQA") ? 16 : 64));
         if (Boolean.getBoolean("riftfall.sievePayQA"))
             depot.setItem(4, new ItemStack(Items.SAND, 48));
+        // Four stacks remain construction stock; only the original 16/64 are crushable.
+        for (int slot = 5; slot < 9; slot++)
+            depot.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         depot.setItem(2, new ItemStack(Items.STONE, 32));
         depot.setItem(3, new ItemStack(Items.STONE_BRICKS, 32));
         mason = npc(l, VillagerProfession.MASON, new BlockPos(86, -59, 85), origin.offset(3, 1, 3));
@@ -210,7 +213,7 @@ public class SieveVerification {
                     crew++;
                 }
             }
-        check(total == 64, "Production duplicated or lost material: " + total);
+        check(total == 320, "Production duplicated or lost material: " + total);
         check(crew <= 1, "Hired duplicate sieve assistants");
         if (sand >= 64
                 && hired

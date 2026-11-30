@@ -137,7 +137,7 @@ public final class QuarryStaff {
         boolean needsSieve =
                 MasonProcessing.needsSand(level, stock, village)
                         && (FluidCollectionGoal.count(stock, Items.GRAVEL) > 0
-                                || FluidCollectionGoal.count(stock, Items.COBBLESTONE) > 0
+                                || MasonCrushing.crushable(master, stock) > 0
                                 || sievers.stream()
                                         .anyMatch(
                                                 n ->

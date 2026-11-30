@@ -12,6 +12,16 @@ import org.Azkerash.riftfall.inventory.InventoryTransactions;
 
 /** One cobblestone, one gravel and one actual pickaxe use at the workshop's crushing anvil. */
 final class MasonCrushing {
+    static final int COBBLESTONE_RESERVE = 4 * 64;
+
+    /** Construction stock and promised courier loads are unavailable to optional crushing. */
+    static int crushable(VillageResident npc, StockChest stock) {
+        return Math.max(
+                0,
+                FluidCollectionGoal.count(HaulReservations.available(npc, stock), Items.COBBLESTONE)
+                        - COBBLESTONE_RESERVE);
+    }
+
     static boolean tick(VillageResident npc, StockChest stock, WorkerCargo cargo, CompoundTag b) {
         var data = npc.getPersistentData();
         boolean active = data.getBoolean("MasonCrushing");
@@ -27,7 +37,7 @@ final class MasonCrushing {
                                     || Masonry.demands(level, data.getLong("WorkerVillage"))
                                                     .getOrDefault(Items.GRAVEL, 0)
                                             > FluidCollectionGoal.count(stock, Items.GRAVEL));
-            if (!need || FluidCollectionGoal.count(stock, Items.COBBLESTONE) == 0) return false;
+            if (!need || crushable(npc, stock) == 0) return false;
             boolean available =
                     cargo.getItem(0).getItem() instanceof PickaxeItem
                             && cargo.getItem(0).getMaxDamage() - cargo.getItem(0).getDamageValue()
@@ -50,6 +60,8 @@ final class MasonCrushing {
                     s -> s.getItem() instanceof PickaxeItem,
                     Items.IRON_PICKAXE)) return true;
             if (!WorkerLogistics.approach(npc, stock.getBlockPos(), 3)) return true;
+            // Walking/tool retrieval may span ticks: recheck promises at the actual withdrawal.
+            if (crushable(npc, stock) == 0) return false;
             for (int i = 0; i < stock.getContainerSize(); i++)
                 if (stock.getItem(i).is(Items.COBBLESTONE)) {
                     cargo.setItem(1, stock.removeItem(i, 1));
