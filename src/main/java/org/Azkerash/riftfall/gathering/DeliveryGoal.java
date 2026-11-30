@@ -43,7 +43,8 @@ public final class DeliveryGoal extends Goal {
     }
 
     private static boolean producer(VillageResident n) {
-        return n.getVillagerData().getProfession()
+        return Smithing.profession(n)
+                || n.getVillagerData().getProfession()
                         == net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN
                 || MiningGoal.profession(n)
                 || MasonryGoal.profession(n)
@@ -74,6 +75,10 @@ public final class DeliveryGoal extends Goal {
                     : null;
         }
         if (!producer(npc)) return null;
+        if (Smithing.profession(npc)) {
+            var h = Smithing.workplace(npc);
+            return h == null ? null : h.sales();
+        }
         var job = npc.getBrain().getMemory(MemoryModuleType.JOB_SITE);
         if (job.isEmpty() || job.get().dimension() != level.dimension()) return null;
         if (npc.getVillagerData().getProfession()
@@ -98,7 +103,9 @@ public final class DeliveryGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!safe() || npc.level().getGameTime() < next) return false;
+        if (!safe()
+                || npc.level().getGameTime() < next
+                || Smithing.profession(npc) && SmithingGoal.busy(npc)) return false;
         if (npc.getPersistentData().contains("DeliveryOrder") || carrying(new DeliveryCargo(npc)))
             return true;
         next = npc.level().getGameTime() + 100;
@@ -168,12 +175,22 @@ public final class DeliveryGoal extends Goal {
                                                         || !courier
                                                                 && !(r
                                                                         instanceof
-                                                                        QuestRequirement.ItemsOf)))
+                                                                        QuestRequirement.ItemsOf)
+                                                                && !(r
+                                                                        instanceof
+                                                                        QuestRequirement.Equipment)
+                                                                && !(r
+                                                                        instanceof
+                                                                        QuestRequirement.Tool)))
                     continue;
                 var choices = new ArrayList<StockChest>();
                 if (courier) choices.addAll(WarehouseService.sources(npc, offer));
                 else {
                     choices.add(stock);
+                    if (Smithing.profession(npc)) {
+                        var forge = Smithing.workplace(npc);
+                        if (forge != null) choices.addAll(forge.room().bins());
+                    }
                     var h = WarehouseService.house((ServerLevel) npc.level(), village);
                     if (h != null) choices.addAll(h.bins());
                 }

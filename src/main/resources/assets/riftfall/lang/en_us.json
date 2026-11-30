@@ -409,5 +409,9 @@
   "block.riftfall.demolition_tnt": "Reclamation TNT",
   "gui.riftfall.architect.kind.demolition": "Permanent demolition",
   "gui.riftfall.architect.demolition.phase.0": "Dismantling the building",
-  "gui.riftfall.architect.demolition.phase.1": "Restoring the ground"
+  "gui.riftfall.architect.demolition.phase.1": "Restoring the ground",
+  "gui.riftfall.request_stock": "Request",
+  "gui.riftfall.stock_requested": "Queued",
+  "message.riftfall.trade_status.9": "Request production; pay only when buying the finished item.",
+  "message.riftfall.trade_status.10": "Production requested. Waiting for materials and workshop time."
 }

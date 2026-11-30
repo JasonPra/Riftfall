@@ -24,7 +24,8 @@ public final class WarehouseService {
             List<StockChest> bins) {}
 
     public static boolean courier(VillageResident n) {
-        return n.getVillagerData().getProfession() == GatheringContent.COURIER_JOB.get();
+        return Smithing.profession(n)
+                || n.getVillagerData().getProfession() == GatheringContent.COURIER_JOB.get();
     }
 
     public static House house(ServerLevel level, long village) {
@@ -93,6 +94,14 @@ public final class WarehouseService {
                     && producer(n)
                     && n.getPersistentData().contains("WorkerVillage")
                     && n.getPersistentData().getLong("WorkerVillage") == village) {
+                if (Smithing.profession(n)) {
+                    var h = Smithing.workplace(n);
+                    if (h != null) {
+                        if (!out.contains(h.sales())) out.add(h.sales());
+                        for (var bin : h.room().bins()) if (!out.contains(bin)) out.add(bin);
+                    }
+                    continue;
+                }
                 var stock = ResidentStock.get(n);
                 var job = n.getBrain().getMemory(MemoryModuleType.JOB_SITE);
                 if (stock == null || job.isEmpty()) continue;
@@ -120,6 +129,8 @@ public final class WarehouseService {
                 || stock.owner() == null
                 || !(level.getEntity(stock.owner()) instanceof VillageResident n)
                 || !producer(n)) return 0;
+        if (Smithing.profession(n)) return 0;
+        if (MiningGoal.profession(n) && (item == Items.COAL || item == Items.CHARCOAL)) return 0;
         if (item instanceof DiggerItem || item == Items.BUCKET) return 1;
         if (item == Items.COAL || item == Items.CHARCOAL) return 8;
         if (item == Items.SAND || item == Items.COBBLESTONE || item == Items.GRAVEL) return 32;

@@ -79,6 +79,7 @@ public final class CoinTradeMenu extends MerchantMenu {
                 merchant.setTradingPlayer(null);
                 return;
             }
+            org.Azkerash.riftfall.gathering.Smithing.offers(resident);
             if (ResidentStock.ensure(resident) == null) {
                 player.sendSystemMessage(Component.translatable("message.riftfall.no_stockroom"));
                 merchant.setTradingPlayer(null);
@@ -194,6 +195,10 @@ public final class CoinTradeMenu extends MerchantMenu {
         }
         var offer = merchant.getOffers().get(index);
         var plan = plan(server, offer);
+        if (plan.status == 9 || plan.status == 10)
+            return merchant instanceof VillageResident n
+                    && org.Azkerash.riftfall.gathering.Smithing.request(
+                            n, offer.getResult().getItem(), offer.getResult().getCount());
         if (plan.status != 0) {
             return false;
         }
@@ -330,6 +335,31 @@ public final class CoinTradeMenu extends MerchantMenu {
                     status = 7;
                 }
             }
+        }
+        if (status == 6
+                && merchant instanceof VillageResident n
+                && org.Azkerash.riftfall.gathering.Smithing.canMake(n, offer.getResult().getItem())
+                && ItemStack.isSameItemSameComponents(
+                        offer.getResult(), new ItemStack(offer.getResult().getItem()))
+                && player
+                        .level()
+                        .getRecipeManager()
+                        .getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)
+                        .stream()
+                        .anyMatch(
+                                r ->
+                                        r.value()
+                                                .getResultItem(player.registryAccess())
+                                                .is(offer.getResult().getItem()))) {
+            status =
+                    n.getPersistentData()
+                                    .getCompound("SmithRestock")
+                                    .contains(
+                                            net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                                    .getKey(offer.getResult().getItem())
+                                                    .toString())
+                            ? 10
+                            : 9;
         }
         return new Plan(price, stock, status, debit, credit, inventory, chest, storage);
     }

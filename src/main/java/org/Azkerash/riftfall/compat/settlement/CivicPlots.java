@@ -25,7 +25,8 @@ public final class CivicPlots {
         FORESTER("foresters_hut", new BlockPos(6, 0, 14)),
         MINER("miners_lodge", new BlockPos(6, 0, 14)),
         MASON("masons_quarry", new BlockPos(6, 0, 14)),
-        WAREHOUSE("warehouse", new BlockPos(12, 0, 24));
+        WAREHOUSE("warehouse", new BlockPos(12, 0, 24)),
+        SMITHY("smithing_workshop", new BlockPos(10, 0, 24));
         public final String path;
         public final BlockPos entrance;
 
@@ -69,7 +70,8 @@ public final class CivicPlots {
             if (kind == Kind.FORESTER
                     || kind == Kind.MINER
                     || kind == Kind.MASON
-                    || kind == Kind.WAREHOUSE)
+                    || kind == Kind.WAREHOUSE
+                    || kind == Kind.SMITHY)
                 continue; // Production workplaces are requested by recruited workers.
             boolean added = false;
             var element =

@@ -96,34 +96,16 @@ final class Masonry {
 
     private static Choice grid(
             ServerLevel level, Container stock, RecipeHolder<CraftingRecipe> holder) {
-        var r = holder.value();
-        int w = r instanceof ShapedRecipe s ? s.getWidth() : 3,
-                h =
-                        r instanceof ShapedRecipe s
-                                ? s.getHeight()
-                                : Math.max(1, (r.getIngredients().size() + 2) / 3);
-        if (w > 3 || h > 3) return null;
-        var matrix = new ArrayList<ItemStack>();
-        var supplies = InventoryTransactions.copy(stock, stock.getContainerSize());
-        for (var ingredient : r.getIngredients()) {
-            if (ingredient.isEmpty()) {
-                matrix.add(ItemStack.EMPTY);
-                continue;
-            }
-            int slot = -1;
-            for (int i = 0; i < supplies.size(); i++)
-                if (!supplies.get(i).isEmpty() && ingredient.test(supplies.get(i))) {
-                    slot = i;
-                    break;
-                }
-            if (slot < 0) return null;
-            matrix.add(supplies.get(slot).copyWithCount(1));
-            supplies.get(slot).shrink(1);
-        }
-        while (matrix.size() < w * h) matrix.add(ItemStack.EMPTY);
-        var input = CraftingInput.of(w, h, matrix);
-        if (!r.matches(input, level)) return null;
-        return new Choice(holder.id(), false, ItemStack.EMPTY, List.copyOf(matrix), w, h);
+        var plan = CraftingPlan.grid(level, stock, holder);
+        return plan == null
+                ? null
+                : new Choice(
+                        holder.id(),
+                        false,
+                        ItemStack.EMPTY,
+                        plan.cells(),
+                        plan.width(),
+                        plan.height());
     }
 
     private static Choice forItem(

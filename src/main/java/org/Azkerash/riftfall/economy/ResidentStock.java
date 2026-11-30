@@ -68,6 +68,10 @@ public final class ResidentStock {
     }
 
     public static StockChest ensure(VillageResident resident) {
+        if (org.Azkerash.riftfall.gathering.Smithing.profession(resident)) {
+            var h = org.Azkerash.riftfall.gathering.Smithing.workplace(resident);
+            return h == null ? null : h.sales();
+        }
         var chest = get(resident);
         if (chest != null) {
             return chest;

@@ -71,7 +71,14 @@ public final class CoinTradeScreen extends AbstractContainerScreen<CoinTradeMenu
             int index = scroll + row;
             boolean visible = index < Math.min(CoinTradeMenu.MAX_OFFERS, menu.getOffers().size());
             actions[row].visible = visible;
-            actions[row].active = visible && menu.status(index) == 0;
+            actions[row].active = visible && (menu.status(index) == 0 || menu.status(index) == 9);
+            actions[row].setMessage(
+                    Component.translatable(
+                            menu.status(index) == 9
+                                    ? "gui.riftfall.request_stock"
+                                    : menu.status(index) == 10
+                                            ? "gui.riftfall.stock_requested"
+                                            : "gui.riftfall.trade"));
         }
         super.render(g, mouseX, mouseY, partial);
         for (int row = 0; row < ROWS; row++) {

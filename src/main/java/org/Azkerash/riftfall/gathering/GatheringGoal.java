@@ -30,7 +30,8 @@ public final class GatheringGoal extends Goal {
     }
 
     public static boolean profession(VillageResident n) {
-        return n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get()
+        return Smithing.profession(n)
+                || n.getVillagerData().getProfession() == GatheringContent.FORESTER_JOB.get()
                 || WarehouseService.courier(n)
                 || MiningGoal.profession(n)
                 || MasonryGoal.profession(n)
@@ -38,7 +39,8 @@ public final class GatheringGoal extends Goal {
     }
 
     public static boolean working(VillageResident n) {
-        return MeteorSalvageGoal.working(n)
+        return SmithingGoal.working(n)
+                || MeteorSalvageGoal.working(n)
                 || DeliveryGoal.working(n)
                 || ACTIVE.contains(n)
                 || MiningGoal.working(n)

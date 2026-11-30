@@ -267,7 +267,8 @@ public final class ArchitectProjects {
                         CivicPlots.Kind.FORESTER,
                         CivicPlots.Kind.MINER,
                         CivicPlots.Kind.MASON,
-                        CivicPlots.Kind.WAREHOUSE)) {
+                        CivicPlots.Kind.WAREHOUSE,
+                        CivicPlots.Kind.SMITHY)) {
             if (r.getCompound("WorkplaceRequests").getBoolean(workplace.path)
                     && !r.getCompound("Buildings").contains(workplace.path)
                     && !ConstructionSites.pending(npc, workplace.path)) {

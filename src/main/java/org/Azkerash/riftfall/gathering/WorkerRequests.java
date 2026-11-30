@@ -89,6 +89,14 @@ public final class WorkerRequests implements QuestProviders.Provider {
         Worksites.get(level).setDirty();
     }
 
+    private static org.Azkerash.riftfall.economy.StockChest supplyStock(VillageResident npc) {
+        if (Smithing.profession(npc)) {
+            var h = Smithing.workplace(npc);
+            return h == null ? null : h.room().bins().get(0);
+        }
+        return ResidentStock.get(npc);
+    }
+
     public static boolean interact(VillageResident npc, ServerPlayer player) {
         for (String key : orders(npc).getAllKeys()) {
             var o = orders(npc).getCompound(key);
@@ -153,7 +161,7 @@ public final class WorkerRequests implements QuestProviders.Provider {
                     && npc != actor.entity()
                     && npc.getPersistentData().contains("WorkerVillage")
                     && npc.getPersistentData().getLong("WorkerVillage") == village) {
-                var stock = ResidentStock.get(npc);
+                var stock = supplyStock(npc);
                 if (stock == null) continue;
                 for (String key : orders(npc).getAllKeys()) {
                     var order = orders(npc).getCompound(key);
@@ -221,12 +229,12 @@ public final class WorkerRequests implements QuestProviders.Provider {
                     || !QuestClaims.owns(o, actor.id(), actor.kind())) continue;
             return new QuestProviders.Task() {
                 public BlockPos destination() {
-                    var stock = ResidentStock.get(npc);
+                    var stock = supplyStock(npc);
                     return stock == null ? null : stock.getBlockPos();
                 }
 
                 private boolean nearStock(QuestActor a) {
-                    var chest = ResidentStock.get(npc);
+                    var chest = supplyStock(npc);
                     if (chest == null
                             || a.entity().level() != level
                             || a.entity()
@@ -276,7 +284,7 @@ public final class WorkerRequests implements QuestProviders.Provider {
 
                 public boolean submit(QuestActor a) {
                     if (!canSubmit(a)) return false;
-                    var chest = ResidentStock.get(npc);
+                    var chest = supplyStock(npc);
                     if (chest == null) return false;
                     var transfer =
                             QuestHandIns.plan(

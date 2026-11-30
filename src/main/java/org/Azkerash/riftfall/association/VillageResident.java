@@ -142,6 +142,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.GatheringGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MiningGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.MasonryGoal(this));
+        goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.SmithingGoal(this));
         goalSelector.addGoal(2, new org.Azkerash.riftfall.gathering.QuarryGoal(this));
         goalSelector.addGoal(0, new DoorYieldGoal(this));
         goalSelector.addGoal(1, new org.Azkerash.riftfall.gathering.FluidCollectionGoal(this));
