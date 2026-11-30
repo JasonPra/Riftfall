@@ -164,21 +164,23 @@ public final class JailService {
                                                 id.getNamespace().equals("riftfall")
                                                         && id.getPath().endsWith("/jailhouse"))
                                 .isPresent()) {
-                    var pos =
-                            net.minecraft.world.level.levelgen.structure.templatesystem
-                                    .StructureTemplate.transform(
-                                            new BlockPos(10, 1, 12),
-                                            net.minecraft.world.level.block.Mirror.NONE,
-                                            pool.getRotation(),
-                                            BlockPos.ZERO)
-                                    .offset(pool.getPosition());
-                    if (pos.distSqr(origin) >= 256 * 256) {
-                        continue;
-                    }
-                    level.getChunkAt(pos);
-                    if (level.getBlockEntity(pos) instanceof EvidenceVault vault) {
-                        register(level, pos);
-                        return vault;
+                    for (var local : List.of(new BlockPos(16, 1, 13), new BlockPos(10, 1, 12))) {
+                        var pos =
+                                net.minecraft.world.level.levelgen.structure.templatesystem
+                                        .StructureTemplate.transform(
+                                                local,
+                                                net.minecraft.world.level.block.Mirror.NONE,
+                                                pool.getRotation(),
+                                                BlockPos.ZERO)
+                                        .offset(pool.getPosition());
+                        if (pos.distSqr(origin) >= 256 * 256) {
+                            continue;
+                        }
+                        level.getChunkAt(pos);
+                        if (level.getBlockEntity(pos) instanceof EvidenceVault vault) {
+                            register(level, pos);
+                            return vault;
+                        }
                     }
                 }
             }
@@ -256,7 +258,7 @@ public final class JailService {
     public static String town(EvidenceVault vault) {
         String[] first = {"Alder", "Stone", "Willow", "Oak", "River", "Ash", "Bright", "Pine"},
                 last = {"ford", "haven", "watch", "brook", "field", "stead", "bridge", "wick"};
-        int hash = Long.hashCode(vault.getBlockPos().asLong());
+        int hash = Long.hashCode(vault.local(0, 0).asLong());
         return first[Math.floorMod(hash, first.length)]
                 + last[Math.floorMod(hash / 8, last.length)];
     }
@@ -304,7 +306,9 @@ public final class JailService {
                 continue;
             }
             if (charge.contains("Jail")
-                    ? charge.getLong("Jail") == vault.getBlockPos().asLong()
+                    ? JailLocations.get((ServerLevel) vault.getLevel())
+                            .resolve(BlockPos.of(charge.getLong("Jail")))
+                            .equals(vault.getBlockPos())
                     : BlockPos.of(charge.getLong("Position")).distSqr(vault.getBlockPos())
                             < 256 * 256) {
                 book.remove(key);
@@ -380,7 +384,8 @@ public final class JailService {
         if (level == null) {
             return null;
         }
-        var pos = BlockPos.of(tag.getLong("JailPos"));
+        var pos = JailLocations.get(level).resolve(BlockPos.of(tag.getLong("JailPos")));
+        tag.putLong("JailPos", pos.asLong());
         level.getChunkAt(pos);
         return level.getBlockEntity(pos) instanceof EvidenceVault vault ? vault : null;
     }

@@ -15,13 +15,14 @@ import java.util.function.BiConsumer;
  */
 public final class Jailhouse {
     public static void plan(BiConsumer<BlockPos, BlockState> sink, BlockPos vault) {
+        var layout = new java.util.LinkedHashMap<BlockPos, BlockState>();
         class Build {
             void set(int x, int y, int z, Block block) {
                 set(x, y, z, block.defaultBlockState());
             }
 
             void set(int x, int y, int z, BlockState state) {
-                sink.accept(vault.offset(x, y, z), state);
+                layout.put(vault.offset(x, y, z), state);
             }
         }
         var b = new Build();
@@ -134,7 +135,15 @@ public final class Jailhouse {
                     -5,
                     Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
-        b.set(0, 0, 0, JusticeContent.VAULT.get().defaultBlockState());
+        b.set(
+                6,
+                0,
+                1,
+                JusticeContent.VAULT
+                        .get()
+                        .defaultBlockState()
+                        .setValue(
+                                org.Azkerash.riftfall.justice.EvidenceVaultBlock.WALL_SIDE, true));
         for (int x = -6; x <= -4; x++) {
             b.set(x, 0, 3, Blocks.SPRUCE_PLANKS);
         }
@@ -180,6 +189,33 @@ public final class Jailhouse {
             for (int x = -1; x <= 1; x++) {
                 b.set(x, -1, z, z > 8 ? Blocks.STONE_BRICKS : Blocks.POLISHED_ANDESITE);
             }
+        }
+        for (var entry : layout.entrySet()) {
+            var state = entry.getValue();
+            if (state.getBlock() instanceof IronBarsBlock) {
+                for (var direction : Direction.Plane.HORIZONTAL) {
+                    var p = entry.getKey().relative(direction);
+                    var neighbor = layout.getOrDefault(p, Blocks.AIR.defaultBlockState());
+                    var property =
+                            switch (direction) {
+                                case NORTH -> IronBarsBlock.NORTH;
+                                case SOUTH -> IronBarsBlock.SOUTH;
+                                case EAST -> IronBarsBlock.EAST;
+                                case WEST -> IronBarsBlock.WEST;
+                                default -> throw new IllegalStateException();
+                            };
+                    state =
+                            state.setValue(
+                                    property,
+                                    neighbor.getBlock() instanceof IronBarsBlock
+                                            || Block.isShapeFullBlock(
+                                                    neighbor.getCollisionShape(
+                                                            net.minecraft.world.level
+                                                                    .EmptyBlockGetter.INSTANCE,
+                                                            p)));
+                }
+            }
+            sink.accept(entry.getKey(), state);
         }
     }
 

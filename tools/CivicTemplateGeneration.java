@@ -28,6 +28,9 @@ public final class CivicTemplateGeneration {
         if (!Boolean.getBoolean("riftfall.civicTemplates")) return;
         for (String style : VillageAssociations.STYLES)
             for (var kind : CivicPlots.Kind.values()) {
+                if (Boolean.getBoolean("riftfall.interiorTemplates")
+                        && kind != CivicPlots.Kind.JAIL
+                        && kind != CivicPlots.Kind.ASSOCIATION) continue;
                 if (Boolean.getBoolean("riftfall.minerTemplates") && kind != CivicPlots.Kind.MINER)
                     continue;
                 if (Boolean.getBoolean("riftfall.masonTemplates") && kind != CivicPlots.Kind.MASON)

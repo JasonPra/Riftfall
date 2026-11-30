@@ -339,6 +339,8 @@ public final class AdventurersAssociation {
                         .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
         for (int z = -9; z <= 6; z++) {
             for (int x = -1; x <= 1; x++) {
+                if (z == -6 && x != 0)
+                    continue; // Preserve the lower bookcases beneath the upper shelves.
                 b.set(
                         x,
                         0,

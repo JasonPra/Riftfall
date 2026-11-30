@@ -17,8 +17,295 @@ import java.util.*;
  * Per-prisoner evidence records survive unloads. Restitution removes only successfully returned
  * stacks.
  */
-public final class EvidenceVault extends BlockEntity {
+public final class EvidenceVault extends BlockEntity
+        implements net.minecraft.world.level.block.entity.LidBlockEntity,
+                net.minecraft.world.MenuProvider {
     private CompoundTag records = new CompoundTag();
+    private final net.minecraft.world.level.block.entity.ChestLidController lid =
+            new net.minecraft.world.level.block.entity.ChestLidController();
+    private boolean repairedConnections;
+    private final net.minecraft.world.level.block.entity.ContainerOpenersCounter openers =
+            new net.minecraft.world.level.block.entity.ContainerOpenersCounter() {
+                protected void onOpen(net.minecraft.world.level.Level l, BlockPos p, BlockState s) {
+                    sound(net.minecraft.sounds.SoundEvents.CHEST_OPEN);
+                }
+
+                protected void onClose(
+                        net.minecraft.world.level.Level l, BlockPos p, BlockState s) {
+                    sound(net.minecraft.sounds.SoundEvents.CHEST_CLOSE);
+                }
+
+                protected void openerCountChanged(
+                        net.minecraft.world.level.Level l,
+                        BlockPos p,
+                        BlockState s,
+                        int before,
+                        int after) {
+                    l.blockEvent(p, s.getBlock(), 1, after);
+                }
+
+                protected boolean isOwnContainer(Player player) {
+                    return player.containerMenu
+                                    instanceof net.minecraft.world.inventory.ChestMenu menu
+                            && menu.getContainer() instanceof EvidenceInventory inv
+                            && inv.vault == EvidenceVault.this;
+                }
+            };
+
+    private void sound(net.minecraft.sounds.SoundEvent sound) {
+        level.playSound(
+                null,
+                worldPosition,
+                sound,
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                .5f,
+                .9f + level.random.nextFloat() * .1f);
+    }
+
+    public void tickLid() {
+        lid.tickLid();
+    }
+
+    public float getOpenNess(float partial) {
+        return lid.getOpenness(partial);
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int value) {
+        if (id == 1) {
+            lid.shouldBeOpen(value > 0);
+            return true;
+        }
+        return super.triggerEvent(id, value);
+    }
+
+    public void recheckOpeners() {
+        if (level != null && !level.isClientSide)
+            openers.recheckOpeners(level, worldPosition, getBlockState());
+    }
+
+    public void repairConnections() {
+        if (level.getGameTime() % 20 != 0) return;
+        if (!getBlockState().getValue(EvidenceVaultBlock.WALL_SIDE)
+                && level.getGameTime() % 200 == 0
+                && migrateLayout()) return;
+        if (repairedConnections) return;
+        var center = local(0, 0);
+        for (int x = -10; x <= 10; x++)
+            for (int z = -12; z <= 13; z++) if (!level.hasChunkAt(center.offset(x, 0, z))) return;
+        for (var p : BlockPos.betweenClosed(center.offset(-10, 0, -12), center.offset(10, 4, 13))) {
+            var state = level.getBlockState(p);
+            if (state.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock) {
+                var fixed =
+                        net.minecraft.world.level.block.Block.updateFromNeighbourShapes(
+                                state, level, p);
+                if (!state.equals(fixed)) level.setBlock(p, fixed, 3);
+            }
+        }
+        repairedConnections = true;
+    }
+
+    /** Move existing registered jail evidence without emptying it or stranding saved sentences. */
+    public boolean migrateLayout() {
+        if (!(level instanceof ServerLevel l)
+                || openers.getOpenerCount() > 0
+                || getBlockState().getValue(EvidenceVaultBlock.WALL_SIDE)) return false;
+        for (var root :
+                org.Azkerash.riftfall
+                        .construction
+                        .VillageConstructionData
+                        .get(l)
+                        .records()
+                        .values()) {
+            for (String key : root.getCompound("Buildings").getAllKeys()) {
+                var building = root.getCompound("Buildings").getCompound(key);
+                if (!building.getString("Kind").equals("jailhouse")) continue;
+                var center =
+                        org.Azkerash.riftfall.construction.ArchitectProjects.worldPosition(
+                                building, new BlockPos(10, 1, 12));
+                if (!center.equals(worldPosition)) continue;
+                var target =
+                        org.Azkerash.riftfall.construction.ArchitectProjects.worldPosition(
+                                building, new BlockPos(16, 1, 13));
+                if (!l.hasChunkAt(target)) return false;
+                boolean place = l.getBlockState(target).isAir();
+                if (!place
+                        && (!(l.getBlockEntity(target) instanceof EvidenceVault next)
+                                || !next.records.isEmpty()
+                                || next.openers.getOpenerCount() > 0
+                                || !next.getBlockState().getValue(EvidenceVaultBlock.WALL_SIDE)
+                                || next.getBlockState().getValue(EvidenceVaultBlock.FACING)
+                                        != getBlockState().getValue(EvidenceVaultBlock.FACING)))
+                    return false;
+                return org.Azkerash.riftfall.construction.VillageSurface.authorized(
+                        () -> {
+                            var state =
+                                    getBlockState().setValue(EvidenceVaultBlock.WALL_SIDE, true);
+                            if (place && !l.setBlock(target, state, 3)) return false;
+                            if (!(l.getBlockEntity(target) instanceof EvidenceVault next)) {
+                                l.removeBlock(target, false);
+                                return false;
+                            }
+                            next.loadWithComponents(
+                                    saveWithoutMetadata(l.registryAccess()), l.registryAccess());
+                            next.setChanged();
+                            if (!l.removeBlock(worldPosition, false)) {
+                                next.records = new CompoundTag();
+                                next.setChanged();
+                                if (place) l.removeBlock(target, false);
+                                return false;
+                            }
+                            JailLocations.get(l).moved(worldPosition, target);
+                            JailService.register(l, target);
+                            org.Azkerash.riftfall.construction.VillageSurface.adopt(
+                                    l, worldPosition);
+                            org.Azkerash.riftfall.construction.VillageSurface.adopt(l, target);
+                            return true;
+                        });
+            }
+        }
+        return false;
+    }
+
+    public boolean accessible(ServerPlayer player) {
+        return !JailService.inCustody(player)
+                && records.getCompound(player.getStringUUID()).getLong("Until")
+                        <= player.server.overworld().getGameTime();
+    }
+
+    public void open(ServerPlayer player) {
+        if (!accessible(player)) {
+            player.sendSystemMessage(Component.translatable("message.riftfall.evidence_locked"));
+            return;
+        }
+        if (level.getBlockState(worldPosition.above())
+                .isRedstoneConductor(level, worldPosition.above())) return;
+        player.openMenu(this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container.riftfall.belongings");
+    }
+
+    @Override
+    public net.minecraft.world.inventory.AbstractContainerMenu createMenu(
+            int id, net.minecraft.world.entity.player.Inventory inventory, Player player) {
+        return player instanceof ServerPlayer server && accessible(server)
+                ? menu(id, inventory)
+                : null;
+    }
+
+    public net.minecraft.world.inventory.ChestMenu menu(
+            int id, net.minecraft.world.entity.player.Inventory inventory) {
+        if (!(inventory.player instanceof ServerPlayer owner))
+            throw new IllegalStateException("Server inventory required");
+        return new EvidenceMenu(id, inventory, inventory(owner));
+    }
+
+    public net.minecraft.world.Container inventory(ServerPlayer player) {
+        if (!accessible(player)) throw new IllegalStateException("Evidence is still locked");
+        return new EvidenceInventory(player);
+    }
+
+    private final class EvidenceMenu extends net.minecraft.world.inventory.ChestMenu {
+        EvidenceMenu(
+                int id,
+                net.minecraft.world.entity.player.Inventory player,
+                net.minecraft.world.Container goods) {
+            super(net.minecraft.world.inventory.MenuType.GENERIC_9x6, id, player, goods, 6);
+        }
+
+        @Override
+        protected net.minecraft.world.inventory.Slot addSlot(
+                net.minecraft.world.inventory.Slot slot) {
+            if (slot.container instanceof EvidenceInventory)
+                return super.addSlot(
+                        new net.minecraft.world.inventory.Slot(
+                                slot.container, slot.getContainerSlot(), slot.x, slot.y) {
+                            @Override
+                            public boolean mayPlace(ItemStack stack) {
+                                return false;
+                            }
+                        });
+            return super.addSlot(slot);
+        }
+    }
+
+    private final class EvidenceInventory extends net.minecraft.world.SimpleContainer {
+        final EvidenceVault vault = EvidenceVault.this;
+        final ServerPlayer owner;
+        final ListTag original;
+        boolean loading = true;
+
+        EvidenceInventory(ServerPlayer player) {
+            super(54);
+            owner = player;
+            original =
+                    records.getCompound(player.getStringUUID())
+                            .getList("Goods", Tag.TAG_COMPOUND)
+                            .copy();
+            for (int i = 0; i < Math.min(54, original.size()); i++)
+                setItem(
+                        i,
+                        ItemStack.parseOptional(
+                                level.registryAccess(),
+                                original.getCompound(i).getCompound("Stack")));
+            loading = false;
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return player == owner
+                    && level.getBlockEntity(worldPosition) == vault
+                    && player.distanceToSqr(
+                                    worldPosition.getX() + .5,
+                                    worldPosition.getY() + .5,
+                                    worldPosition.getZ() + .5)
+                            <= 64
+                    && accessible(owner);
+        }
+
+        @Override
+        public void startOpen(Player player) {
+            if (!player.isSpectator())
+                openers.incrementOpeners(player, level, worldPosition, getBlockState());
+        }
+
+        @Override
+        public void stopOpen(Player player) {
+            setChanged();
+            if (original.size() > 54 && records.contains(owner.getStringUUID()))
+                owner.displayClientMessage(
+                        Component.translatable("message.riftfall.evidence_more"), true);
+            if (!player.isSpectator() && openers.getOpenerCount() > 0)
+                openers.decrementOpeners(player, level, worldPosition, getBlockState());
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            if (loading) return;
+            var remaining = new ListTag();
+            for (int i = 0; i < original.size(); i++) {
+                var entry = original.getCompound(i).copy();
+                if (i < 54) {
+                    var item = getItem(i);
+                    if (item.isEmpty()) continue;
+                    entry.put("Stack", item.save(level.registryAccess()));
+                }
+                remaining.add(entry);
+            }
+            if (remaining.isEmpty()) records.remove(owner.getStringUUID());
+            else records.getCompound(owner.getStringUUID()).put("Goods", remaining);
+            EvidenceVault.this.setChanged();
+        }
+    }
 
     public EvidenceVault(BlockPos p, BlockState s) {
         super(JusticeContent.VAULT_ENTITY.get(), p, s);
@@ -72,7 +359,10 @@ public final class EvidenceVault extends BlockEntity {
     public BlockPos local(int x, int z) {
         var forward = getBlockState().getValue(EvidenceVaultBlock.FACING);
         var right = forward.getCounterClockWise();
-        return worldPosition.relative(right, x).relative(forward, z);
+        boolean side = getBlockState().getValue(EvidenceVaultBlock.WALL_SIDE);
+        return worldPosition
+                .relative(right, x - (side ? 6 : 0))
+                .relative(forward, z - (side ? 1 : 0));
     }
 
     public BlockPos cell(int index) {

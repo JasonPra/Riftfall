@@ -9,6 +9,7 @@ import java.util.*;
 
 /** Jail addresses outlive loaded chunks, including jailhouses completed by an architect. */
 public final class JailLocations extends SavedData {
+    private CompoundTag moves = new CompoundTag();
     private final Set<Long> positions = new HashSet<>();
     private static final Factory<JailLocations> FACTORY =
             new Factory<>(
@@ -18,6 +19,7 @@ public final class JailLocations extends SavedData {
                         for (long pos : tag.getLongArray("Jails")) {
                             result.positions.add(pos);
                         }
+                        result.moves = tag.getCompound("Moved").copy();
                         return result;
                     },
                     null);
@@ -30,6 +32,21 @@ public final class JailLocations extends SavedData {
         var result = new HashSet<BlockPos>();
         positions.forEach(p -> result.add(BlockPos.of(p)));
         return result;
+    }
+
+    public BlockPos resolve(BlockPos original) {
+        var pos = original;
+        var seen = new HashSet<Long>();
+        while (moves.contains(Long.toString(pos.asLong())) && seen.add(pos.asLong()))
+            pos = BlockPos.of(moves.getLong(Long.toString(pos.asLong())));
+        return pos;
+    }
+
+    public void moved(BlockPos old, BlockPos next) {
+        positions.remove(old.asLong());
+        positions.add(next.asLong());
+        moves.putLong(Long.toString(old.asLong()), next.asLong());
+        setDirty();
     }
 
     public void add(BlockPos pos) {
@@ -46,6 +63,7 @@ public final class JailLocations extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider access) {
+        tag.put("Moved", moves.copy());
         tag.putLongArray("Jails", positions.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }

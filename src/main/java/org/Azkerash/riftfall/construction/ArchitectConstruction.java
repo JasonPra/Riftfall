@@ -317,7 +317,13 @@ public final class ArchitectConstruction {
                     npc,
                     toolStack);
         }
-        level.setBlock(pos, target, 2);
+        int placementFlags =
+                target.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock
+                                || target.getBlock()
+                                        instanceof net.minecraft.world.level.block.WallBlock
+                        ? 3
+                        : 2;
+        level.setBlock(pos, target, placementFlags);
         boolean movedWorkstation = WorkstationMoves.finish(npc, project, pos);
         if (!movedWorkstation
                 && (!sameBlock

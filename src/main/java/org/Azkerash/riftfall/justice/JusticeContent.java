@@ -22,6 +22,7 @@ public final class JusticeContent {
                                     net.minecraft.world.level.block.state.BlockBehaviour.Properties
                                             .ofFullCopy(
                                                     net.minecraft.world.level.block.Blocks.BARREL)
+                                            .noOcclusion()
                                             .strength(-1, 3600000)));
     public static final Supplier<PrisonBunk> BUNK =
             BLOCKS.register(
