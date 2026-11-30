@@ -125,6 +125,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(0, new DoorYieldGoal(this));
         // Construction pauses the villager brain, including its InteractWithDoor behavior.
         // Keep doors usable on construction paths without competing with the normal brain.
         goalSelector.addGoal(
@@ -143,6 +144,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
 
     @Override
     protected void customServerAiStep() {
+        if (DoorYieldGoal.waiting(this)) return;
         if (org.Azkerash.riftfall.construction.WorkstationMoves.holdProfession(this)) {
             return;
         }

@@ -19,6 +19,12 @@ public final class ChurchPriest extends PriestEntity implements ResidentAppearan
     }
 
     @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(0, new DoorYieldGoal(this));
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(APPEARANCE, 0);

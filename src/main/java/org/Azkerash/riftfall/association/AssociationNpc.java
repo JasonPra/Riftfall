@@ -170,6 +170,7 @@ public final class AssociationNpc extends PathfinderMob
 
     @Override
     protected void registerGoals() {
+        goalSelector.addGoal(0, new DoorYieldGoal(this));
         goalSelector.addGoal(0, new FloatGoal(this));
         if (getNavigation()
                 instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) {

@@ -27,3 +27,9 @@ Only prisoners can use jail bunks. In a singleplayer world with one connected pl
 ## Limits
 
 New civic buildings generate in new chunks. Existing villages can recruit an architect through a reachable drafting table, then fund missing institutions through ledger orders. Existing buildings are not rebuilt in place. The planned Association ingredient buyer, adventurer registration, badges, corpse appraisal and harvesting systems remain future work.
+
+## Doorway right of way
+
+Human residents, Association staff and church priests coordinate when their routes meet at a wooden doorway. One NPC is randomly granted right of way for that encounter; the choice stays fixed rather than being rerolled every tick. The other pauses its route and retreats beside the approach where space permits, keeping the opening clear. It resumes toward its original destination at its original movement speed once the first NPC has crossed, recalculating the path from its waiting position.
+
+The door stays open during the exchange. Removed doors, a missing priority NPC and a short timeout release the wait so stale reservations cannot permanently lock a doorway. Normal resident brain movement pauses only while yielding; ordinary work and navigation resume afterward.
