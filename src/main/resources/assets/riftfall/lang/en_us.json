@@ -405,5 +405,9 @@
   "worker.riftfall.status.delivery_wait": "Waiting for room at the destination.",
   "worker.riftfall.status.delivery_return_storage": "Waiting for source storage to be restored.",
   "worker.riftfall.status.off_shift": "Resting until the next workday.",
-  "message.riftfall.public_placement_fine": "Unauthorized building on public land: 1 coin fine. Architects will remove the placed blocks. Unpaid fines remain due."
+  "message.riftfall.public_placement_fine": "Unauthorized building on public land: 1 coin fine. Architects will remove the placed blocks. Unpaid fines remain due.",
+  "block.riftfall.demolition_tnt": "Reclamation TNT",
+  "gui.riftfall.architect.kind.demolition": "Permanent demolition",
+  "gui.riftfall.architect.demolition.phase.0": "Dismantling the building",
+  "gui.riftfall.architect.demolition.phase.1": "Restoring the ground"
 }

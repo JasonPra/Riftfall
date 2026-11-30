@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "riftfall:block/demolition_tnt_side",
+    "top": "riftfall:block/demolition_tnt_top",
+    "bottom": "riftfall:block/demolition_tnt_top"
+  }
+}

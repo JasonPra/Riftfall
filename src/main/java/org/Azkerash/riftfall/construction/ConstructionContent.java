@@ -34,6 +34,13 @@ public final class ConstructionContent {
                                             .noOcclusion()
                                             .noLootTable()
                                             .sound(SoundType.SCAFFOLDING)));
+    public static final Supplier<Block> DEMOLITION_TNT =
+            BLOCKS.register(
+                    "demolition_tnt",
+                    () ->
+                            new Block(
+                                    net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                                            .ofFullCopy(Blocks.TNT)));
     public static final Supplier<DraftingTable> TABLE =
             BLOCKS.register(
                     "drafting_table",
@@ -78,6 +85,7 @@ public final class ConstructionContent {
 
     static {
         ITEMS.registerSimpleBlockItem("drafting_table", TABLE);
+        ITEMS.registerSimpleBlockItem("demolition_tnt", DEMOLITION_TNT);
     }
 
     public static void register(net.neoforged.bus.api.IEventBus bus) {

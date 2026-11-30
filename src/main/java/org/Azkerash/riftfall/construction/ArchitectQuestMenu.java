@@ -118,7 +118,10 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                         case "foresters_hut" -> 4;
                         default -> 0;
                     });
-            if (RelocationJobs.active(p)) {
+            if (Demolition.active(p)) {
+                values.set(3, 6);
+                values.set(20, Demolition.teardown(p) ? 0 : 1);
+            } else if (RelocationJobs.active(p)) {
                 values.set(3, 5);
                 values.set(
                         20,
@@ -157,7 +160,11 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                 values.set(8, Math.min(32767, bill.tools()));
                 values.set(19, r.contains("Project") && ArchitectProjects.canBegin(actor) ? 1 : 0);
             }
-            values.set(5, p.getInt("Cursor"));
+            values.set(
+                    5,
+                    Demolition.active(p)
+                            ? java.util.BitSet.valueOf(p.getLongArray("WorkDone")).cardinality()
+                            : p.getInt("Cursor"));
             values.set(
                     6,
                     r.contains("Project")

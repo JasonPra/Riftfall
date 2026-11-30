@@ -70,3 +70,7 @@ Couriers will be the preferred physical carriers for village supply orders and s
 ## Chunk surface blueprints
 
 Implemented after meteor salvage: each village chunk persists its own surface/ground blueprint, including paths and eight layers beneath natural ground. See `docs/village-public-works.md` for placement fines, workstation/ownership exemptions and verification. Authorized villager/architect terrain and building work updates the blueprint immediately. Unapproved changes, Enderman removals and explosions create physical repair jobs. Registered buildings keep their structure blueprints, and meteor repair remains gated on actual debris salvage. Do not snapshot damaged ground as a new valid target while a pending repair already records the original surface.
+
+## Permanent removal
+
+Permanent demolition uses the same construction scheduler, two-worker crews and scaffolding as building and relocation. Manual salvage uses actual tools and carried inventory; optional supplied Reclamation TNT uses a bounded, capacity-checked recovery transaction. See `docs/permanent-demolition.md` for the operator planning command, protected premises, retirement and native validation.

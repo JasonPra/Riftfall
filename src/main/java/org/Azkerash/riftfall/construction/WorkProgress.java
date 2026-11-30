@@ -12,7 +12,13 @@ import java.util.*;
 final class WorkProgress {
     static final int WAIT = -1, COMPLETE = -2;
 
-    private record Layout(List<BuildSequence.Cell> cells, int[] solo, int[] team, int[] sides) {}
+    private record Layout(
+            List<BuildSequence.Cell> cells,
+            int[] solo,
+            int[] team,
+            int[] soloDown,
+            int[] teamDown,
+            int[] sides) {}
 
     private static final Map<StructureTemplate, Layout> CACHE =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -49,6 +55,8 @@ final class WorkProgress {
                             cells,
                             BuildSequence.order(cells, false),
                             BuildSequence.order(cells, true),
+                            BuildSequence.order(cells, false, true),
+                            BuildSequence.order(cells, true, true),
                             sides);
                 });
     }
@@ -73,7 +81,10 @@ final class WorkProgress {
         boolean team = ArchitectTeam.other(npc) != null;
         int side = ArchitectTeam.leader(npc) ? 0 : 1;
         int layer = Integer.MIN_VALUE, stage = -1, checked = 0;
-        for (int index : team ? layout.team() : layout.solo()) {
+        for (int index :
+                Demolition.teardown(p)
+                        ? (team ? layout.teamDown() : layout.soloDown())
+                        : (team ? layout.team() : layout.solo())) {
             if (done.get(index)) continue;
             var cell = layout.cells().get(index);
             if (layer != Integer.MIN_VALUE && (cell.y() != layer || cell.stage() != stage)) {

@@ -32,7 +32,8 @@ final class ArchitectScaffolding {
                 bounds.minY()
                         + Math.max(0, (int) Math.ceil((bounds.maxY() - bounds.minY() - 3) / 3.0))
                                 * 3;
-        if (!project.contains("Inline") && top > bounds.minY() + 1) {
+        if ((!project.contains("Inline") || Demolition.teardown(project))
+                && top > bounds.minY() + 1) {
             var positions = new LinkedHashMap<BlockPos, Boolean>();
             int base = bounds.minY();
             var inner =

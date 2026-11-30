@@ -162,6 +162,7 @@ public final class MaterialOrders {
 
     /** Keep one replacement request active; preserve existing claims during migration. */
     static void ensureToolOrder(Mob npc, CompoundTag project) {
+        if (Demolition.teardown(project) && Demolition.tool(npc)) return;
         var orders = project.getList("Orders", Tag.TAG_COMPOUND);
         CompoundTag active = null;
         boolean changed = false;

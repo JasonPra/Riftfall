@@ -214,6 +214,10 @@ public final class VillageDamage {
             if (reserved.contains(key)) continue;
             var entry = damage.getCompound(key);
             var pos = BlockPos.of(entry.getLong("Pos"));
+            if (Demolition.pending(
+                    (ServerLevel) npc.level(),
+                    npc.getPersistentData().getLong("BuilderVillage"),
+                    pos)) continue;
             if (MeteorRecovery.blocksRepair(
                     (ServerLevel) npc.level(),
                     npc.getPersistentData().getLong("BuilderVillage"),

@@ -103,6 +103,9 @@ final class RiftfallContent {
                     if (event.getTabKey()
                             == net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                         event.accept(org.Azkerash.riftfall.economy.VillageEconomy.STOCK.get());
+                        event.accept(
+                                org.Azkerash.riftfall.construction.ConstructionContent
+                                        .DEMOLITION_TNT.get());
                         event.accept(org.Azkerash.riftfall.association.GuardStations.POST.get());
                         event.accept(
                                 org.Azkerash.riftfall.construction.ConstructionContent.TABLE.get());

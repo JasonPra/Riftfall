@@ -11,6 +11,10 @@ public final class BuildSequence {
     }
 
     public static int[] order(List<Cell> cells, boolean team) {
+        return order(cells, team, false);
+    }
+
+    public static int[] order(List<Cell> cells, boolean team, boolean descending) {
         if (cells.isEmpty()) return new int[0];
         int minX = cells.stream().mapToInt(Cell::x).min().orElse(0),
                 maxX = cells.stream().mapToInt(Cell::x).max().orElse(0);
@@ -21,7 +25,7 @@ public final class BuildSequence {
         for (int i = 0; i < cells.size(); i++) indices.add(i);
         Comparator<Integer> compare =
                 Comparator.<Integer>comparingInt(i -> cells.get(i).stage())
-                        .thenComparingInt(i -> cells.get(i).y());
+                        .thenComparingInt(i -> descending ? -cells.get(i).y() : cells.get(i).y());
         if (team)
             compare =
                     compare.thenComparingInt(i -> cells.get(i).z())

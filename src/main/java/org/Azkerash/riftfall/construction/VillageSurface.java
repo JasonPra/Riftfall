@@ -173,8 +173,7 @@ public final class VillageSurface {
                             x1,
                             Math.min(a[4], level.getMaxBuildHeight() - 1),
                             z1))
-                if (!cells.contains(key(p)))
-                    cells.put(key(p), NbtUtils.writeBlockState(chunk.getBlockState(p)));
+                cells.put(key(p), NbtUtils.writeBlockState(chunk.getBlockState(p)));
             seen.putBoolean(identity, true);
             dirty = true;
         }
@@ -253,6 +252,17 @@ public final class VillageSurface {
         var root = VillageConstructionData.get(level).village(tag.getLong("Village"));
         root.getCompound("Damage").remove(key(pos));
         VillageConstructionData.get(level).setDirty();
+    }
+
+    /** Explicitly adopt a retired/cleared public parcel even where no block mutation was needed. */
+    public static void adopt(ServerLevel level, BlockPos pos) {
+        var change = before(level, pos);
+        if (change != null)
+            commit(
+                    change.chunk(),
+                    change.chunk().getData(SURFACE.get()),
+                    pos,
+                    level.getBlockState(pos));
     }
 
     public static void expect(ServerLevel level, long village, BlockPos pos, BlockState state) {

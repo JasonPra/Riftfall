@@ -165,6 +165,7 @@ public final class ConstructionSites {
 
     public static List<BoundingBox> footprints(ServerLevel level, CompoundTag p) {
         var result = new ArrayList<BoundingBox>();
+        if (Demolition.active(p)) return java.util.List.of(Demolition.bounds(p));
         if (RelocationJobs.active(p)) {
             var r = p.getCompound(RelocationJobs.KEY);
             for (String key : List.of("SourceBounds", "TargetBounds", "TransitBounds"))

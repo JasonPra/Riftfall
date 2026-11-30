@@ -64,4 +64,24 @@ class BuildSequenceTest {
     void emptyBlueprintHasNoWork() {
         assertArrayEquals(new int[0], BuildSequence.order(List.of(), false));
     }
+
+    @org.junit.jupiter.api.Test
+    void demolitionPreservesLayerCrewsWhileWorkingFromTopDown() {
+        var cells =
+                java.util.List.of(
+                        new BuildSequence.Cell(0, 0, 0),
+                        new BuildSequence.Cell(2, 2, 0),
+                        new BuildSequence.Cell(0, 2, 0),
+                        new BuildSequence.Cell(2, 1, 0));
+        for (boolean team : new boolean[] {false, true}) {
+            int[] order = BuildSequence.order(cells, team, true);
+            org.junit.jupiter.api.Assertions.assertEquals(
+                    4, java.util.Arrays.stream(order).distinct().count());
+            for (int i = 1; i < order.length; i++)
+                org.junit.jupiter.api.Assertions.assertTrue(
+                        cells.get(order[i - 1]).y() >= cells.get(order[i]).y());
+            org.junit.jupiter.api.Assertions.assertNotEquals(
+                    BuildSequence.side(cells, 1), BuildSequence.side(cells, 2));
+        }
+    }
 }

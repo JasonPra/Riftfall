@@ -202,9 +202,11 @@ public final class ArchitectConstruction {
         var blocks = blocks(template);
         int cursor = WorkProgress.next(npc, project, template);
         if (cursor == WorkProgress.COMPLETE) {
+            if (!Demolition.finishCargo(npc, project, chest)) return;
             if ((ArchitectTeam.leader(npc) || ArchitectTeam.other(npc) == null)
                     && ArchitectScaffolding.dismantle(npc, project, chest))
-                if (!RelocationJobs.completed(npc, project)) ArchitectProjects.finished(npc);
+                if (!Demolition.completed(npc, project) && !RelocationJobs.completed(npc, project))
+                    ArchitectProjects.finished(npc);
             return;
         }
         if (cursor < 0) return;
@@ -212,6 +214,7 @@ public final class ArchitectConstruction {
         var origin = BlockPos.of(project.getLong("Origin"));
         var entry = blocks.get(cursor);
         var pos = ArchitectProjects.position(project, entry.pos());
+        if (Demolition.work(npc, project, chest, pos, cursor)) return;
         if (project.getString("Kind").equals("village_repairs")
                 && MeteorRecovery.blocksRepair(
                         level, npc.getPersistentData().getLong("BuilderVillage"), pos)) {

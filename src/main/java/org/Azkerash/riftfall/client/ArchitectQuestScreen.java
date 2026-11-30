@@ -181,13 +181,16 @@ public final class ArchitectQuestScreen extends AbstractContainerScreen<Architec
                     case 3 -> "repairs";
                     case 4 -> "forester";
                     case 5 -> "relocation";
+                    case 6 -> "demolition";
                     default -> "workshop";
                 };
         g.drawString(
                 font,
-                menu.value(3) == 5 && s == 2
-                        ? text("relocation.phase." + menu.value(20))
-                        : text("stage." + s, text("kind." + kind)),
+                menu.value(3) == 6 && s == 2
+                        ? text("demolition.phase." + menu.value(20))
+                        : menu.value(3) == 5 && s == 2
+                                ? text("relocation.phase." + menu.value(20))
+                                : text("stage." + s, text("kind." + kind)),
                 leftPos + 12,
                 topPos + 37,
                 0xffe4ce99,

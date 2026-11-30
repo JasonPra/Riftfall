@@ -193,10 +193,11 @@ public final class ArchitectProjects {
     static boolean matches(
             Mob npc, CompoundTag p, StructureTemplate.StructureBlockInfo entry, BlockPos pos) {
         var state = entry.state().rotate(Rotation.valueOf(p.getString("Rotation")));
-        if (VillageSurface.stationOverride((ServerLevel) npc.level(), pos)
-                || p.getString("Kind").equals("village_repairs")
-                        && VillageSurface.obsoleteRepair((ServerLevel) npc.level(), pos, state))
-            return true;
+        if (!Demolition.active(p)
+                && (VillageSurface.stationOverride((ServerLevel) npc.level(), pos)
+                        || p.getString("Kind").equals("village_repairs")
+                                && VillageSurface.obsoleteRepair(
+                                        (ServerLevel) npc.level(), pos, state))) return true;
         if (state.is(Blocks.JIGSAW)) {
             state = Blocks.DIRT_PATH.defaultBlockState();
         }
