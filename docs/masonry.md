@@ -20,10 +20,18 @@ Miners with an empty bucket can collect natural lava sources; fishermen with an 
 
 Source searches are bounded and only inspect loaded blocks. Both workers approach the source physically, consume one carried empty bucket, use the block's actual bucket-pickup operation and return the filled bucket to their stockroom. Filled stock is capped at four buckets of that fluid. Player-placed/protected sources, village structure footprints and the quarry's own sources are excluded. Collectors cannot reach through walls or fabricate filled buckets. Interrupted trips preserve carried buckets across saves and drop them on death through the common cargo handler.
 
-## Next workshop equipment
+## Crushing and workshop sieve
 
-Cobblestone crushing and the assistant-operated gravel sieve belong inside this same workshop, alongside the mason’s stonecutter, crafting bench and furnace. The sieve will consume physical gravel for sand with rare iron/gold nuggets and redstone traces. It is not a separate building. This processing extension is the next batch.
+The workshop includes a physical crushing anvil and custom timber-frame gravel sieve beside its stonecutter, crafting bench and furnace. The mason carries cobblestone to the anvil and consumes one point of actual pickaxe durability per gravel. Supply requests ask for one usable replacement tool when needed. Existing stone/glass work remains available if a crushing tool is missing.
+
+One temporarily hired assistant carries up to 16 gravel to the sieve, works each unit for 60 game ticks, and returns the sand and traces to physical stock. Each gravel yields one sand. Independent chances per gravel are 2% for an iron nugget, 0.5% for a gold nugget and 0.2% for redstone dust. Reserve output capacity before rolling; full packs do not consume input or reroll rewards. The operator's saved cargo and work progress preserve interrupted work. A sieve has no unattended timer or hidden inventory.
+
+A small reserve of 64 sand supports glass production; direct sand orders can raise that target up to 256. Gravel crushing keeps up to 32 gravel available while there is sand or gravel demand. The assistant uses the existing temporary-employment system, shares real workshop stock, yields to permanent jobs and returns carried goods on layoff. Quarry crew and sieve crew have independent limits (two and one). Association-funded production pay uses the finite treasury. The player's sieve recipe uses planks, string and iron bars; the block drops itself when broken.
 
 ## Validation
 
 350 automated tests pass. Native server checks verified actual stone/glass recipes, furnace fuel, two quarry workers, vanilla cobblestone generation, carried buckets and tools, finite wages, surplus layoffs, retaining one worker without a miner, and yielding to permanent professions. Separate real miner-lava and fisherman-water collection trips removed natural sources and returned filled buckets to physical storage. Fishermen reuse the cottage’s existing chest, preserving its contents rather than placing inaccessible storage inside the foundation.
+
+The sieve extension also passed a fresh-world physical loop: 64 cobblestone → 64 gravel → 64 sand, exactly 64 tool durability, and conserved material counts on every tick. Full-pack rejection, saved cargo, rare-output boundaries, workshop/station access and the one-assistant limit were checked before/during the run. A second fresh-world run used 16 cobblestone and 48 existing sand; the final delivery and layoff paid one assistant coin plus four mason coins, debiting exactly five from the finite treasury.
+
+`tools/SieveVerification.java` retains the native test harness. Temporarily copy it into the matching source package, compile development classes and launch an isolated fresh flat server with `-Driftfall.sieveQA=true`; add `-Driftfall.sievePayQA=true` for the final-payment scenario. It validates the supported starting placement and actual route after world initialization, before activating the mason. Remove the temporary source and clean before packaging; this tool must never be included in the release jar.

@@ -43,6 +43,7 @@ final class QuarryGenerator {
             if (other instanceof VillageResident n
                     && n.isAlive()
                     && QuarryStaff.employed(n)
+                    && !QuarryStaff.sieving(n)
                     && n.getPersistentData()
                             .getUUID(QuarryStaff.EMPLOYER)
                             .equals(master.getUUID())) {

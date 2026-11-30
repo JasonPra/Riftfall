@@ -93,7 +93,17 @@ public final class GatheringContent {
                                     ImmutableSet.of(),
                                     SoundEvents.VILLAGER_WORK_TOOLSMITH));
 
+    public static final Supplier<Block> SIEVE =
+            BLOCKS.register(
+                    "gravel_sieve",
+                    () ->
+                            new GravelSieveBlock(
+                                    net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                                            .ofFullCopy(Blocks.OAK_PLANKS)
+                                            .noOcclusion()));
+
     static {
+        ITEMS.registerSimpleBlockItem("gravel_sieve", SIEVE);
         ITEMS.registerSimpleBlockItem("forester_workbench", FORESTER);
         ITEMS.registerSimpleBlockItem("miners_bench", MINER);
         ITEMS.registerSimpleBlockItem("forestry_surveyor", SURVEYOR);

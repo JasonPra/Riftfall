@@ -20,6 +20,10 @@ public final class QuarryStaff {
         return npc.getPersistentData().hasUUID(EMPLOYER);
     }
 
+    public static boolean sieving(VillageResident npc) {
+        return employed(npc) && npc.getPersistentData().getBoolean("QuarrySieve");
+    }
+
     static int desired(int stone, boolean miner, boolean demand, int current) {
         if (!miner) return demand && stone < 96 ? 2 : 1;
         if (stone >= 256 || !demand) return 0;
@@ -89,6 +93,15 @@ public final class QuarryStaff {
                         && n.getPersistentData().getLong("QuarryCooldown") < level.getGameTime())
                     candidates.add(n);
             }
+        var sievers = new ArrayList<VillageResident>();
+        crew.removeIf(
+                n -> {
+                    if (sieving(n)) {
+                        sievers.add(n);
+                        return true;
+                    }
+                    return false;
+                });
         int target =
                 desired(
                         stone(level, village),
@@ -121,6 +134,44 @@ public final class QuarryStaff {
             n.getPersistentData().putLong("WorkerVillage", village);
             active++;
         }
+        boolean needsSieve =
+                MasonProcessing.needsSand(level, stock, village)
+                        && (FluidCollectionGoal.count(stock, Items.GRAVEL) > 0
+                                || FluidCollectionGoal.count(stock, Items.COBBLESTONE) > 0
+                                || sievers.stream()
+                                        .anyMatch(
+                                                n ->
+                                                        FluidCollectionGoal.count(
+                                                                        new WorkerCargo(n),
+                                                                        Items.GRAVEL)
+                                                                > 0));
+        int sieveActive = 0;
+        for (var n : sievers) {
+            if (!needsSieve
+                    || sieveActive >= 1
+                    || n.getVillagerData().getProfession() != VillagerProfession.NONE
+                    || vacancy(n)
+                    || n.getBrain()
+                            .hasMemoryValue(
+                                    net.minecraft.world.entity.ai.memory.MemoryModuleType
+                                            .POTENTIAL_JOB_SITE))
+                n.getPersistentData().putBoolean(RETURN, true);
+            else if (!n.getPersistentData().getBoolean(RETURN)) sieveActive++;
+        }
+        if (needsSieve && sieveActive == 0)
+            for (var n : candidates) {
+                if (employed(n)
+                        || vacancy(n)
+                        || n.getBrain()
+                                .hasMemoryValue(
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType
+                                                .POTENTIAL_JOB_SITE)) continue;
+                n.getPersistentData().putUUID(EMPLOYER, master.getUUID());
+                n.getPersistentData().putLong(DEPOT, stock.getBlockPos().asLong());
+                n.getPersistentData().putLong("WorkerVillage", village);
+                n.getPersistentData().putBoolean("QuarrySieve", true);
+                break;
+            }
     }
 
     private QuarryStaff() {}

@@ -79,6 +79,7 @@ public final class QuarryGoal extends Goal {
                 && !npc.isBaby()
                 && npc.hurtTime == 0
                 && npc.getTarget() == null
+                && npc.getTradingPlayer() == null
                 && !npc.getBrain()
                         .hasMemoryValue(
                                 net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY)
@@ -112,6 +113,12 @@ public final class QuarryGoal extends Goal {
     }
 
     private void paid() {
+        int sifted = npc.getPersistentData().getInt("SieveWork");
+        if (sifted >= 16) {
+            NpcAccounts.contribution(npc, sifted / 16);
+            npc.getPersistentData().putInt("SieveWork", sifted % 16);
+        }
+
         int work = npc.getPersistentData().getInt("MinedDeliveryWork");
         if (work >= 16) {
             NpcAccounts.contribution(npc, work / 16);
@@ -139,6 +146,8 @@ public final class QuarryGoal extends Goal {
             for (int i = 0; i < 9; i++) cargo.setItem(i, ItemStack.EMPTY);
             cargo.setChanged();
             paid();
+            d.remove("QuarrySieve");
+            d.remove("SieveProgress");
             d.remove(QuarryStaff.EMPLOYER);
             d.remove(QuarryStaff.DEPOT);
             d.remove(QuarryStaff.RETURN);
@@ -150,6 +159,10 @@ public final class QuarryGoal extends Goal {
         var b = MasonryGoal.building(master);
         if (b.isEmpty() || !ProductionWorkplaces.intact((ServerLevel) npc.level(), b)) {
             WorkerLogistics.pause(npc, "workplace");
+            return;
+        }
+        if (QuarryStaff.sieving(npc)) {
+            MasonProcessing.tick(npc, master, stock, cargo, b);
             return;
         }
         int load = 0;

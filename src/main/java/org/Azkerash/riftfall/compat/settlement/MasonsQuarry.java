@@ -8,6 +8,7 @@ import java.util.function.BiConsumer;
 
 /** Covered cutting/smelting workshop with a separately contained vanilla-fluid quarry yard. */
 public final class MasonsQuarry {
+    public static final BlockPos SIEVE = new BlockPos(4, 1, 3), CRUSHER = new BlockPos(2, 1, 7);
     public static final BlockPos WATER = new BlockPos(15, 1, 6),
             PIT = new BlockPos(16, 0, 6),
             OUTPUT = new BlockPos(17, 1, 6),
@@ -16,6 +17,9 @@ public final class MasonsQuarry {
 
     public static void plan(BiConsumer<BlockPos, BlockState> sink, BlockPos base) {
         ForestersHut.plan(sink, base);
+        sink.accept(
+                base.offset(-2, 0, -3),
+                org.Azkerash.riftfall.gathering.GatheringContent.SIEVE.get().defaultBlockState());
         sink.accept(base.offset(-3, 0, -3), Blocks.STONECUTTER.defaultBlockState());
         sink.accept(base.offset(-4, 0, 1), Blocks.ANVIL.defaultBlockState());
         sink.accept(

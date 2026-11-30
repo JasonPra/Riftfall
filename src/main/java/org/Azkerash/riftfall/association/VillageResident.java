@@ -59,7 +59,9 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     protected net.minecraft.network.chat.Component getTypeName() {
         if (org.Azkerash.riftfall.gathering.QuarryStaff.employed(this))
             return net.minecraft.network.chat.Component.translatable(
-                    "entity.riftfall.quarry_worker");
+                    org.Azkerash.riftfall.gathering.QuarryStaff.sieving(this)
+                            ? "entity.riftfall.sieve_assistant"
+                            : "entity.riftfall.quarry_worker");
         var job =
                 net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(
                         getVillagerData().getProfession());

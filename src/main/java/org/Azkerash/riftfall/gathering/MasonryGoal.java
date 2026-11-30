@@ -125,6 +125,7 @@ public final class MasonryGoal extends Goal {
         var cargo = new WorkerCargo(npc);
         var data = npc.getPersistentData();
         var b = building(npc);
+        if (MasonCrushing.tick(npc, stock, cargo, b)) return;
         var furnacePos = QuarryGenerator.at(b, MasonsQuarry.FURNACE);
         if (!(level.getBlockEntity(furnacePos) instanceof AbstractFurnaceBlockEntity furnace)) {
             WorkerLogistics.pause(npc, "workplace");
