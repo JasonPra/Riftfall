@@ -113,3 +113,10 @@ type = "optional"
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId="sable"
+type="required"
+versionRange="[2.0.6,2.1)"
+ordering="AFTER"
+side="BOTH"

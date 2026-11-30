@@ -45,11 +45,17 @@ The mason hires unemployed citizens temporarily as **quarry workers**, not addit
 
 A central warehouse and its distribution system are explicitly deferred until the current production batches are complete. Design that system with the user before implementation. Current storage remains physical, workplace-owned stockrooms. Foresters are limited to tree felling and sapling planting; broader forest habitat/undergrowth management is outside their role.
 
-## Shared construction relocation and demolition (requested next batch)
+## Blueprint binding and relocation
 
-Use the same scheduled job and two-architect crew system for moving buildings, including the architects' own workshops and other village-owned structures. Reserve and visibly mark a suitable destination before dismantling. Preserve storage contents, workstation/profession assignments, occupants and project references. Tear down to the foundation, restore the vacated ground, then reconstruct at the destination. Road widening and expansion can request these relocations. Native village piece reservations must stop blocking a plot once its building is relocated.
+The revised relocation design keeps the building intact. Sable is a standalone dependency; Create is not required. A building's blueprint bounds define a single bound sub-level, including disconnected decorations. Its central base block is the stable anchor for movement and rotation.
 
-An optional architect demolition TNT item can accelerate dismantling when supplied in physical stock. NPC manufacture is future work; Creative provisioning is acceptable initially. Consume actual TNT, constrain removal to the assigned demolition footprint and transfer recovered block items into the architect's supply storage atomically. Do not also spawn normal explosion loot. Storage must fit the whole operation's salvage before detonation. Without TNT, erect the normal free scaffolding and dismantle top down: finish the highest remaining layer before working down to the foundation. Keep a usable descent route while removing access equipment, and remove the temporary scaffolding without item drops after the job. Both methods share work/progress accounting and multi-worker assignments.
+Nearby relocation can lift, translate and rotate the bound building. Long-distance relocation can use a ritual that transfers the same sub-level to a destination anchor. Final placement uses Minecraft's quarter-turn grid rotations. Survey the rotated footprint first; the architect must construct any missing foundation using actual supplied materials before assembly/movement. Refuse an obstructed or unsupported landing without changing blocks or consuming inventories.
+
+Containers remain real, accessible block entities while bound. Onboard NPCs remain in the sub-level, with their previous AI state saved and AI paused throughout transport. Reassembly restores their prior AI and transforms their home/workstation positions around the same base anchor. Persist the binding, occupants and anchor across server restarts. Binding-specific physics/splitting rules must leave unrelated Sable structures alone.
+
+Integration into construction keeps the existing scheduled job and two-architect crew system. Reserve the destination, prepare the foundation, bind the existing building, move it, reassemble, restore the vacated ground, update storage/project references and release old native plot reservations. Moving a workshop must not trigger a duplicate workshop or discard outstanding orders. The standalone binding adapter is the first implementation batch; automatic architect planning/foundation jobs are the follow-up.
+
+Separate demolition work can still use supplied architect demolition TNT, constrained to the assigned footprint and with recovered items transferred to physical supply storage only when the complete salvage fits. Without charges, erect the normal free scaffolding and dismantle top down. Preserve the descent route and remove temporary scaffold without drops. This demolition work is separate from intact relocation.
 
 ## Contribution settlement and depot deliveries
 

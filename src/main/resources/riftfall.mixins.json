@@ -4,6 +4,8 @@
   "package": "org.Azkerash.riftfall.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BoundBlueprintHeatMixin",
+    "BoundBlueprintNpcMixin",
     "PriestStateAccess",
     "PlayerSystemAtlasTitlesMixin",
     "AtlasTitleSyncMixin",

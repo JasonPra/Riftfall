@@ -41,6 +41,8 @@ public final class ChurchPriest extends PriestEntity implements ResidentAppearan
     @Override
     public void tick() {
         super.tick();
+        if (getPersistentData()
+                .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY)) return;
         if (!level().isClientSide && !appearanceChosen) {
             entityData.set(
                     APPEARANCE,

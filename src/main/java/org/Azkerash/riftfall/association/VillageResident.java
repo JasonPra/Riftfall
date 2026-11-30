@@ -109,6 +109,8 @@ public final class VillageResident extends Villager implements ResidentAppearanc
     @Override
     public void tick() {
         super.tick();
+        if (getPersistentData()
+                .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY)) return;
         if (!level().isClientSide && !appearanceChosen) {
             entityData.set(
                     APPEARANCE,

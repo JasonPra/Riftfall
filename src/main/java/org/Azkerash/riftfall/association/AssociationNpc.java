@@ -272,6 +272,8 @@ public final class AssociationNpc extends PathfinderMob
     @Override
     public void tick() {
         super.tick();
+        if (getPersistentData()
+                .hasUUID(org.Azkerash.riftfall.construction.binding.BlueprintBinding.KEY)) return;
         if (!level().isClientSide && !appearanceChosen) {
             setAppearance(RegionalAppearance.at(level(), blockPosition(), getUUID().hashCode()));
         }

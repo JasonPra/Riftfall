@@ -105,7 +105,22 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
+// Sable bundles its companion API. Expose the shipped APIs to javac without adding
+// another runtime copy or depending on a second distribution server.
+configurations { sableDistribution { transitive = false } }
+def sableApiDirectory = layout.buildDirectory.dir('sable-api')
+def extractSableApi = tasks.register('extractSableApi', Sync) {
+    from { zipTree(configurations.sableDistribution.singleFile) }
+    include 'META-INF/jarjar/*.jar'
+    eachFile { path = name }
+    includeEmptyDirs = false
+    into sableApiDirectory
+}
+
 dependencies {
+    implementation "maven.modrinth:sable:${sable_version_id}"
+    sableDistribution "maven.modrinth:sable:${sable_version_id}"
+    compileOnly files(fileTree(sableApiDirectory) { include '*.jar' }).builtBy(extractSableApi)
     // Pin the requested NeoForge release; available to code and development runs.
     implementation "curse.maven:epic-fight-mod-405076:${epic_fight_file_id}"
     implementation "curse.maven:irons-spells-n-spellbooks-855414:${irons_spellbooks_file_id}"
