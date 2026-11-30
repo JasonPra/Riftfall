@@ -85,6 +85,20 @@ public final class NpcAccounts {
         return tax;
     }
 
+    public static void contribution(Mob npc, long amount) {
+        worked(npc);
+        long paid = pay(npc, amount);
+        if (paid < amount)
+            npc.getPersistentData()
+                    .putLong(
+                            "AssociationWorkOwed",
+                            Math.min(
+                                            Long.MAX_VALUE - amount,
+                                            npc.getPersistentData().getLong("AssociationWorkOwed"))
+                                    + amount
+                                    - paid);
+    }
+
     public static void worked(Mob npc) {
         npc.getPersistentData().putLong("AssociationWorkDay", npc.level().getGameTime() / 24000);
     }
@@ -104,6 +118,8 @@ public final class NpcAccounts {
             return;
         }
         var tag = npc.getPersistentData();
+        long owed = tag.getLong("AssociationWorkOwed");
+        if (owed > 0) tag.putLong("AssociationWorkOwed", owed - pay(npc, owed));
         long day = npc.level().getGameTime() / 24000;
         if (npc instanceof Villager villager
                 && villager.getBrain()

@@ -70,23 +70,27 @@ public final class Worksites extends SavedData {
                         && new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]).isInside(pos))
                     return true;
             }
-            var p = r.getCompound("Project");
-            if (p.contains("Template")) {
-                var t =
-                        level.getStructureManager()
-                                .get(
-                                        net.minecraft.resources.ResourceLocation.parse(
-                                                p.getString("Template")));
-                if (t.isPresent()
-                        && t.get()
-                                .getBoundingBox(
-                                        new net.minecraft.world.level.levelgen.structure
-                                                        .templatesystem.StructurePlaceSettings()
-                                                .setRotation(
-                                                        net.minecraft.world.level.block.Rotation
-                                                                .valueOf(p.getString("Rotation"))),
-                                        BlockPos.of(p.getLong("Origin")))
-                                .isInside(pos)) return true;
+            for (var site : org.Azkerash.riftfall.construction.ConstructionSites.records(r)) {
+                var p = site.getCompound("Project");
+                if (p.contains("Template")) {
+                    var t =
+                            level.getStructureManager()
+                                    .get(
+                                            net.minecraft.resources.ResourceLocation.parse(
+                                                    p.getString("Template")));
+                    if (t.isPresent()
+                            && t.get()
+                                    .getBoundingBox(
+                                            new net.minecraft.world.level.levelgen.structure
+                                                            .templatesystem.StructurePlaceSettings()
+                                                    .setRotation(
+                                                            net.minecraft.world.level.block.Rotation
+                                                                    .valueOf(
+                                                                            p.getString(
+                                                                                    "Rotation"))),
+                                            BlockPos.of(p.getLong("Origin")))
+                                    .isInside(pos)) return true;
+                }
             }
         }
         return false;

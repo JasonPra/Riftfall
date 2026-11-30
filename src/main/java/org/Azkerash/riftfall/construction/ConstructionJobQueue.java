@@ -43,6 +43,23 @@ public final class ConstructionJobQueue {
         jobs.put(key, job);
     }
 
+    public static Set<String> keys(CompoundTag board) {
+        return Set.copyOf(jobs(board).getAllKeys());
+    }
+
+    public static void blocked(CompoundTag board, String key, boolean blocked) {
+        jobs(board).getCompound(key).putBoolean("Blocked", blocked);
+    }
+
+    public static void configure(
+            CompoundTag board, String key, int priority, UUID owner, boolean workshop) {
+        var job = jobs(board).getCompound(key);
+        job.putInt("Priority", priority);
+        job.putBoolean("Workshop", workshop);
+        if (owner == null) job.remove("Owner");
+        else job.putUUID("Owner", owner);
+    }
+
     public static CompoundTag state(CompoundTag board, String key) {
         return jobs(board).getCompound(key).getCompound("State");
     }

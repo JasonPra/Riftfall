@@ -103,4 +103,86 @@ class ConstructionJobQueueTest {
         for (int i = 0; i < 10; i++)
             assertEquals("first", ConstructionJobQueue.assign(b, worker, true));
     }
+
+    @Test
+    void aFinishedWorkshopChainCanBecomeAnOrdinaryJobWithoutKeepingBootstrapPriority() {
+        var board = new CompoundTag();
+        var owner = UUID.randomUUID();
+        var state = new CompoundTag();
+        state.putInt("Progress", 17);
+        ConstructionJobQueue.enqueue(board, "chain", state, 10000, owner, true);
+        assertEquals("chain", ConstructionJobQueue.assign(board, owner, false));
+        ConstructionJobQueue.configure(board, "chain", ConstructionJobQueue.CIVIC, null, false);
+        ConstructionJobQueue.enqueue(
+                board,
+                "materials",
+                new CompoundTag(),
+                ConstructionJobQueue.PRODUCTION,
+                null,
+                false);
+        assertEquals("materials", ConstructionJobQueue.assign(board, owner, true));
+        assertEquals(17, ConstructionJobQueue.state(board, "chain").getInt("Progress"));
+    }
+
+    @Test
+    void villageSharedDataIsStoredOnceWhileEverySiteRetainsItsOwnDomainState() {
+        var data = new VillageConstructionData();
+        var root = data.village(42);
+        var buildings = new CompoundTag();
+        buildings.putString("hall", "built");
+        root.put("Buildings", buildings);
+        var state = new CompoundTag();
+        state.put("Buildings", buildings);
+        state.putInt("Progress", 23);
+        state.putString("Receipt", "claimed");
+        ConstructionJobQueue.enqueue(data.jobBoard(42), "site", state, 300, null, false);
+        var saved = data.save(new CompoundTag(), null).getCompound("Villages").getCompound("42");
+        assertEquals("built", saved.getCompound("Buildings").getString("hall"));
+        var site = ConstructionJobQueue.state(saved.getCompound("ConstructionJobs"), "site");
+        assertFalse(site.contains("Buildings"));
+        assertEquals(23, site.getInt("Progress"));
+        assertEquals("claimed", site.getString("Receipt"));
+    }
+
+    @Test
+    void archivedOrdersShareCanonicalContributionsAfterSaveAndReload() {
+        var data = new VillageConstructionData();
+        var root = data.village(42);
+        var quest = new CompoundTag();
+        quest.putString("Id", "original-contract");
+        quest.putInt("Delivered", 12);
+        var active = new CompoundTag();
+        active.put("Quest", quest);
+        ConstructionSites.bindQuest(root, active);
+        var archive = new CompoundTag();
+        archive.putString("QuestId", "original-contract");
+        archive.put("Project", new CompoundTag());
+        ConstructionSites.shared(root, "ContractArchives").put("original-site", archive);
+        ConstructionSites.bindQuest(root, archive);
+        archive.getCompound("Quest").putInt("Delivered", 23);
+        assertEquals(23, active.getCompound("Quest").getInt("Delivered"));
+        var saved =
+                data.save(new CompoundTag(), null).getCompound("Villages").getCompound("42").copy();
+        var restored = saved.getCompound("ContractArchives").getCompound("original-site");
+        assertFalse(restored.contains("Quest"));
+        ConstructionSites.bindQuest(saved, restored);
+        assertEquals(23, restored.getCompound("Quest").getInt("Delivered"));
+    }
+
+    @Test
+    void aNewQuestInAnExistingSiteReplacesThePreviousQuestReference() {
+        var root = new CompoundTag();
+        var state = new CompoundTag();
+        var first = new CompoundTag();
+        first.putString("Id", "first");
+        state.put("Quest", first);
+        ConstructionSites.bindQuest(root, state);
+        var next = new CompoundTag();
+        next.putString("Id", "next");
+        state.put("Quest", next);
+        ConstructionSites.bindQuest(root, state);
+        assertEquals("next", state.getString("QuestId"));
+        assertEquals("next", state.getCompound("Quest").getString("Id"));
+        assertTrue(root.getCompound("QuestLedgers").contains("first"));
+    }
 }

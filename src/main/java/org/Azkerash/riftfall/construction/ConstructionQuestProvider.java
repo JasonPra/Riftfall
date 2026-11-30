@@ -104,11 +104,10 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
         if (level == null) {
             return null;
         }
-        var r = VillageConstructionData.get(level).village(locator.getLong("Village"));
+        var root = VillageConstructionData.get(level).village(locator.getLong("Village"));
+        var r = ConstructionSites.project(root, locator.getString("Project"));
+        if (r == null) return null;
         var p = r.getCompound("Project");
-        if (!locator.getString("Project").equals(p.getString("Id"))) {
-            return null;
-        }
         for (var tag : p.getList("Orders", Tag.TAG_COMPOUND)) {
             var order = (CompoundTag) tag;
             if (order.getString("Id").equals(locator.getString("Order"))
@@ -116,13 +115,18 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                     && QuestClaims.owns(order, actor.id(), actor.kind())) {
                 return new QuestProviders.Task() {
                     private Mob issuer() {
-                        return r.hasUUID("Architect")
-                                        && level.getEntity(r.getUUID("Architect"))
-                                                instanceof Mob npc
-                                        && ArchitectConstruction.isArchitect(npc)
-                                        && npc.isAlive()
-                                ? npc
-                                : null;
+                        if (r.hasUUID("Architect")
+                                && level.getEntity(r.getUUID("Architect")) instanceof Mob npc
+                                && npc.isAlive()
+                                && ArchitectConstruction.isArchitect(npc)) return npc;
+                        for (String id : root.getCompound("ArchitectRoster").getAllKeys()) {
+                            var entity = level.getEntity(java.util.UUID.fromString(id));
+                            if (entity instanceof Mob npc
+                                    && npc.isAlive()
+                                    && ArchitectConstruction.isArchitect(npc)
+                                    && npc.distanceToSqr(actor.entity()) < 64) return npc;
+                        }
+                        return null;
                     }
 
                     public List<QuestRequirement> requirements() {
@@ -130,21 +134,82 @@ public final class ConstructionQuestProvider implements QuestProviders.Provider 
                     }
 
                     public CompoundTag progress() {
+                        ConstructionSites.bindQuest(root, r);
                         return r.getCompound("Quest").getCompound("Progress");
+                    }
+
+                    private org.Azkerash.riftfall.economy.StockChest stock() {
+                        var project = r.getCompound("Project");
+                        if (!project.contains("MaterialStore")) return null;
+                        var pos = net.minecraft.core.BlockPos.of(project.getLong("MaterialStore"));
+                        return level.hasChunkAt(pos)
+                                        && level.getBlockEntity(pos)
+                                                instanceof
+                                                org.Azkerash.riftfall.economy.StockChest chest
+                                ? chest
+                                : null;
+                    }
+
+                    private boolean nearStock(QuestActor subject) {
+                        var chest = stock();
+                        if (chest == null
+                                || subject.entity().level() != level
+                                || subject.entity()
+                                                .distanceToSqr(
+                                                        net.minecraft.world.phys.Vec3.atCenterOf(
+                                                                chest.getBlockPos()))
+                                        > 12.25) return false;
+                        var hit =
+                                level.clip(
+                                        new net.minecraft.world.level.ClipContext(
+                                                subject.entity().getEyePosition(),
+                                                net.minecraft.world.phys.Vec3.atCenterOf(
+                                                        chest.getBlockPos()),
+                                                net.minecraft.world.level.ClipContext.Block
+                                                        .COLLIDER,
+                                                net.minecraft.world.level.ClipContext.Fluid.NONE,
+                                                subject.entity()));
+                        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
+                                || hit.getBlockPos().equals(chest.getBlockPos());
                     }
 
                     public boolean canSubmit(QuestActor subject) {
                         var npc = issuer();
-                        return npc != null
-                                && subject.entity().level() == level
-                                && npc.distanceToSqr(subject.entity()) < 64;
+                        boolean nearby =
+                                !order.getBoolean("Done")
+                                        && QuestClaims.owns(order, subject.id(), subject.kind())
+                                        && subject.entity().level() == level
+                                        && (nearStock(subject)
+                                                || npc != null
+                                                        && npc.distanceToSqr(subject.entity()) < 64
+                                                        && npc.hasLineOfSight(subject.entity()));
+                        if (!nearby) return false;
+                        var chest = stock();
+                        return chest == null
+                                || org.Azkerash.riftfall
+                                        .quest
+                                        .QuestHandIns
+                                        .plan(
+                                                requirements(),
+                                                subject.inventory(),
+                                                chest,
+                                                progress(),
+                                                s -> 0)
+                                        .isPresent();
                     }
 
                     public boolean submit(QuestActor subject) {
+                        if (!canSubmit(subject)) return false;
                         var npc = issuer();
-                        return canSubmit(subject)
-                                && npc != null
-                                && MaterialOrders.fulfillActor(npc, subject, order);
+                        var chest = stock();
+                        if (nearStock(subject) && chest != null)
+                            return MaterialOrders.fulfillAtStock(
+                                    level, root, r, subject, order, chest, npc);
+                        return npc != null
+                                && ConstructionSites.withRecord(
+                                        npc,
+                                        r,
+                                        () -> MaterialOrders.fulfillActor(npc, subject, order));
                     }
 
                     public boolean release(QuestActor subject) {

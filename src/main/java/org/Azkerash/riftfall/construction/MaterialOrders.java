@@ -372,9 +372,13 @@ public final class MaterialOrders {
         QuestChains.contribute(
                 r.getCompound("Quest"), actor.id(), actor.kind(), transfer.get().effort());
         if (actor.kind() == QuestClaims.Kind.NPC && actor.entity() instanceof Mob supplier) {
-            NpcAccounts.completed(supplier, (int) Math.min(1500, transfer.get().effort()));
+            ContributionPayments.employee(supplier, r);
         }
-        r.getCompound("Project").putBoolean("Approved", ArchitectProjects.canBegin(npc));
+        if (actor.kind() == QuestClaims.Kind.PLAYER
+                && ConstructionSites.paused(ConstructionSites.root(npc), r))
+            ContributionPayments.pause(npc, r);
+        if (!r.getBoolean("CompletedContract"))
+            r.getCompound("Project").putBoolean("Approved", ArchitectProjects.canBegin(npc));
         ArchitectProjects.dirty(npc);
         return true;
     }
@@ -395,6 +399,72 @@ public final class MaterialOrders {
         token.putString("Order", order.getString("Id"));
         ArchitectProjects.dirty(issuer);
         return Optional.of(token);
+    }
+
+    /** A receipt can be delivered directly to its physical stockroom while its issuer is away. */
+    public static boolean fulfillAtStock(
+            net.minecraft.server.level.ServerLevel level,
+            CompoundTag root,
+            CompoundTag record,
+            QuestActor actor,
+            CompoundTag order,
+            org.Azkerash.riftfall.economy.StockChest chest,
+            Mob issuer) {
+        if (order.getBoolean("Done") || !QuestClaims.owns(order, actor.id(), actor.kind()))
+            return false;
+        ConstructionSites.bindQuest(root, record);
+        if (!record.contains("Quest")) {
+            var q =
+                    QuestChains.create(
+                            net.minecraft.resources.ResourceLocation.parse(
+                                    "riftfall:architect_project"),
+                            java.util.List.of(
+                                    record.getCompound("Project").getString("Kind"), "return"),
+                            actor.id());
+            if (issuer != null) {
+                q.putUUID("Issuer", issuer.getUUID());
+                q.putString("IssuerName", issuer.getName().getString());
+            }
+            record.put("Quest", q);
+        }
+        var transfer =
+                QuestHandIns.plan(
+                        requirements(order),
+                        actor.inventory(),
+                        chest,
+                        record.getCompound("Quest").getCompound("Progress"),
+                        stack ->
+                                (long) ConstructionMaterials.value(stack) * stack.getCount()
+                                        + (stack.getItem() instanceof DiggerItem
+                                                ? Math.min(50, QuestRequirement.usable(stack) / 50)
+                                                : 0));
+        if (transfer.isEmpty() || !transfer.get().commit()) return false;
+        order.putBoolean("Done", true);
+        QuestChains.contribute(
+                record.getCompound("Quest"), actor.id(), actor.kind(), transfer.get().effort());
+        if (actor.kind() == QuestClaims.Kind.NPC && actor.entity() instanceof Mob supplier)
+            ContributionPayments.employee(supplier, record);
+        if (actor.kind() == QuestClaims.Kind.PLAYER && ConstructionSites.paused(root, record))
+            ContributionPayments.book(level, root, record, issuer, true);
+        if (actor.entity() instanceof ServerPlayer player) {
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                var receipt = player.getInventory().getItem(i);
+                var token =
+                        receipt.getOrDefault(
+                                        net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                        net.minecraft.world.item.component.CustomData.EMPTY)
+                                .copyTag();
+                if (receipt.is(QuestContent.LEDGER.get())
+                        && token.getString("Project")
+                                .equals(record.getCompound("Project").getString("Id"))
+                        && token.getString("Order").equals(order.getString("Id"))) {
+                    receipt.shrink(1);
+                    break;
+                }
+            }
+        }
+        VillageConstructionData.get(level).setDirty();
+        return true;
     }
 
     public static boolean fulfillAll(Mob npc, ServerPlayer player) {

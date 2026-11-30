@@ -327,7 +327,7 @@
   "gui.riftfall.ledger.hand_in": "Hand in complete order",
   "gui.riftfall.ledger.abandon": "Release this order",
   "gui.riftfall.ledger.closed": "This order is complete, released or no longer assigned to you. The ledger cannot be handed in again.",
-  "gui.riftfall.ledger.return": "The checklist follows your inventory. Return to the quest issuer to hand in the complete order.",
+  "gui.riftfall.ledger.return": "Stand beside the issuer or designated stockroom. Storage must have room for the complete order.",
   "gui.riftfall.ledger.exact": "Hand-in consumes only the supplies listed here. Replacement orders take one usable mining or digging tool.",
   "entity.riftfall.association_npc.ranger": "Crossbow Guard",
   "message.riftfall.village_damage": "You are responsible for damage to %s blocks of village property. The town watch has been alerted.",
@@ -365,5 +365,7 @@
   "worker.riftfall.status.": "I am settling into my new workplace.",
   "gui.riftfall.ledger.equipment_help": "Supply the listed tool with at least %s durability remaining.",
   "gui.riftfall.architect.kind.forester": "Forester’s Hut",
-  "faction.riftfall.forestry": "Foresters Guild"
+  "faction.riftfall.forestry": "Foresters Guild",
+  "message.riftfall.architect_reassigned": "Quest update: %s appreciates your contribution and has moved to a more urgent project. Return to collect payment for your deliveries. Your outstanding orders remain valid.",
+  "gui.riftfall.architect.partial_reward": "Your contribution payment is ready: %s coins, %s Association reputation, %s Architects Guild reputation."
 }

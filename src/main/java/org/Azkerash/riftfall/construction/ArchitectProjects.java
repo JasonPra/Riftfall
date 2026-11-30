@@ -39,8 +39,7 @@ public final class ArchitectProjects {
     public record Bill(List<Need> items, int tools, boolean ready) {}
 
     static CompoundTag record(Mob npc) {
-        return VillageConstructionData.get((ServerLevel) npc.level())
-                .village(npc.getPersistentData().getLong("BuilderVillage"));
+        return ConstructionSites.record(npc);
     }
 
     static void dirty(Mob npc) {
@@ -217,7 +216,10 @@ public final class ArchitectProjects {
     }
 
     static CompoundTag building(Mob npc, String kind) {
-        return record(npc).getCompound("Buildings").getCompound(kind);
+        return record(npc)
+                .getCompound("Buildings")
+                .getCompound(
+                        kind.equals("builders_hut") ? ConstructionSites.workshopKey(npc) : kind);
     }
 
     public static boolean busy(Mob npc) {
@@ -228,21 +230,22 @@ public final class ArchitectProjects {
     }
 
     public static void tick(Mob npc) {
-        if (!link(npc) || !ArchitectTeam.leader(npc)) {
-            return;
-        }
+        if (!link(npc)) return;
+        ConstructionSites.schedule(npc);
+        ConstructionSites.plan(npc);
+        ConstructionSites.schedule(npc);
+    }
+
+    static void planWaiting(Mob npc) {
         var r = record(npc);
         if (r.contains("Project")) {
             MaterialOrders.ensure(npc);
             return;
         }
-        if (!r.getCompound("Buildings").contains("builders_hut")
-                && !r.getBoolean("Completed_builders_hut")) {
-            planNew(npc, CivicPlots.Kind.BUILDER);
-            return;
-        }
+
         if (r.getCompound("WorkplaceRequests").getBoolean("foresters_hut")
-                && !r.getCompound("Buildings").contains("foresters_hut")) {
+                && !r.getCompound("Buildings").contains("foresters_hut")
+                && !ConstructionSites.pending(npc, "foresters_hut")) {
             planNew(npc, CivicPlots.Kind.FORESTER);
             return;
         }
@@ -257,21 +260,34 @@ public final class ArchitectProjects {
             return;
         }
         var buildings = r.getCompound("Buildings");
-        for (var kind :
-                new CivicPlots.Kind[] {
-                    CivicPlots.Kind.BUILDER, CivicPlots.Kind.ASSOCIATION, CivicPlots.Kind.JAIL
-                }) {
-            if (!buildings.contains(kind.path) && !r.getBoolean("Completed_" + kind.path)) {
+        for (var kind : new CivicPlots.Kind[] {CivicPlots.Kind.ASSOCIATION, CivicPlots.Kind.JAIL}) {
+            if (!buildings.contains(kind.path)
+                    && !r.getBoolean("Completed_" + kind.path)
+                    && !ConstructionSites.records(ConstructionSites.root(npc)).stream()
+                            .anyMatch(
+                                    site ->
+                                            site.getCompound("Project")
+                                                    .getString("Kind")
+                                                    .equals(kind.path))) {
                 planNew(npc, kind);
                 return;
             }
         }
-        for (String kind :
-                new String[] {"association", "builders_hut", "jailhouse", "foresters_hut"}) {
+        for (String kind : buildings.getAllKeys()) {
             if (!buildings.contains(kind)) {
                 continue;
             }
             var b = buildings.getCompound(kind);
+            if (!b.contains("Template")
+                    || ConstructionSites.records(ConstructionSites.root(npc)).stream()
+                            .anyMatch(
+                                    site ->
+                                            site.getCompound("Project")
+                                                            .getString("BuildingKey")
+                                                            .equals(kind)
+                                                    || site.getCompound("Project")
+                                                            .getString("Kind")
+                                                            .equals(kind))) continue;
             var t = template(npc, b);
             boolean mismatch = false, loaded = true;
             for (var entry : ArchitectConstruction.blocks(t)) {
@@ -290,6 +306,7 @@ public final class ArchitectProjects {
             }
             if (mismatch) {
                 var project = b.copy();
+                project.putString("BuildingKey", kind);
                 project.putBoolean("Renovation", true);
                 project.putInt("Cursor", 0);
                 project.putString("Revision", revision(t));
@@ -324,6 +341,8 @@ public final class ArchitectProjects {
                         village,
                         t,
                         box -> {
+                            if (ConstructionSites.reserved(level, ConstructionSites.root(npc), box))
+                                return false;
                             for (String key : record(npc).getCompound("Buildings").getAllKeys()) {
                                 var b = building(npc, key);
                                 var other =
@@ -372,17 +391,23 @@ public final class ArchitectProjects {
     public static Container supplies(Mob npc) {
         var level = (ServerLevel) npc.level();
         var r = record(npc);
-        var hut = building(npc, "builders_hut");
+        var hut = ConstructionSites.storeHut(npc, r);
+        var project = r.getCompound("Project");
         BlockPos pos = null;
-        if (!hut.isEmpty()) {
+        if (project.contains("MaterialStore")) {
+            pos = BlockPos.of(project.getLong("MaterialStore"));
+        } else if (!hut.isEmpty()) {
             pos = position(hut, new BlockPos(9, 1, 4));
-        } else if (npc.getPersistentData().contains("BuilderChest")) {
+            if (r.getBoolean("SiteRecord")) project.putLong("MaterialStore", pos.asLong());
+        } else if (!r.getBoolean("SiteRecord")
+                && npc.getPersistentData().contains("BuilderChest")) {
             pos = BlockPos.of(npc.getPersistentData().getLong("BuilderChest"));
         }
         if (pos != null
                 && level.hasChunkAt(pos)
                 && level.getBlockEntity(pos) instanceof StockChest chest
                 && (!hut.isEmpty()
+                        || project.contains("MaterialStore")
                         || chest.owner() == null
                         || chest.owner().equals(npc.getUUID()))) {
             chest.claim(npc.getUUID());
@@ -550,7 +575,7 @@ public final class ArchitectProjects {
         if (!r.contains("Project")) {
             return false;
         }
-        MaterialOrders.ensure(npc);
+        if (!r.getBoolean("CompletedContract")) MaterialOrders.ensure(npc);
         if (!r.contains("Quest")) {
             String kind = r.getCompound("Project").getString("Kind");
             var stages = new ArrayList<String>();
@@ -566,8 +591,15 @@ public final class ArchitectProjects {
                             ResourceLocation.parse("riftfall:architect_project"),
                             stages,
                             actor.id());
+            q.putUUID("Issuer", npc.getUUID());
+            q.putString("IssuerName", npc.getName().getString());
             q.put("Revisions", new CompoundTag());
             r.put("Quest", q);
+            ConstructionSites.bindQuest(ConstructionSites.root(npc), r);
+        }
+        if (!r.getCompound("Quest").hasUUID("Issuer")) {
+            r.getCompound("Quest").putUUID("Issuer", npc.getUUID());
+            r.getCompound("Quest").putString("IssuerName", npc.getName().getString());
         }
         QuestChains.join(r.getCompound("Quest"), actor.id(), actor.kind());
         if (npc instanceof VillageResident resident) {
@@ -631,14 +663,25 @@ public final class ArchitectProjects {
                     bounds.maxZ()
                 });
         if (!kind.equals("village_repairs")) {
-            buildings.put(kind, saved);
+            buildings.put(p.contains("BuildingKey") ? p.getString("BuildingKey") : kind, saved);
         } else {
             VillageDamage.finished(npc, p);
         }
         r.put("Buildings", buildings);
         r.putBoolean("Completed_" + kind, true);
+        ConstructionSites.remember(npc, r, p);
         r.remove("Project");
-        if (kind.equals("builders_hut")) {
+        if (kind.equals("builders_hut")
+                && (!p.getBoolean("OwnWorkshop")
+                        || p.getUUID("WorkshopOwner").equals(npc.getUUID()))) {
+            if (p.getBoolean("OwnWorkshop"))
+                ConstructionSites.root(npc)
+                        .getCompound("WorkshopOwners")
+                        .putString(
+                                p.getUUID("WorkshopOwner").toString(),
+                                p.contains("BuildingKey")
+                                        ? p.getString("BuildingKey")
+                                        : "builders_hut");
             r.putLong("Hut", position(p, new BlockPos(6, 1, 6)).asLong());
             supplies(npc);
             var workstation = position(p, new BlockPos(3, 1, 3));
@@ -683,29 +726,15 @@ public final class ArchitectProjects {
                 if (!planNew(npc, CivicPlots.Kind.ASSOCIATION)) {
                     r.putString("NextKind", "association");
                 }
+                ConstructionSites.finished(npc, p);
                 dirty(npc);
                 return;
             }
-            var pending = r.getCompound("PendingRewards");
-            var members = q.getCompound("Members");
-            for (String member : members.getAllKeys()) {
-                if (members.getLong(member) <= 0
-                        || q.getCompound("ActorKinds").getString(member).equals("NPC")) {
-                    continue;
-                }
-                var list = pending.getList(member, Tag.TAG_COMPOUND);
-                var reward = new CompoundTag();
-                reward.putString("Id", q.getString("Id"));
-                reward.putString("Definition", q.getString("Definition"));
-                reward.put("Chain", q.copy());
-                reward.putLong("Effort", Math.max(1, members.getLong(member)));
-                reward.putBoolean("HallBenefit", q.getBoolean("HallBenefit"));
-                list.add(reward);
-                pending.put(member, list);
-            }
-            r.put("PendingRewards", pending);
+            ContributionPayments.finish(npc, r);
             r.remove("Quest");
+            r.remove("QuestId");
         }
+        ConstructionSites.finished(npc, p);
         dirty(npc);
     }
 
@@ -749,11 +778,21 @@ public final class ArchitectProjects {
                 record(npc)
                         .getCompound("PendingRewards")
                         .getList(player.getStringUUID(), Tag.TAG_COMPOUND);
-        return list.isEmpty() ? new CompoundTag() : list.getCompound(0);
+        for (var tag : list) {
+            var receipt = (CompoundTag) tag;
+            if (!receipt.hasUUID("Issuer") || receipt.getUUID("Issuer").equals(npc.getUUID()))
+                return receipt;
+        }
+        return new CompoundTag();
     }
 
     public static AssociationReputation.Reward reward(Mob npc, Player player) {
         var p = pending(npc, player);
+        if (p.contains("ToEffort"))
+            return ContributionPayments.reward(
+                    p,
+                    AssociationReputation.main(player),
+                    AssociationReputation.points(player, AssociationReputation.Branch.ARCHITECTS));
         return AssociationReputation.reward(
                 p.getLong("Effort"),
                 p.getBoolean("HallBenefit"),
@@ -787,7 +826,7 @@ public final class ArchitectProjects {
                         > oldGuildReputation) {
             org.Azkerash.riftfall.association.CivicParticles.reputation(npc);
         }
-        if (pending.contains("Chain")) {
+        if (pending.contains("Chain") && !pending.getBoolean("Partial")) {
             QuestChains.advance(pending.getCompound("Chain"), "return");
         }
         NpcAccounts.balance(npc, NpcAccounts.balance(npc) - cash);
@@ -800,7 +839,11 @@ public final class ArchitectProjects {
         }
         var records = record(npc).getCompound("PendingRewards");
         var list = records.getList(player.getStringUUID(), Tag.TAG_COMPOUND);
-        list.remove(0);
+        for (int i = 0; i < list.size(); i++)
+            if (list.getCompound(i).getString("Id").equals(pending.getString("Id"))) {
+                list.remove(i);
+                break;
+            }
         records.put(player.getStringUUID(), list);
         dirty(npc);
         return true;

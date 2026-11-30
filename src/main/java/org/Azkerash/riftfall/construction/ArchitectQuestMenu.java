@@ -14,6 +14,7 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
     private final ContainerData values = new SimpleContainerData(HEADER + MAX_ITEMS * 6);
     private boolean viewRewards = true;
     private final Mob actor;
+    private final net.minecraft.nbt.CompoundTag contract;
     private final Player customer;
 
     public ArchitectQuestMenu(int id, Inventory inventory) {
@@ -23,6 +24,10 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
     public ArchitectQuestMenu(int id, Inventory inventory, Mob actor) {
         super(ConstructionContent.QUEST.get(), id);
         this.actor = actor;
+        contract =
+                actor == null
+                        ? new net.minecraft.nbt.CompoundTag()
+                        : ArchitectProjects.record(actor);
         customer = inventory.player;
         addDataSlots(values);
     }
@@ -78,6 +83,7 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                 || actor.isAlive()
                         && actor.level() == player.level()
                         && actor.distanceToSqr(player) < 64
+                        && actor.hasLineOfSight(player)
                         && ArchitectConstruction.isArchitect(actor);
     }
 
@@ -86,8 +92,7 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public void broadcastChanges() {
+    private void broadcastContract() {
         if (actor != null && customer instanceof ServerPlayer player) {
             var r = ArchitectProjects.record(actor);
             var p = r.getCompound("Project");
@@ -170,12 +175,31 @@ public final class ArchitectQuestMenu extends AbstractContainerMenu {
                                     player, AssociationReputation.Branch.APPRAISAL)));
             values.set(17, (int) Math.min(32767, NpcAccounts.reserve(actor)));
             values.set(18, p.getString("Missing").startsWith("empty") ? 1 : 0);
+            values.set(19, ArchitectProjects.pending(actor, player).getBoolean("Partial") ? 1 : 0);
         }
+    }
+
+    @Override
+    public void broadcastChanges() {
+        if (actor != null)
+            ConstructionSites.withRecord(
+                    actor,
+                    contract,
+                    () -> {
+                        broadcastContract();
+                        return null;
+                    });
         super.broadcastChanges();
     }
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
+        return actor != null
+                && ConstructionSites.withRecord(
+                        actor, contract, () -> clickContract(player, button));
+    }
+
+    private boolean clickContract(Player player, int button) {
         if (actor == null
                 || !(player instanceof ServerPlayer server)
                 || !stillValid(player)

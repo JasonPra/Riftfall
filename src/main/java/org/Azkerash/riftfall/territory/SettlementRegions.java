@@ -113,31 +113,33 @@ public final class SettlementRegions extends SavedData {
                                 new BoundingBox(
                                         b[0] - 3, b[1], b[2] - 3, b[3] + 3, b[4], b[5] + 3));
                 }
-                var project = record.getCompound("Project");
-                if (project.contains("Template") && !project.contains("Inline")) {
-                    var idTemplate =
-                            net.minecraft.resources.ResourceLocation.tryParse(
-                                    project.getString("Template"));
-                    if (idTemplate != null) {
-                        var template = level.getStructureManager().get(idTemplate);
-                        if (template.isPresent()) {
-                            var bounds =
-                                    template.get()
-                                            .getBoundingBox(
-                                                    new StructurePlaceSettings()
-                                                            .setRotation(
-                                                                    Rotation.valueOf(
-                                                                            project.getString(
-                                                                                    "Rotation"))),
-                                                    BlockPos.of(project.getLong("Origin")));
-                            box.encapsulate(
-                                    new BoundingBox(
-                                            bounds.minX() - 3,
-                                            bounds.minY(),
-                                            bounds.minZ() - 3,
-                                            bounds.maxX() + 3,
-                                            bounds.maxY(),
-                                            bounds.maxZ() + 3));
+                for (var site : ConstructionSites.records(record)) {
+                    var project = site.getCompound("Project");
+                    if (project.contains("Template") && !project.contains("Inline")) {
+                        var idTemplate =
+                                net.minecraft.resources.ResourceLocation.tryParse(
+                                        project.getString("Template"));
+                        if (idTemplate != null) {
+                            var template = level.getStructureManager().get(idTemplate);
+                            if (template.isPresent()) {
+                                var bounds =
+                                        template.get()
+                                                .getBoundingBox(
+                                                        new StructurePlaceSettings()
+                                                                .setRotation(
+                                                                        Rotation.valueOf(
+                                                                                project.getString(
+                                                                                        "Rotation"))),
+                                                        BlockPos.of(project.getLong("Origin")));
+                                box.encapsulate(
+                                        new BoundingBox(
+                                                bounds.minX() - 3,
+                                                bounds.minY(),
+                                                bounds.minZ() - 3,
+                                                bounds.maxX() + 3,
+                                                bounds.maxY(),
+                                                bounds.maxZ() + 3));
+                            }
                         }
                     }
                 }

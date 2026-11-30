@@ -7,30 +7,8 @@ import net.minecraft.world.entity.Mob;
 /** Two persistent seats per village project; an unloaded worker keeps their seat. */
 final class ArchitectTeam {
     static boolean join(ServerLevel level, CompoundTag record, Mob npc) {
-        if (!record.hasUUID("Architect") || record.getUUID("Architect").equals(npc.getUUID())) {
-            record.putUUID("Architect", npc.getUUID());
-            return true;
-        }
-        var leader = level.getEntity(record.getUUID("Architect"));
-        if (leader != null
-                && (!leader.isAlive()
-                        || !(leader instanceof Mob m)
-                        || !ArchitectConstruction.isArchitect(m))) {
-            record.putUUID("Architect", npc.getUUID());
-            if (record.hasUUID("AssistantArchitect")
-                    && record.getUUID("AssistantArchitect").equals(npc.getUUID()))
-                record.remove("AssistantArchitect");
-            return true;
-        }
-        if (record.hasUUID("AssistantArchitect")) {
-            if (record.getUUID("AssistantArchitect").equals(npc.getUUID())) return true;
-            var assistant = level.getEntity(record.getUUID("AssistantArchitect"));
-            if (assistant == null
-                    || assistant.isAlive()
-                            && assistant instanceof Mob m
-                            && ArchitectConstruction.isArchitect(m)) return false;
-        }
-        record.putUUID("AssistantArchitect", npc.getUUID());
+        ConstructionSites.shared(record, "ArchitectRoster").putBoolean(npc.getStringUUID(), true);
+        if (!record.hasUUID("Architect")) record.putUUID("Architect", npc.getUUID());
         return true;
     }
 
@@ -66,6 +44,7 @@ final class ArchitectTeam {
         } else if (r.hasUUID("AssistantArchitect")
                 && r.getUUID("AssistantArchitect").equals(npc.getUUID()))
             r.remove("AssistantArchitect");
+        ConstructionSites.died(npc);
         ArchitectProjects.dirty(npc);
     }
 

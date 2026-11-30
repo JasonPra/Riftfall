@@ -52,6 +52,7 @@ public final class VillageConstructionData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider access) {
+        for (var root : records().values()) ConstructionSites.detachShared(root);
         tag.put("Villages", villages.copy());
         return tag;
     }

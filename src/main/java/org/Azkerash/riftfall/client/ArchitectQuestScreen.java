@@ -236,7 +236,11 @@ public final class ArchitectQuestScreen extends AbstractContainerScreen<Architec
         } else if (s == 3) {
             g.drawWordWrap(
                     font,
-                    text("return_reward", menu.value(9), menu.value(10), menu.value(11)),
+                    text(
+                            menu.value(19) == 1 ? "partial_reward" : "return_reward",
+                            menu.value(9),
+                            menu.value(10),
+                            menu.value(11)),
                     leftPos + 12,
                     topPos + 65,
                     imageWidth - 24,
