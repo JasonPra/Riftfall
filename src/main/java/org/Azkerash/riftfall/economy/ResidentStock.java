@@ -9,6 +9,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 
 import org.Azkerash.riftfall.association.VillageResident;
+import org.Azkerash.riftfall.inventory.InventoryTransactions;
 
 import java.util.*;
 
@@ -43,14 +44,14 @@ public final class ResidentStock {
         resident.getPersistentData().putLong("MerchantStockPos", chest.getBlockPos().asLong());
         if (!resident.getPersistentData().getBoolean("MerchantStockSeeded")) {
             // A finite opening inventory, granted once in this resident's lifetime.
-            var stacks = TradeInventory.copy(chest, chest.getContainerSize());
+            var stacks = InventoryTransactions.copy(chest, chest.getContainerSize());
             for (var offer : resident.getOffers()) {
                 if (!offer.getResult().is(Items.EMERALD)) {
                     var candidate = new ArrayList<ItemStack>();
                     for (var s : stacks) {
                         candidate.add(s.copy());
                     }
-                    if (TradeInventory.add(
+                    if (InventoryTransactions.add(
                             candidate,
                             offer.getResult()
                                     .copyWithCount(
@@ -61,7 +62,7 @@ public final class ResidentStock {
                     }
                 }
             }
-            TradeInventory.commit(chest, stacks);
+            InventoryTransactions.commit(chest, stacks);
             resident.getPersistentData().putBoolean("MerchantStockSeeded", true);
         }
     }
@@ -131,7 +132,7 @@ public final class ResidentStock {
             return;
         }
         resident.getPersistentData().putLong("MerchantStockWorked", work.get());
-        var stock = TradeInventory.copy(chest, chest.getContainerSize());
+        var stock = InventoryTransactions.copy(chest, chest.getContainerSize());
         // Actual harvested/picked-up material enters the same stockroom used for trading.
         for (int i = 0; i < resident.getInventory().getContainerSize(); i++) {
             var item = resident.getInventory().getItem(i);
@@ -140,7 +141,7 @@ public final class ResidentStock {
             }
             var trial = copy(stock);
             int amount = item.getCount() - 8;
-            if (TradeInventory.add(trial, item.copyWithCount(amount))) {
+            if (InventoryTransactions.add(trial, item.copyWithCount(amount))) {
                 stock = trial;
                 item.shrink(amount);
                 resident.getInventory().setChanged();
@@ -181,14 +182,15 @@ public final class ResidentStock {
                         found.get().shrink(1);
                     }
                     if (valid
-                            && TradeInventory.add(trial, output.copyWithCount(result.getCount()))) {
+                            && InventoryTransactions.add(
+                                    trial, output.copyWithCount(result.getCount()))) {
                         stock = trial;
                         break;
                     }
                 }
             }
         }
-        TradeInventory.commit(chest, stock);
+        InventoryTransactions.commit(chest, stock);
     }
 
     private static List<ItemStack> copy(List<ItemStack> stock) {

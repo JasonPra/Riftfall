@@ -198,10 +198,7 @@ public final class JailService {
                         .getEntitiesOfClass(
                                 AssociationNpc.class,
                                 player.getBoundingBox().inflate(12),
-                                g ->
-                                        g.role() == AssociationNpc.Role.GUARD
-                                                && g.isAlive()
-                                                && wantedBy(g, player));
+                                g -> g.isGuard() && g.isAlive() && wantedBy(g, player));
         var golems =
                 player.serverLevel()
                         .getEntitiesOfClass(
@@ -487,8 +484,7 @@ public final class JailService {
                                     g ->
                                             g instanceof IronGolem
                                                     || g instanceof AssociationNpc npc
-                                                            && npc.role()
-                                                                    == AssociationNpc.Role.GUARD)) {
+                                                            && npc.isGuard())) {
                 if (wantedBy(mob, player)) {
                     mob.setTarget(player);
                 }

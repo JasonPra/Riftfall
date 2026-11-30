@@ -166,7 +166,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
             if (!tropical) {
                 cube(leg, "boot_cuff", 64, 32, -2.35f, 8, -2.45f, 4.7f, 1.1f, 4.9f);
             }
-            if (role != Role.GUARD) {
+            if (role != Role.GUARD && role != Role.RANGER) {
                 cube(
                         leg,
                         "coat_panel",
@@ -235,7 +235,7 @@ public final class AssociationNpcModel<T extends net.minecraft.world.entity.Livi
                 cube(body, "measuring_tape", 104, 64, -2, .3f, -3.45f, 1, 8, .35f);
             }
         }
-        if (role == Role.QUARTERMASTER || role == Role.GUARD) {
+        if (role == Role.QUARTERMASTER || role == Role.GUARD || role == Role.RANGER) {
             for (int side : new int[] {-1, 1}) {
                 cube(
                         body,

@@ -1,4 +1,4 @@
-package org.Azkerash.riftfall.economy;
+package org.Azkerash.riftfall.inventory;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -7,7 +7,7 @@ import net.minecraft.world.item.trading.ItemCost;
 import java.util.*;
 
 /** Work on copies; a rejected transaction cannot consume goods or partially deliver its reward. */
-public final class TradeInventory {
+public final class InventoryTransactions {
     public static List<ItemStack> copy(Container inventory, int size) {
         var result = new ArrayList<ItemStack>();
         for (int i = 0; i < size; i++) {
@@ -77,5 +77,5 @@ public final class TradeInventory {
         return false;
     }
 
-    private TradeInventory() {}
+    private InventoryTransactions() {}
 }

@@ -14,6 +14,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.trading.*;
 
 import org.Azkerash.riftfall.association.VillageResident;
+import org.Azkerash.riftfall.inventory.InventoryTransactions;
 
 import java.util.*;
 
@@ -158,16 +159,13 @@ public final class CoinTradeMenu extends MerchantMenu {
     }
 
     private long merchantCoins() {
-        var tag = ((Entity) merchant).getPersistentData();
-        if (!tag.getBoolean("MerchantPurseInitialized")) {
-            tag.putBoolean("MerchantPurseInitialized", true);
-            tag.putLong("MerchantCoins", 400);
-        }
-        return tag.getLong("MerchantCoins");
+        return org.Azkerash.riftfall.construction.NpcAccounts.balance(
+                (net.minecraft.world.entity.Mob) merchant);
     }
 
     private void merchantCoins(long coins) {
-        ((Entity) merchant).getPersistentData().putLong("MerchantCoins", coins);
+        org.Azkerash.riftfall.construction.NpcAccounts.balance(
+                (net.minecraft.world.entity.Mob) merchant, coins);
     }
 
     @Override
@@ -202,14 +200,21 @@ public final class CoinTradeMenu extends MerchantMenu {
         if (plan.debit > 0 && !QuestApi.spendCurrency(server, plan.debit)) {
             return false;
         }
-        TradeInventory.commit(player.getInventory(), plan.inventory);
+        InventoryTransactions.commit(player.getInventory(), plan.inventory);
         if (plan.chest != null) {
-            TradeInventory.commit(plan.chest, plan.storage);
+            InventoryTransactions.commit(plan.chest, plan.storage);
         }
         if (plan.credit > 0) {
             QuestApi.addCurrency(server, plan.credit);
         }
-        merchantCoins(merchantCoins() + plan.debit - plan.credit);
+        merchantCoins(
+                merchantCoins()
+                        + plan.debit
+                        - plan.credit
+                        - org.Azkerash.riftfall.construction.NpcAccounts.levy(
+                                (net.minecraft.world.entity.Mob) merchant, plan.debit));
+        org.Azkerash.riftfall.construction.NpcAccounts.worked(
+                (net.minecraft.world.entity.Mob) merchant);
         merchant.notifyTrade(offer);
         player.awardStat(Stats.TRADED_WITH_VILLAGER);
         if (!offer.getResult().is(Items.EMERALD)) {
@@ -244,7 +249,7 @@ public final class CoinTradeMenu extends MerchantMenu {
         var storage =
                 chest == null
                         ? new ArrayList<ItemStack>()
-                        : TradeInventory.copy(chest, chest.getContainerSize());
+                        : InventoryTransactions.copy(chest, chest.getContainerSize());
         boolean selling = offer.getResult().is(Items.EMERALD);
         var reference = selling ? offer.getItemCostA() : new ItemCost(offer.getResult().getItem());
         int stock =
@@ -252,7 +257,7 @@ public final class CoinTradeMenu extends MerchantMenu {
                         ? Math.max(0, offer.getMaxUses() - offer.getUses())
                                 * offer.getResult().getCount()
                         : selling
-                                ? TradeInventory.count(storage, reference)
+                                ? InventoryTransactions.count(storage, reference)
                                 : storage.stream()
                                         .filter(
                                                 s ->
@@ -273,7 +278,7 @@ public final class CoinTradeMenu extends MerchantMenu {
                                 selling);
         long debit = selling ? (long) emeralds * TradePricing.COINS_PER_EMERALD : price,
                 credit = selling ? price : 0;
-        var inventory = TradeInventory.copy(player.getInventory(), 36);
+        var inventory = InventoryTransactions.copy(player.getInventory(), 36);
         int status = 0;
         if (selling
                 && offer.getCostA().is(Items.EMERALD)
@@ -316,7 +321,7 @@ public final class CoinTradeMenu extends MerchantMenu {
             }
             if (status == 0 && !selling) {
                 var output = offer.getResult();
-                if (!TradeInventory.add(
+                if (!InventoryTransactions.add(
                         inventory,
                         output,
                         org.Azkerash.riftfall.equipment.player.WeaponEquipment.hotbarWeapon(output)
@@ -361,13 +366,13 @@ public final class CoinTradeMenu extends MerchantMenu {
         if (cost.itemStack().is(Items.EMERALD)) {
             return true;
         }
-        if (TradeInventory.count(inventory, cost) < count) {
+        if (InventoryTransactions.count(inventory, cost) < count) {
             return false;
         }
         for (var stack : inventory) {
             if (cost.test(stack)) {
                 int moved = Math.min(count, stack.getCount());
-                if (physical && !TradeInventory.add(storage, stack.copyWithCount(moved))) {
+                if (physical && !InventoryTransactions.add(storage, stack.copyWithCount(moved))) {
                     return false;
                 }
                 stack.shrink(moved);

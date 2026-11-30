@@ -14,7 +14,7 @@ New residents and staff draw skin and eye palettes from regional population weig
 
 Clothing has four profession-preserving cuts: standard, arid sun coverage with head wraps, humid-region lighter clothing, and insulated winter layers. Village culture and staff home biomes select regional styles; Tempest Almanac’s actual season selects winter layers in suitable climates. The optional season integration also follows Tempest’s Serene Seasons bridge when available. Equipment helmets suppress hair and cloth headwear. Male/female, role, helmet and regional combinations produce 304 Epic Fight mesh variants.
 
-Architects work from a builder’s hut and its physical supply chest. They place blocks incrementally, consume materials and tool durability, pause when supplies run out, and save project progress. Missing Associations take priority over jails. This is a construction foundation, not a complete autonomous production chain.
+Architects use the native profession/workstation system through a custom drafting-table POI. They can begin without a hut, accepting ledger supplies in persistent village escrow, and move supplies into the physical workshop chest after construction. They place blocks incrementally, consume materials and tool durability, pause when supplies run out, and save project progress. The workshop-to-Association chain takes priority over later jail construction. This is a construction foundation, not a complete autonomous production chain.
 
 ## Epic Fight
 

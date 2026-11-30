@@ -34,6 +34,7 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                         .getKey(getVillagerData().getProfession())
                         .getPath();
         return switch (id) {
+            case "architect" -> AssociationNpc.Role.ARCHITECT;
             case "alchemist", "apothecary" -> AssociationNpc.Role.ALCHEMIST;
             case "mage", "wizard", "sorcerer" -> AssociationNpc.Role.MAGE;
             case "librarian" -> AssociationNpc.Role.RECEPTIONIST;
@@ -113,8 +114,38 @@ public final class VillageResident extends Villager implements ResidentAppearanc
                     RegionalAppearance.at(level(), blockPosition(), getUUID().hashCode()).packed());
             appearanceChosen = true;
         }
-        org.Azkerash.riftfall.economy.ResidentStock.tick(this);
+        if (!org.Azkerash.riftfall.construction.ArchitectConstruction.isArchitect(this)) {
+            org.Azkerash.riftfall.economy.ResidentStock.tick(this);
+        }
+        org.Azkerash.riftfall.construction.NpcAccounts.tick(this);
         org.Azkerash.riftfall.construction.ArchitectConstruction.bootstrap(this);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(
+                2, new org.Azkerash.riftfall.construction.ArchitectConstruction.WorkGoal(this));
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        if (!org.Azkerash.riftfall.construction.ArchitectProjects.busy(this)) {
+            super.customServerAiStep();
+        }
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand) {
+        if (org.Azkerash.riftfall.construction.ArchitectConstruction.isArchitect(this)) {
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && !level().isClientSide) {
+                org.Azkerash.riftfall.construction.ArchitectProjects.open(this, player);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Override

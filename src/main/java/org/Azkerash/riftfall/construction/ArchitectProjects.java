@@ -1,0 +1,791 @@
+package org.Azkerash.riftfall.construction;
+
+import net.minecraft.core.*;
+import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.*;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+
+import org.Azkerash.riftfall.association.*;
+import org.Azkerash.riftfall.compat.settlement.*;
+import org.Azkerash.riftfall.economy.*;
+import org.Azkerash.riftfall.inventory.InventoryTransactions;
+import org.Azkerash.riftfall.mixin.VillagePoolElementAccess;
+import org.Azkerash.riftfall.quest.*;
+
+import java.util.*;
+
+/**
+ * Village-owned material escrow, staged construction contracts and bounded blueprint renovations.
+ */
+@EventBusSubscriber(modid = "riftfall")
+public final class ArchitectProjects {
+    public record Need(Item item, int required) {}
+
+    public record Bill(List<Need> items, int tools, boolean ready) {}
+
+    static CompoundTag record(Mob npc) {
+        return VillageConstructionData.get((ServerLevel) npc.level())
+                .village(npc.getPersistentData().getLong("BuilderVillage"));
+    }
+
+    static void dirty(Mob npc) {
+        VillageConstructionData.get((ServerLevel) npc.level()).setDirty();
+    }
+
+    static StructureStart start(ServerLevel level, BlockPos pos) {
+        var direct = level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE);
+        if (direct.isValid()) {
+            return direct;
+        }
+        var registry =
+                level.registryAccess()
+                        .registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        return level
+                .structureManager()
+                .startsForStructure(
+                        new net.minecraft.world.level.ChunkPos(pos),
+                        s -> {
+                            var id = registry.getKey(s);
+                            return id != null
+                                    && id.getNamespace().equals("minecraft")
+                                    && id.getPath().startsWith("village_");
+                        })
+                .stream()
+                .filter(
+                        s ->
+                                net.minecraft
+                                        .world
+                                        .phys
+                                        .AABB
+                                        .of(s.getBoundingBox())
+                                        .inflate(24)
+                                        .contains(net.minecraft.world.phys.Vec3.atCenterOf(pos)))
+                .findFirst()
+                .orElse(StructureStart.INVALID_START);
+    }
+
+    public static boolean link(Mob npc) {
+        var level = (ServerLevel) npc.level();
+        StructureStart start = start(level, ArchitectConstruction.home(npc));
+        if (!start.isValid() && npc.getPersistentData().contains("BuilderVillage")) {
+            var cp =
+                    new net.minecraft.world.level.ChunkPos(
+                            npc.getPersistentData().getLong("BuilderVillage"));
+            var registry =
+                    level.registryAccess()
+                            .registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+            start =
+                    level
+                            .structureManager()
+                            .startsForStructure(
+                                    cp,
+                                    s -> {
+                                        var id = registry.getKey(s);
+                                        return id != null && id.getPath().startsWith("village_");
+                                    })
+                            .stream()
+                            .filter(s -> s.getChunkPos().equals(cp))
+                            .findFirst()
+                            .orElse(StructureStart.INVALID_START);
+        }
+        if (!start.isValid()) {
+            return false;
+        }
+        var data = VillageConstructionData.get(level);
+        var r = data.village(start.getChunkPos().toLong());
+        if (r.hasUUID("Architect") && !r.getUUID("Architect").equals(npc.getUUID())) {
+            var other = level.getEntity(r.getUUID("Architect"));
+            if (other == null
+                    || other.isAlive()
+                            && other instanceof Mob mob
+                            && ArchitectConstruction.isArchitect(mob)) {
+                return false;
+            }
+        }
+        r.putUUID("Architect", npc.getUUID());
+        npc.getPersistentData().putLong("BuilderVillage", start.getChunkPos().toLong());
+        var buildings = r.getCompound("Buildings");
+        for (var piece : start.getPieces()) {
+            if (piece instanceof PoolElementStructurePiece pool
+                    && pool.getElement() instanceof SinglePoolElement single) {
+                var id = ((VillagePoolElementAccess) single).riftfall$template().left();
+                if (id.isEmpty() || !CivicPlots.civic(id.get())) {
+                    continue;
+                }
+                String kind = id.get().getPath().substring(id.get().getPath().lastIndexOf('/') + 1);
+                if (!buildings.contains(kind)) {
+                    var b = descriptor(id.get(), kind, pool.getPosition(), pool.getRotation());
+                    var box = pool.getBoundingBox();
+                    b.putIntArray(
+                            "Bounds",
+                            new int[] {
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX(),
+                                box.maxY(),
+                                box.maxZ()
+                            });
+                    buildings.put(kind, b);
+                }
+            }
+        }
+        r.put("Buildings", buildings);
+        data.setDirty();
+        return true;
+    }
+
+    static CompoundTag descriptor(
+            ResourceLocation id, String kind, BlockPos origin, Rotation rotation) {
+        var p = new CompoundTag();
+        p.putString("Template", id.toString());
+        p.putString("Kind", kind);
+        p.putLong("Origin", origin.asLong());
+        p.putString("Rotation", rotation.name());
+        return p;
+    }
+
+    static StructureTemplate template(Mob npc, CompoundTag project) {
+        return project.contains("Inline")
+                ? VillageDamage.inline(npc, project.getCompound("Inline"))
+                : ((ServerLevel) npc.level())
+                        .getStructureManager()
+                        .getOrCreate(ResourceLocation.parse(project.getString("Template")));
+    }
+
+    static BlockPos position(CompoundTag p, BlockPos local) {
+        return StructureTemplate.transform(
+                        local,
+                        Mirror.NONE,
+                        Rotation.valueOf(p.getString("Rotation")),
+                        BlockPos.ZERO)
+                .offset(BlockPos.of(p.getLong("Origin")));
+    }
+
+    static boolean matches(
+            Mob npc, CompoundTag p, StructureTemplate.StructureBlockInfo entry, BlockPos pos) {
+        var state = entry.state().rotate(Rotation.valueOf(p.getString("Rotation")));
+        if (state.is(Blocks.JIGSAW)) {
+            state = Blocks.DIRT_PATH.defaultBlockState();
+        }
+        if (!ConstructionMaterials.matches(npc.level().getBlockState(pos), state)) {
+            return false;
+        }
+        if (entry.nbt() != null
+                && entry.nbt().contains("front_text")
+                && npc.level().getBlockEntity(pos)
+                        instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+            return sign.saveWithoutMetadata(npc.registryAccess())
+                    .getCompound("front_text")
+                    .equals(entry.nbt().getCompound("front_text"));
+        }
+        return true;
+    }
+
+    static boolean withinOldFootprint(CompoundTag project, BlockPos pos) {
+        var a = project.getIntArray("Bounds");
+        return a.length != 6 || new BoundingBox(a[0], a[1], a[2], a[3], a[4], a[5]).isInside(pos);
+    }
+
+    static String revision(StructureTemplate t) {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            for (var b : ArchitectConstruction.blocks(t)) {
+                digest.update(
+                        (b.pos() + ":" + b.state() + ":" + b.nbt())
+                                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            return java.util.HexFormat.of().formatHex(digest.digest());
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static CompoundTag building(Mob npc, String kind) {
+        return record(npc).getCompound("Buildings").getCompound(kind);
+    }
+
+    public static boolean busy(Mob npc) {
+        return npc.getPersistentData().contains("BuilderVillage")
+                && record(npc).contains("Project")
+                && record(npc).getCompound("Project").getBoolean("Approved");
+    }
+
+    public static void tick(Mob npc) {
+        if (!link(npc)) {
+            return;
+        }
+        var r = record(npc);
+        if (r.contains("Project")) {
+            return;
+        }
+        if (r.contains("NextKind")) {
+            if (planNew(npc, CivicPlots.Kind.ASSOCIATION)) {
+                r.remove("NextKind");
+                dirty(npc);
+            }
+            return;
+        }
+        if (VillageDamage.plan(npc)) {
+            return;
+        }
+        var buildings = r.getCompound("Buildings");
+        for (var kind :
+                new CivicPlots.Kind[] {
+                    CivicPlots.Kind.BUILDER, CivicPlots.Kind.ASSOCIATION, CivicPlots.Kind.JAIL
+                }) {
+            if (!buildings.contains(kind.path) && !r.getBoolean("Completed_" + kind.path)) {
+                planNew(npc, kind);
+                return;
+            }
+        }
+        for (String kind : new String[] {"association", "builders_hut", "jailhouse"}) {
+            if (!buildings.contains(kind)) {
+                continue;
+            }
+            var b = buildings.getCompound(kind);
+            var t = template(npc, b);
+            boolean mismatch = false, loaded = true;
+            for (var entry : ArchitectConstruction.blocks(t)) {
+                var pos = position(b, entry.pos());
+                if (!npc.level().hasChunkAt(pos)) {
+                    loaded = false;
+                    break;
+                }
+                if (!matches(npc, b, entry, pos)) {
+                    mismatch = true;
+                    break;
+                }
+            }
+            if (!loaded) {
+                continue;
+            }
+            if (mismatch) {
+                var project = b.copy();
+                project.putBoolean("Renovation", true);
+                project.putInt("Cursor", 0);
+                project.putString("Revision", revision(t));
+                r.put("Project", project);
+                dirty(npc);
+                if (bill(npc).ready()) {
+                    project.putBoolean("Approved", true);
+                }
+                return;
+            }
+            b.putString("Revision", revision(t));
+        }
+    }
+
+    static boolean planNew(Mob npc, CivicPlots.Kind kind) {
+        var level = (ServerLevel) npc.level();
+        var village = start(level, ArchitectConstruction.home(npc));
+        if (!village.isValid()) {
+            var cp =
+                    new net.minecraft.world.level.ChunkPos(
+                            npc.getPersistentData().getLong("BuilderVillage"));
+            village = start(level, cp.getMiddleBlockPosition(npc.getBlockY()));
+        }
+        if (!village.isValid()) {
+            return false;
+        }
+        var id = kind.id(ArchitectConstruction.style(level, ArchitectConstruction.home(npc)));
+        var t = level.getStructureManager().getOrCreate(id);
+        var site =
+                RuntimePlots.find(
+                        level,
+                        village,
+                        t,
+                        box -> {
+                            for (String key : record(npc).getCompound("Buildings").getAllKeys()) {
+                                var b = building(npc, key);
+                                var other =
+                                        template(npc, b)
+                                                .getBoundingBox(
+                                                        new StructurePlaceSettings()
+                                                                .setRotation(
+                                                                        Rotation.valueOf(
+                                                                                b.getString(
+                                                                                        "Rotation"))),
+                                                        BlockPos.of(b.getLong("Origin")));
+                                if (other.intersects(box)) {
+                                    return false;
+                                }
+                            }
+                            return true;
+                        });
+        if (site == null) {
+            return false;
+        }
+        // Previously added civic plots are not native structure pieces; reserve those footprints
+        // too.
+        var box =
+                t.getBoundingBox(
+                        new StructurePlaceSettings().setRotation(site.rotation()), site.origin());
+        for (String key : record(npc).getCompound("Buildings").getAllKeys()) {
+            var b = building(npc, key);
+            var other =
+                    template(npc, b)
+                            .getBoundingBox(
+                                    new StructurePlaceSettings()
+                                            .setRotation(Rotation.valueOf(b.getString("Rotation"))),
+                                    BlockPos.of(b.getLong("Origin")));
+            if (other.intersects(box)) {
+                return false;
+            }
+        }
+        var project = descriptor(id, kind.path, site.origin(), site.rotation());
+        project.putInt("Cursor", 0);
+        project.putString("Revision", revision(t));
+        record(npc).put("Project", project);
+        dirty(npc);
+        return true;
+    }
+
+    public static Container supplies(Mob npc) {
+        var level = (ServerLevel) npc.level();
+        var r = record(npc);
+        var hut = building(npc, "builders_hut");
+        BlockPos pos = null;
+        if (!hut.isEmpty()) {
+            pos = position(hut, new BlockPos(9, 1, 4));
+        } else if (npc.getPersistentData().contains("BuilderChest")) {
+            pos = BlockPos.of(npc.getPersistentData().getLong("BuilderChest"));
+        }
+        if (pos != null
+                && level.hasChunkAt(pos)
+                && level.getBlockEntity(pos) instanceof StockChest chest
+                && (!hut.isEmpty()
+                        || chest.owner() == null
+                        || chest.owner().equals(npc.getUUID()))) {
+            chest.claim(npc.getUUID());
+            npc.getPersistentData().putLong("BuilderChest", pos.asLong());
+            var portable = new Escrow(npc);
+            var destination = InventoryTransactions.copy(chest, chest.getContainerSize());
+            for (int i = 0; i < portable.getContainerSize(); i++) {
+                var stack = portable.getItem(i);
+                if (!stack.isEmpty()) {
+                    var copy = new ArrayList<ItemStack>();
+                    destination.forEach(s -> copy.add(s.copy()));
+                    if (InventoryTransactions.add(copy, stack)) {
+                        destination = copy;
+                        portable.setItem(i, ItemStack.EMPTY);
+                    }
+                }
+            }
+            InventoryTransactions.commit(chest, destination);
+            portable.setChanged();
+            return chest;
+        }
+        return new Escrow(npc);
+    }
+
+    static final class Escrow extends SimpleContainer {
+        final Mob npc;
+        boolean loading = true;
+
+        Escrow(Mob npc) {
+            super(54);
+            this.npc = npc;
+            var items = NonNullList.withSize(54, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(
+                    record(npc).getCompound("ConstructionSupplies"), items, npc.registryAccess());
+            for (int i = 0; i < 54; i++) {
+                setItem(i, items.get(i));
+            }
+            loading = false;
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            if (loading || npc == null) {
+                return;
+            }
+            var items = NonNullList.withSize(54, ItemStack.EMPTY);
+            for (int i = 0; i < 54; i++) {
+                items.set(i, getItem(i));
+            }
+            var tag = new CompoundTag();
+            ContainerHelper.saveAllItems(tag, items, npc.registryAccess());
+            record(npc).put("ConstructionSupplies", tag);
+            dirty(npc);
+        }
+    }
+
+    static int count(Container c, Item item) {
+        int result = 0;
+        for (int i = 0;
+                i
+                        < (c instanceof net.minecraft.world.entity.player.Inventory
+                                ? 36
+                                : c.getContainerSize());
+                i++) {
+            if (c.getItem(i).is(item)) {
+                result += c.getItem(i).getCount();
+            }
+        }
+        return result;
+    }
+
+    static int tools(Container c) {
+        int result = 0;
+        for (int i = 0;
+                i
+                        < (c instanceof net.minecraft.world.entity.player.Inventory
+                                ? 36
+                                : c.getContainerSize());
+                i++) {
+            result += ConstructionMaterials.durability(c.getItem(i));
+        }
+        return result;
+    }
+
+    public static Bill bill(Mob npc) {
+        var r = record(npc);
+        if (!r.contains("Project")) {
+            return new Bill(List.of(), 0, false);
+        }
+        var p = r.getCompound("Project");
+        var t = template(npc, p);
+        var blocks = ArchitectConstruction.blocks(t);
+        var costs = new LinkedHashMap<Item, Integer>();
+        int wear = 0;
+        for (int i = p.getInt("Cursor"); i < blocks.size(); i++) {
+            var e = blocks.get(i);
+            var pos = position(p, e.pos());
+            var target = e.state().rotate(Rotation.valueOf(p.getString("Rotation")));
+            if (target.is(Blocks.JIGSAW)) {
+                target = Blocks.DIRT_PATH.defaultBlockState();
+            }
+            if (!npc.level().hasChunkAt(pos)) {
+                return new Bill(List.of(), 0, false);
+            }
+            if ((!p.getBoolean("Renovation") && target.isAir()) || matches(npc, p, e, pos)) {
+                continue;
+            }
+            wear++;
+            var needed = ConstructionMaterials.material(target);
+            if (!needed.isEmpty()) {
+                costs.merge(needed.getItem(), needed.getCount(), Integer::sum);
+            }
+            if (e.pos().getY() == 0 && !target.isAir()) {
+                var below = pos.below();
+                int depth = 0;
+                while (npc.level().getBlockState(below).isAir() && depth < 8) {
+                    costs.merge(Items.COBBLESTONE, 1, Integer::sum);
+                    wear++;
+                    below = below.below();
+                    depth++;
+                }
+            }
+        }
+        var chest = supplies(npc);
+        boolean ready = tools(chest) >= wear;
+        var list = new ArrayList<Need>();
+        for (var e : costs.entrySet()) {
+            list.add(new Need(e.getKey(), e.getValue()));
+            if (count(chest, e.getKey()) < e.getValue()) {
+                ready = false;
+            }
+        }
+        return new Bill(List.copyOf(list), wear, ready);
+    }
+
+    public static void open(Mob npc, Player player) {
+        if (!(player instanceof ServerPlayer server) || !ArchitectConstruction.isArchitect(npc)) {
+            return;
+        }
+        if (!link(npc)) {
+            player.sendSystemMessage(
+                    Component.translatable("message.riftfall.architect_no_village"));
+            return;
+        }
+        tick(npc);
+        if (npc instanceof Villager villager) {
+            villager.setTradingPlayer(player);
+        }
+        server.openMenu(
+                new SimpleMenuProvider(
+                        (id, inv, p) -> new ArchitectQuestMenu(id, inv, npc),
+                        Component.translatable("gui.riftfall.architect_contract")));
+    }
+
+    public static boolean accept(Mob npc, ServerPlayer player) {
+        return acceptActor(npc, QuestActor.player(player));
+    }
+
+    static boolean acceptActor(Mob npc, QuestActor actor) {
+        var r = record(npc);
+        if (!r.contains("Project")) {
+            return false;
+        }
+        MaterialOrders.ensure(npc);
+        if (!r.contains("Quest")) {
+            String kind = r.getCompound("Project").getString("Kind");
+            var stages = new ArrayList<String>();
+            stages.add(kind);
+            if (kind.equals("builders_hut")
+                    && !r.getCompound("Buildings").contains("association")
+                    && !r.getBoolean("Completed_association")) {
+                stages.add("association");
+            }
+            stages.add("return");
+            var q =
+                    QuestChains.create(
+                            ResourceLocation.parse("riftfall:architect_project"),
+                            stages,
+                            actor.id());
+            q.put("Revisions", new CompoundTag());
+            r.put("Quest", q);
+        }
+        QuestChains.join(r.getCompound("Quest"), actor.id(), actor.kind());
+        if (npc instanceof VillageResident resident) {
+            resident.setVillagerXp(Math.max(1, resident.getVillagerXp()));
+        }
+        dirty(npc);
+        return true;
+    }
+
+    public static boolean donate(Mob npc, ServerPlayer player) {
+        return MaterialOrders.fulfillAll(npc, player);
+    }
+
+    public static boolean canBegin(Mob npc) {
+        var bill = bill(npc);
+        var chest = supplies(npc);
+        return tools(chest) > 0
+                && (bill.items().isEmpty()
+                        || bill.items().stream().anyMatch(n -> count(chest, n.item()) > 0));
+    }
+
+    public static boolean begin(Mob npc, ServerPlayer player) {
+        if (!accept(npc, player) || !canBegin(npc)) {
+            return false;
+        }
+        record(npc).getCompound("Project").putBoolean("Approved", true);
+        dirty(npc);
+        return true;
+    }
+
+    public static void finished(Mob npc) {
+        var r = record(npc);
+        var p = r.getCompound("Project");
+        String kind = p.getString("Kind");
+        boolean renovation = p.getBoolean("Renovation");
+        var buildings = r.getCompound("Buildings");
+        var saved = p.copy();
+        saved.remove("Approved");
+        saved.remove("Cursor");
+        saved.remove("Missing");
+        saved.remove("Renovation");
+        saved.putString("Revision", revision(template(npc, p)));
+        var bounds =
+                template(npc, p)
+                        .getBoundingBox(
+                                new StructurePlaceSettings()
+                                        .setRotation(Rotation.valueOf(p.getString("Rotation"))),
+                                BlockPos.of(p.getLong("Origin")));
+        saved.putIntArray(
+                "Bounds",
+                new int[] {
+                    bounds.minX(),
+                    bounds.minY(),
+                    bounds.minZ(),
+                    bounds.maxX(),
+                    bounds.maxY(),
+                    bounds.maxZ()
+                });
+        if (!kind.equals("village_repairs")) {
+            buildings.put(kind, saved);
+        } else {
+            VillageDamage.finished(npc, p);
+        }
+        r.put("Buildings", buildings);
+        r.putBoolean("Completed_" + kind, true);
+        r.remove("Project");
+        if (kind.equals("builders_hut")) {
+            r.putLong("Hut", position(p, new BlockPos(6, 1, 6)).asLong());
+            supplies(npc);
+            var workstation = position(p, new BlockPos(3, 1, 3));
+            if (npc instanceof VillageResident resident) {
+                resident.releasePoi(MemoryModuleType.JOB_SITE);
+                resident.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
+                var level = (ServerLevel) npc.level();
+                level.getPoiManager()
+                        .take(
+                                h -> h.is(ConstructionContent.SITE_KEY),
+                                (h, pos) -> pos.equals(workstation),
+                                workstation,
+                                1)
+                        .ifPresent(
+                                pos ->
+                                        resident.getBrain()
+                                                .setMemory(
+                                                        MemoryModuleType.JOB_SITE,
+                                                        GlobalPos.of(level.dimension(), pos)));
+            } else if (npc instanceof AssociationNpc staff) {
+                staff.setHome(workstation);
+            }
+        }
+        if (!renovation && !kind.equals("builders_hut")) {
+            spawnStaff(npc, p);
+        }
+        NpcAccounts.completed(npc, p.getInt("WorkPlaced"));
+        if (r.contains("Quest")) {
+            var q = r.getCompound("Quest");
+            QuestChains.advance(q, kind);
+            q.getCompound("Revisions").putString(kind, saved.getString("Revision"));
+            if (kind.equals("association")) {
+                q.putBoolean("HallBenefit", true);
+            }
+            if (kind.equals("builders_hut")
+                    && !buildings.contains("association")
+                    && !r.getBoolean("Completed_association")) {
+                if (!planNew(npc, CivicPlots.Kind.ASSOCIATION)) {
+                    r.putString("NextKind", "association");
+                }
+                dirty(npc);
+                return;
+            }
+            var pending = r.getCompound("PendingRewards");
+            var members = q.getCompound("Members");
+            for (String member : members.getAllKeys()) {
+                if (members.getLong(member) <= 0
+                        || q.getCompound("ActorKinds").getString(member).equals("NPC")) {
+                    continue;
+                }
+                var list = pending.getList(member, Tag.TAG_COMPOUND);
+                var reward = new CompoundTag();
+                reward.putString("Id", q.getString("Id"));
+                reward.putString("Definition", q.getString("Definition"));
+                reward.put("Chain", q.copy());
+                reward.putLong("Effort", Math.max(1, members.getLong(member)));
+                reward.putBoolean("HallBenefit", q.getBoolean("HallBenefit"));
+                list.add(reward);
+                pending.put(member, list);
+            }
+            r.put("PendingRewards", pending);
+            r.remove("Quest");
+        }
+        dirty(npc);
+    }
+
+    private static void spawnStaff(Mob architect, CompoundTag p) {
+        var base =
+                p.getString("Kind").equals("association")
+                        ? new BlockPos(12, 1, 12)
+                        : new BlockPos(10, 1, 12);
+        var roles =
+                p.getString("Kind").equals("association")
+                        ? List.of(
+                                AssociationNpc.Role.RECEPTIONIST,
+                                AssociationNpc.Role.QUARTERMASTER,
+                                AssociationNpc.Role.APPRAISER,
+                                AssociationNpc.Role.GUARD)
+                        : List.of(AssociationNpc.Role.GUARD, AssociationNpc.Role.RANGER);
+        int i = 0;
+        for (var role : roles) {
+            var local =
+                    p.getString("Kind").equals("association")
+                            ? switch (role) {
+                                case RECEPTIONIST -> base.offset(0, 0, -1);
+                                case QUARTERMASTER -> base.offset(5, 0, 0);
+                                case APPRAISER -> base.offset(-4, 0, -6);
+                                default -> base.offset(0, 0, 5);
+                            }
+                            : base.offset(i++ == 0 ? -4 : 4, 0, 5);
+            var pos = position(p, local);
+            var npc = AssociationEntities.STAFF.get().create(architect.level());
+            if (npc != null) {
+                npc.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
+                npc.setRole(role);
+                npc.setHome(pos);
+                architect.level().addFreshEntity(npc);
+            }
+        }
+    }
+
+    public static CompoundTag pending(Mob npc, Player player) {
+        var list =
+                record(npc)
+                        .getCompound("PendingRewards")
+                        .getList(player.getStringUUID(), Tag.TAG_COMPOUND);
+        return list.isEmpty() ? new CompoundTag() : list.getCompound(0);
+    }
+
+    public static AssociationReputation.Reward reward(Mob npc, Player player) {
+        var p = pending(npc, player);
+        return AssociationReputation.reward(
+                p.getLong("Effort"),
+                p.getBoolean("HallBenefit"),
+                AssociationReputation.main(player),
+                AssociationReputation.points(player, AssociationReputation.Branch.ARCHITECTS));
+    }
+
+    public static boolean claim(
+            Mob npc, ServerPlayer player, AssociationReputation.Branch recommendation) {
+        var pending = pending(npc, player);
+        if (pending.isEmpty()) {
+            return false;
+        }
+        var reward = reward(npc, player);
+        long cash = Math.min(reward.coins(), NpcAccounts.balance(npc));
+        if (cash < reward.coins() && recommendation == null) {
+            return false;
+        }
+        if (!AssociationReputation.award(
+                player,
+                pending.getString("Id"),
+                AssociationReputation.Branch.ARCHITECTS,
+                new AssociationReputation.Reward(cash, reward.faction(), reward.branch()))) {
+            return false;
+        }
+        if (pending.contains("Chain")) {
+            QuestChains.advance(pending.getCompound("Chain"), "return");
+        }
+        NpcAccounts.balance(npc, NpcAccounts.balance(npc) - cash);
+        if (cash < reward.coins()) {
+            RecommendationLetter.give(
+                    player,
+                    recommendation,
+                    Math.min(25, 1 + (int) Math.sqrt(reward.coins() - cash) / 4),
+                    pending.getString("Id"));
+        }
+        var records = record(npc).getCompound("PendingRewards");
+        var list = records.getList(player.getStringUUID(), Tag.TAG_COMPOUND);
+        list.remove(0);
+        records.put(player.getStringUUID(), list);
+        dirty(npc);
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void death(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Mob npc
+                && npc.getPersistentData().contains("BuilderVillage")
+                && npc.level() instanceof ServerLevel) {
+            var r = record(npc);
+            if (r.hasUUID("Architect") && r.getUUID("Architect").equals(npc.getUUID())) {
+                r.remove("Architect");
+                dirty(npc);
+            }
+        }
+    }
+
+    private ArchitectProjects() {}
+}

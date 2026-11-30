@@ -12,6 +12,6 @@ Camps and stable-rift platforms check their full footprint for dry support and c
 
 ## Existing villages
 
-Existing buildings are not destructively reconstructed. An architect can establish a builder’s hut in an existing village and prioritize a missing Association, then a missing jail. Construction of those buildings requires materials and tools in the workshop chest. Explore new chunks for the revised hall layout and fully generated civic plots.
+Existing buildings are not destructively reconstructed. A jobless citizen can take the architect profession at a reachable drafting table. Sponsor their material-ledger chain to build a missing workshop, then an Association. Jails and later renovations can become subsequent projects. Buildings require actual materials and tools. Explore new chunks for the revised hall layout and fully generated civic plots.
 
 The noticeboard retains Player System’s existing board/shop entry points. See [NPC appearance and combat](association-npcs.md), [economy and law](village-economy.md), and [future work](roadmap.md).

@@ -40,8 +40,7 @@ public final class StockTheft {
         }
         var area = new net.minecraft.world.phys.AABB(stock.getBlockPos()).inflate(64);
         for (var guard :
-                level.getEntitiesOfClass(
-                        AssociationNpc.class, area, g -> g.role() == AssociationNpc.Role.GUARD)) {
+                level.getEntitiesOfClass(AssociationNpc.class, area, AssociationNpc::isGuard)) {
             mark(guard, player, until);
             guard.setTarget(player);
         }

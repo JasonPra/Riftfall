@@ -1,0 +1,35 @@
+# Architects, material ledgers and village works
+
+## Recruitment
+
+Existing villages no longer receive a builder's hut or new architect automatically. Craft an Architect's Drafting Table from paper, ink and planks, and place it in the village where an unemployed adult citizen can reach it. The table is a registered vanilla profession POI with one job ticket. A jobless citizen can acquire the architect profession through vanilla's job-site system; nitwits and children cannot take that profession.
+
+Speak to the architect to begin village works. Existing custom Association architects remain supported. Newly generated builder's huts contain the proper drafting table and a humanoid resident with the architect profession.
+
+## The construction chain
+
+If the village lacks a workshop, its first project is the builder's hut. Completing that building advances the same chain to a missing Association hall. The hut and hall are both built one paid-for block at a time. There is no runtime `placeInWorld` shortcut and no free starting stock or tools.
+
+The project has category-specific ledger orders: carpentry, masonry/earthworks, metalwork, furnishings and tools. Foundation materials are separate from later construction. Each ledger records exact finished building materials, not a succession of one-stack fetch quests. Oversized categories are split only to keep a whole receipt carryable in an ordinary player inventory.
+
+Claim an order at the architect. Its scroll updates against the holder's inventory, including remaining usable durability for tool orders. A complete hand-in consumes only that order's listed materials. Incomplete orders take nothing. Supplies can arrive in any order; delivered foundation supplies and tools start construction automatically. The architect pauses when the next required material is absent and resumes after another suitable order arrives.
+
+Claims persist across saves. A player or NPC reservation excludes every other actor from that task. Lost ledgers can be replaced by their owner; copies cannot redeem a completed order. A holder can release an unfinished order through its ledger. NPC supplier APIs use actual inventories and the same exclusive claims/atomic transactions; autonomous production and delivery AI remain future consumers of the framework.
+
+## Completion, rewards and reputation
+
+The final stage is to return to the architect. Player contributors have separate saved claims; accepting a chain without contributing does not mint a reward. Coins and reputation are awarded on conversation/collection, once only.
+
+Rewards grow more than linearly with the value and quantity of supplied materials, with a bounded reputation bonus. Architects Guild reputation improves with effort. Work benefiting an Association hall gives a larger gain with the parent Adventurers Association. Hunting and Appraisal & Supply are independent branches with their own standings and recommendation rewards.
+
+Payouts use the NPC's finite purse. If it is short, the player can leave the claim outstanding or take available coins plus a recipient-bound recommendation for another branch. The recommendation is a single-use reputation award, not a second coin payout.
+
+## Renovations and damage
+
+Architects compare their managed civic buildings to the current templates. Changed or missing blocks can create renovation projects, and material shortages create ledger orders. Native village civic pieces and saved architect-built buildings retain their locations and rotations. Updates do not arbitrarily identify unrelated player buildings as blueprints.
+
+Door opening, chest occupancy, lighting and neighbour-derived connection properties do not create endless false renovations. Sign text updates are checked. Compatible block entities keep their inventories; a filled container that would be removed or changed pauses work until emptied. Expansion will not overwrite a non-natural obstruction outside the old footprint.
+
+Village explosions record the actual original building, road and ground blocks before destruction. Repair work restores those blocks using supplied materials; it does not restore copied container contents. A player is responsible when the explosion has their ownership, they ignited the creeper, or the creeper was pursuing them. Merely being nearby does not create guilt. Attributed public-property damage creates a warrant and reputation loss; unattributed damage can still generate repair work.
+
+Melee and crossbow guards patrol loaded native village streets. Melee guards reject creeper targets. Crossbow guards engage from range and retreat when creepers are close. Existing villages with multiple loaded guards can assign a ranged guard. Both guard roles participate in theft response and surrender.

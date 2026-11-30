@@ -39,11 +39,11 @@ These services are planned; the structure batch retains the existing board/shop 
 - Dedicated lime-plaster walls and public commons, reception, appraisal and receiving rooms in new halls.
 - Custom wall-mounted noticeboard: retained Player System Contracts/shop interface and proximity checks, with a matching craftable board and supporting walls in new structures.
 
-Coin-based resident trading, physical stock, local warrants, surrender/jails and material-driven architects are implemented. Registration, badges, Association ingredient purchasing and corpse systems below remain planned.
+Coin-based resident trading, physical stock, local warrants, surrender/jails and material-driven architects are implemented. Shared provider-based quest services, faction/branch reputation, finite wages and recommendation rewards are implemented. Registration, badges, the actual hunting contract catalogue, Association ingredient purchasing and corpse systems below remain planned.
 
 - Regional appearance probabilities allow every palette everywhere; season-aware layered outfits preserve professions and saved identity.
 - Village economy and law: real-stock coin trades, persistent local warrants, surrender, escrow, jail sentences and solo accelerated bunk rest.
-- Architects use stored materials/tools for incremental civic construction, with missing Associations first.
+- Drafting-table architect recruitment, category ledger orders, incremental workshop-to-Association quest chains, managed renovations and explosion repair jobs.
 
 ## Delivery order and small implementation batches
 
@@ -57,7 +57,8 @@ Estimates are focused implementation slices, not guarantees; integration failure
 | 1c. Wall-mounted Association noticeboard | 15–20 min | 1 | Replace the native two-block terminal in camps and halls with a custom wall-mounted board, themed frame and notices. Preserve current board/shop behavior and server validation; verify placement, wall attachment, hitbox and interaction. |
 | 2. Association registration data | 10–15 min | 1b, 1c | Persist registration server-side; test save/reload and existing-player migration. |
 | 3. Adventurer badge | 10–20 min | 2 | Issue a badge/card showing current System grade; prevent duplicate registration rewards and stale grade displays. |
-| 4. Contract foundations | 15–20 min | 2 | Persistent NPC contract definitions, acceptance and progress, separate from the existing board. |
+| 4. Shared quest foundations | Completed | — | Reusable stages, player/NPC claims, objective progress, atomic hand-ins, ledgers and reward receipts; construction provider integrated. |
+| 4a. Association contract catalogue | 15–20 min | 2, 4 | Add authored non-construction NPC contracts, acceptance and world progress through the shared provider interface. |
 | 5. Hunting contracts | 15–20 min | 3, 4 | Initial grade-gated hunting jobs; verify kill attribution, payout and one-time completion. |
 | 6. Material buyer | 15–20 min | 2 | Curated ingredient/rift-item prices and transactions; exclude rotten flesh, allow useful monster bones; verify inventory and coin accounting. |
 | 7. Corpse compatibility assessment | 10–20 min | 1 | Identify available physics support and model/rig requirements for vanilla, Epic Fight and GeckoLib; define persisted pose and ownership format before implementation. |

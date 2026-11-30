@@ -19,6 +19,14 @@ public final class RuntimePlots {
     public record Site(BlockPos origin, Rotation rotation) {}
 
     public static Site find(ServerLevel level, StructureStart village, StructureTemplate template) {
+        return find(level, village, template, box -> true);
+    }
+
+    public static Site find(
+            ServerLevel level,
+            StructureStart village,
+            StructureTemplate template,
+            java.util.function.Predicate<BoundingBox> available) {
         var center = village.getBoundingBox().getCenter();
         var size = template.getSize();
         if (size.getX() == 0) {
@@ -59,6 +67,9 @@ public final class RuntimePlots {
                                                                     box.maxX() + 2,
                                                                     p.getBoundingBox().maxY(),
                                                                     box.maxZ() + 2)))) {
+                        continue;
+                    }
+                    if (!available.test(box)) {
                         continue;
                     }
                     int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;

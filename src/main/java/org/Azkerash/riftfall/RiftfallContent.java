@@ -6,6 +6,8 @@ import net.neoforged.bus.api.IEventBus;
 final class RiftfallContent {
     static void register(IEventBus bus) {
         org.Azkerash.riftfall.economy.VillageEconomy.register(bus);
+        org.Azkerash.riftfall.quest.QuestContent.register(bus);
+        org.Azkerash.riftfall.construction.ConstructionContent.register(bus);
         org.Azkerash.riftfall.justice.JusticeContent.register(bus);
         org.Azkerash.riftfall.compat.settlement.CivicRoadPiece.TYPES.register(bus);
         bus.addListener(
@@ -78,6 +80,8 @@ final class RiftfallContent {
                     if (event.getTabKey()
                             == net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                         event.accept(org.Azkerash.riftfall.economy.VillageEconomy.STOCK.get());
+                        event.accept(
+                                org.Azkerash.riftfall.construction.ConstructionContent.TABLE.get());
                         event.accept(
                                 org.Azkerash.riftfall.association.AssociationBlocks.NOTICEBOARD
                                         .get());

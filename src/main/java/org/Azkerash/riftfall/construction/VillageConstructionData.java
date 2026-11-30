@@ -31,6 +31,17 @@ public final class VillageConstructionData extends SavedData {
         return villages.getCompound(key);
     }
 
+    public java.util.Map<Long, CompoundTag> records() {
+        var result = new java.util.HashMap<Long, CompoundTag>();
+        for (String key : villages.getAllKeys()) {
+            try {
+                result.put(Long.parseLong(key), villages.getCompound(key));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return result;
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider access) {
         tag.put("Villages", villages.copy());

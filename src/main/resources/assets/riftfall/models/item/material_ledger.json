@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "riftfall:item/ledger_wood"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "riftfall:item/ledger_wood"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "riftfall:item/ledger_masonry"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "riftfall:item/ledger_metal"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "riftfall:item/ledger_furnishings"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "riftfall:item/ledger_tools"
+    }
+  ]
+}

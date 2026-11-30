@@ -92,7 +92,7 @@ public final class BuildersHut {
         b.set(3, 0, -2, VillageEconomy.STOCK.get());
         b.set(3, 0, -3, Blocks.BARREL);
         b.set(3, 0, -4, Blocks.CRAFTING_TABLE);
-        b.set(-3, 0, -3, Blocks.CARTOGRAPHY_TABLE);
+        b.set(-3, 0, -3, org.Azkerash.riftfall.construction.ConstructionContent.TABLE.get());
         b.set(-2, 0, -3, Blocks.LECTERN);
         b.set(-4, 0, -3, Blocks.SPRUCE_PLANKS);
         b.set(-4, 1, -3, Blocks.LANTERN);

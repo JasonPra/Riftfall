@@ -15,7 +15,8 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 
 /** Association personnel have their own identity and home, without villager trades or breeding. */
-public final class AssociationNpc extends PathfinderMob {
+public final class AssociationNpc extends PathfinderMob
+        implements net.minecraft.world.entity.monster.CrossbowAttackMob {
     public enum Role {
         RECEPTIONIST,
         QUARTERMASTER,
@@ -35,7 +36,8 @@ public final class AssociationNpc extends PathfinderMob {
         CARTOGRAPHER,
         CLERIC,
         BUTCHER,
-        ARCHITECT
+        ARCHITECT,
+        RANGER
     }
 
     private static final EntityDataAccessor<Integer> ROLE =
@@ -99,7 +101,10 @@ public final class AssociationNpc extends PathfinderMob {
         entityData.set(ROLE, role.ordinal());
         if (!level().isClientSide) {
             boolean full = getHealth() >= getMaxHealth();
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(role == Role.GUARD ? 40 : 24);
+            getAttribute(Attributes.FOLLOW_RANGE)
+                    .setBaseValue(role == Role.GUARD || role == Role.RANGER ? 32 : 16);
+            getAttribute(Attributes.MAX_HEALTH)
+                    .setBaseValue((role == Role.GUARD || role == Role.RANGER) ? 40 : 24);
             if (full) {
                 setHealth(getMaxHealth());
             }
@@ -109,7 +114,11 @@ public final class AssociationNpc extends PathfinderMob {
             }
             setItemSlot(
                     EquipmentSlot.MAINHAND,
-                    role == Role.GUARD ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY);
+                    role == Role.RANGER
+                            ? new ItemStack(Items.CROSSBOW)
+                            : role == Role.GUARD
+                                    ? new ItemStack(Items.IRON_SWORD)
+                                    : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.OFFHAND,
                     role == Role.GUARD
@@ -119,18 +128,24 @@ public final class AssociationNpc extends PathfinderMob {
                                     : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.HEAD,
-                    role == Role.GUARD ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
+                    (role == Role.GUARD || role == Role.RANGER)
+                            ? new ItemStack(Items.IRON_HELMET)
+                            : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.CHEST,
-                    role == Role.GUARD
+                    (role == Role.GUARD || role == Role.RANGER)
                             ? new ItemStack(Items.CHAINMAIL_CHESTPLATE)
                             : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.LEGS,
-                    role == Role.GUARD ? new ItemStack(Items.CHAINMAIL_LEGGINGS) : ItemStack.EMPTY);
+                    (role == Role.GUARD || role == Role.RANGER)
+                            ? new ItemStack(Items.CHAINMAIL_LEGGINGS)
+                            : ItemStack.EMPTY);
             setItemSlot(
                     EquipmentSlot.FEET,
-                    role == Role.GUARD ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);
+                    (role == Role.GUARD || role == Role.RANGER)
+                            ? new ItemStack(Items.IRON_BOOTS)
+                            : ItemStack.EMPTY);
             if (role == Role.BLACKSMITH) {
                 setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
             }
@@ -156,9 +171,26 @@ public final class AssociationNpc extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        if (getNavigation()
+                instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) {
+            ground.setCanOpenDoors(true);
+        }
+        goalSelector.addGoal(2, new OpenDoorGoal(this, true));
 
         goalSelector.addGoal(
                 2, new org.Azkerash.riftfall.construction.ArchitectConstruction.WorkGoal(this));
+        goalSelector.addGoal(
+                1,
+                new AvoidEntityGoal<>(
+                        this,
+                        net.minecraft.world.entity.monster.Creeper.class,
+                        e -> isGuard(),
+                        6,
+                        1.15,
+                        1.35,
+                        e -> true));
+        goalSelector.addGoal(4, new GuardCrossbowGoal(this));
+        goalSelector.addGoal(5, new VillageGuardPatrol(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .65));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
@@ -172,7 +204,7 @@ public final class AssociationNpc extends PathfinderMob {
                         false,
                         false,
                         target ->
-                                role() == Role.GUARD
+                                isGuard()
                                         && org.Azkerash.riftfall.economy.StockTheft.wanted(
                                                 this, (Player) target)));
         targetSelector.addGoal(
@@ -184,8 +216,49 @@ public final class AssociationNpc extends PathfinderMob {
                         true,
                         false,
                         target ->
-                                role() == Role.GUARD
+                                isGuard()
+                                        && (role() == Role.RANGER
+                                                || !(target
+                                                        instanceof
+                                                        net.minecraft.world.entity.monster.Creeper))
                                         && isWithinRestriction(target.blockPosition())));
+    }
+
+    @Override
+    public void setTarget(net.minecraft.world.entity.LivingEntity target) {
+        super.setTarget(
+                role() == Role.GUARD && target instanceof net.minecraft.world.entity.monster.Creeper
+                        ? null
+                        : target);
+    }
+
+    @Override
+    public ItemStack getProjectile(ItemStack weapon) {
+        return role() == Role.RANGER && weapon.getItem() instanceof CrossbowItem
+                ? new ItemStack(Items.ARROW)
+                : super.getProjectile(weapon);
+    }
+
+    public boolean isGuard() {
+        return role() == Role.GUARD || role() == Role.RANGER;
+    }
+
+    @Override
+    public void setChargingCrossbow(boolean charging) {}
+
+    @Override
+    public void onCrossbowAttackPerformed() {
+        setNoActionTime(0);
+    }
+
+    @Override
+    public void performRangedAttack(net.minecraft.world.entity.LivingEntity target, float power) {
+        performCrossbowAttack(this, 1.8f);
+    }
+
+    @Override
+    public boolean canFireProjectileWeapon(net.minecraft.world.item.ProjectileWeaponItem item) {
+        return role() == Role.RANGER && item instanceof net.minecraft.world.item.CrossbowItem;
     }
 
     @Override
@@ -198,6 +271,8 @@ public final class AssociationNpc extends PathfinderMob {
             setHome(blockPosition());
         }
         org.Azkerash.riftfall.construction.ArchitectConstruction.tick(this);
+        org.Azkerash.riftfall.construction.NpcAccounts.tick(this);
+        VillageGuardPatrol.ensureRanged(this);
     }
 
     @Override
@@ -224,8 +299,7 @@ public final class AssociationNpc extends PathfinderMob {
         if (!level().isClientSide
                 && hand == InteractionHand.MAIN_HAND
                 && role() == Role.ARCHITECT) {
-            player.sendSystemMessage(
-                    org.Azkerash.riftfall.construction.ArchitectConstruction.status(this));
+            org.Azkerash.riftfall.construction.ArchitectProjects.open(this, player);
             return InteractionResult.SUCCESS;
         }
         if (!level().isClientSide && hand == InteractionHand.MAIN_HAND) {

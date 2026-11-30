@@ -134,14 +134,14 @@ public final class CivicTemplateGeneration {
                 root.put("blocks", blocks);
                 var entities = new ListTag();
                 if (kind == CivicPlots.Kind.ASSOCIATION) {
-                    entities.add(resident("RECEPTIONIST", base.offset(0, 0, -1)));
-                    entities.add(resident("QUARTERMASTER", base.offset(5, 0, 0)));
-                    entities.add(resident("APPRAISER", base.offset(-4, 0, -6)));
-                    entities.add(resident("GUARD", base.offset(0, 0, 5)));
+                    entities.add(resident("RECEPTIONIST", base.offset(0, 0, -1), style));
+                    entities.add(resident("QUARTERMASTER", base.offset(5, 0, 0), style));
+                    entities.add(resident("APPRAISER", base.offset(-4, 0, -6), style));
+                    entities.add(resident("GUARD", base.offset(0, 0, 5), style));
                 } else if (kind == CivicPlots.Kind.JAIL) {
-                    entities.add(resident("GUARD", base.offset(-4, 0, 5)));
-                    entities.add(resident("GUARD", base.offset(4, 0, 5)));
-                } else entities.add(resident("ARCHITECT", base));
+                    entities.add(resident("GUARD", base.offset(-4, 0, 5), style));
+                    entities.add(resident("RANGER", base.offset(4, 0, 5), style));
+                } else entities.add(resident("ARCHITECT", base, style));
                 root.put("entities", entities);
                 var path =
                         Path.of(
@@ -157,7 +157,7 @@ public final class CivicTemplateGeneration {
         event.getServer().halt(false);
     }
 
-    private static CompoundTag resident(String role, BlockPos p) {
+    private static CompoundTag resident(String role, BlockPos p, String style) {
         var entry = new CompoundTag();
         var pos = new ListTag();
         pos.add(DoubleTag.valueOf(p.getX() + .5));
@@ -168,6 +168,15 @@ public final class CivicTemplateGeneration {
         var nbt = new CompoundTag();
         nbt.putString("id", "riftfall:association_npc");
         nbt.putString("AssociationRole", role);
+        if (role.equals("ARCHITECT")) {
+            nbt.putString("id", "riftfall:village_resident");
+            var job = new CompoundTag();
+            job.putString("type", "minecraft:" + (style.equals("snowy") ? "snow" : style));
+            job.putString("profession", "riftfall:architect");
+            job.putInt("level", 1);
+            nbt.put("VillagerData", job);
+            nbt.putInt("Xp", 1);
+        }
         nbt.putBoolean("PersistenceRequired", true);
         entry.put("nbt", nbt);
         return entry;

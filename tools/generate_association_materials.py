@@ -20,7 +20,7 @@ PALETTES={
 'shepherd':((103,91,72),(155,147,121)), 'mason':((96,100,100),(120,113,97)),
 'fletcher':((84,94,66),(125,94,60)), 'leatherworker':((109,82,56),(144,109,66)),
 'cartographer':((58,83,89),(130,109,70)), 'cleric':((101,66,88),(162,137,83)),
-'butcher':((116,82,69),(171,157,126)), 'architect':((66,91,112),(151,118,69))}
+'butcher':((116,82,69),(171,157,126)), 'architect':((66,91,112),(151,118,69)), 'ranger':((55,82,62),(132,105,64))}
 mask=Image.new('RGBA',(128,128),(0,0,0,255));md=ImageDraw.Draw(mask)
 # R = skin, G = hair; blue/black regions keep the authored material color.
 md.rectangle((0,0,31,15),fill=(255,0,0,255))

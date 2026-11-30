@@ -10,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.Azkerash.riftfall.inventory.InventoryTransactions;
+
 import java.util.*;
 
 public final class StockChest extends BaseContainerBlockEntity implements WorldlyContainer {
@@ -96,10 +98,10 @@ public final class StockChest extends BaseContainerBlockEntity implements Worldl
 
         @Override
         public void clicked(int slot, int button, ClickType type, Player player) {
-            var before = TradeInventory.copy(stock, stock.getContainerSize());
+            var before = InventoryTransactions.copy(stock, stock.getContainerSize());
             super.clicked(slot, button, type, player);
             if (!player.level().isClientSide && !player.isCreative() && !player.isSpectator()) {
-                var after = TradeInventory.copy(stock, stock.getContainerSize());
+                var after = InventoryTransactions.copy(stock, stock.getContainerSize());
                 for (var stack : before) {
                     if (!stack.isEmpty()) {
                         int old =
